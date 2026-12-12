@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;
  --bg:#0B0A09;--glass:rgba(19,17,15,.74);--glass-hi:rgba(28,25,22,.86);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);
- --tx:#EEE9E2;--tx2:#ABA398;--tx3:#7C746A;--cu:#D98A4E;--cuL:#F1A46A;--cuD:#9E5A2C;--blu:#7DBCE8;
+ --tx:#EEE9E2;--tx2:#ABA398;--tx3:#7C746A;--cu:#3E9BFF;--cuL:#8CC8FF;--cuD:#1F5FA8;--blu:#7DBCE8;
  --r:18px;--ri:11px;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 18px 50px rgba(0,0,0,.45);--blur:saturate(140%) blur(18px);
  --ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
@@ -30,8 +30,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset
 #r3c canvas:active{cursor:grabbing}
 #room3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
 #r3tags{position:absolute;inset:0;pointer-events:none;z-index:1}
-.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1px solid rgba(241,164,106,.75);background:rgba(14,12,11,.82);color:var(--tx);font:600 12.5px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 5px rgba(217,138,78,.12),0 6px 16px rgba(0,0,0,.5);transition:opacity .25s,background .2s,color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
-.t3:hover,.t3.on{background:var(--cu);color:#140d08;border-color:var(--cuL);box-shadow:0 0 0 6px rgba(217,138,78,.22),0 0 22px rgba(217,138,78,.55)}
+.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1px solid rgba(140,200,255,.75);background:rgba(14,12,11,.82);color:var(--tx);font:600 12.5px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 5px rgba(62,155,255,.12),0 6px 16px rgba(0,0,0,.5);transition:opacity .25s,background .2s,color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
+.t3:hover,.t3.on{background:var(--cu);color:#04101f;border-color:var(--cuL);box-shadow:0 0 0 6px rgba(62,155,255,.22),0 0 22px rgba(62,155,255,.55)}
 .lb3{position:absolute;left:0;top:0;font:600 10.5px Inter;letter-spacing:.14em;color:var(--tx2);pointer-events:none;text-shadow:0 1px 6px #000}
 .model .lb3{color:#45413c;text-shadow:none}
 .dm3{position:absolute;left:0;top:0;padding:3px 8px;border-radius:6px;background:rgba(14,12,11,.85);border:1px solid var(--line2);color:var(--tx);font:600 12px "Space Grotesk",sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .3s}
@@ -55,15 +55,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset
 .jr h3,.kp h3{display:flex;justify-content:space-between;align-items:center;padding:0 12px 8px;font:600 10.5px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
 .jr h3 span,.kp h3 span{letter-spacing:.04em;text-transform:none;font-weight:500;color:var(--tx3)}
 #r3list{position:relative;overflow:auto;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;padding-left:0}
-#r3list::before{content:"";position:absolute;left:26px;top:18px;bottom:18px;width:1px;background:linear-gradient(var(--cuD),rgba(217,138,78,.08))}
+#r3list::before{content:"";position:absolute;left:26px;top:18px;bottom:18px;width:1px;background:linear-gradient(var(--cuD),rgba(62,155,255,.08))}
 #r3list button{position:relative;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:4px 12px;border-radius:12px;cursor:pointer;transition:background .2s}
 #r3list button i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:#16130f;font:600 12px/26px "Space Grotesk";text-align:center;font-style:normal;color:var(--tx2);transition:all .2s}
 #r3list button b{display:block;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--tx)}
 #r3list button small{display:block;font-size:12px;color:var(--tx3);line-height:1.35}
 #r3list button:hover{background:rgba(255,255,255,.045)}
 #r3list button:hover i{border-color:var(--cu);color:var(--tx)}
-#r3list button.on{background:linear-gradient(90deg,rgba(217,138,78,.20),rgba(217,138,78,.04))}
-#r3list button.on i{background:var(--cu);border-color:var(--cuL);color:#140d08;box-shadow:0 0 14px rgba(217,138,78,.55)}
+#r3list button.on{background:linear-gradient(90deg,rgba(62,155,255,.20),rgba(62,155,255,.04))}
+#r3list button.on i{background:var(--cu);border-color:var(--cuL);color:#04101f;box-shadow:0 0 14px rgba(62,155,255,.55)}
 #r3list button.on small{color:var(--tx2)}
 .kp{flex:none;padding:14px 12px 10px}
 .kp svg{display:block;width:100%;height:auto}
@@ -75,7 +75,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset
 .seg button:hover,.opt:hover{color:var(--tx);background:rgba(255,255,255,.05)}
 .seg button.on{background:var(--tx);color:#14110f}
 .opt svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
-.opt.on{color:var(--cuL);background:rgba(217,138,78,.14)}
+.opt.on{color:var(--cuL);background:rgba(62,155,255,.14)}
 .seg .sep{width:1px;margin:6px 4px;background:var(--line2)}
 .seg,.seg button,.opt,#bar>*{flex:none}
 
@@ -100,7 +100,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset
 .nav3{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:20px;position:sticky;bottom:-20px;padding:14px 0 20px;background:linear-gradient(transparent,var(--glass-hi) 30%)}
 .nav3 button{height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:600 13px Inter;color:var(--tx);cursor:pointer;transition:all .2s}
 .nav3 button:hover{border-color:var(--tx2)}
-.nav3 button:last-child{background:var(--cu);border-color:var(--cu);color:#140d08}
+.nav3 button:last-child{background:var(--cu);border-color:var(--cu);color:#04101f}
 .nav3 button:last-child:hover{background:var(--cuL)}
 
 /* status: hint, scale bar, tour progress */
@@ -126,7 +126,7 @@ body.m-walk #r3hint,body.m-top #r3hint{display:none}
 .r3pad{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;z-index:2}
 .r3pad.on{display:grid}
 .r3pad button{border:1px solid var(--line2);background:var(--glass);backdrop-filter:var(--blur);color:var(--tx);border-radius:12px;font:600 17px Inter;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.r3pad button.on{background:var(--cu);color:#140d08}
+.r3pad button.on{background:var(--cu);color:#04101f}
 .r3pad [data-k=f]{grid-column:2}.r3pad [data-k=tl]{grid-column:1;grid-row:2}.r3pad [data-k=b]{grid-column:2;grid-row:2}.r3pad [data-k=tr]{grid-column:3;grid-row:2}
 
 /* cover sheet */
@@ -136,7 +136,7 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
 #sheet{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(780px,50vw);overflow:auto;display:flex;flex-direction:column;padding:44px 56px 32px;background:linear-gradient(90deg,rgba(11,10,9,.97) 0%,rgba(11,10,9,.93) 78%,rgba(11,10,9,.0) 100%);padding-right:96px}
 #sheet .top{display:flex;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 #sheet h1{font-size:clamp(56px,6vw,108px);font-weight:700;letter-spacing:-.05em;line-height:.88;margin-top:clamp(26px,5vh,56px)}
-#sheet h1 i{font-style:normal;color:var(--cu);text-shadow:0 0 40px rgba(217,138,78,.35)}
+#sheet h1 i{font-style:normal;color:var(--cu);text-shadow:0 0 40px rgba(62,155,255,.35)}
 #sheet .h2{font:500 clamp(18px,1.5vw,24px)/1.2 "Space Grotesk",sans-serif;margin-top:14px;color:var(--tx)}
 #sheet .lead{margin-top:14px;font-size:15.5px;line-height:1.65;color:var(--tx2);max-width:56ch}
 #sheet .dia{margin:24px 0 6px;flex:1 1 auto;min-height:200px;display:flex}
@@ -148,7 +148,7 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .go button{height:50px;padding:0 24px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:600 14px Inter;color:var(--tx);cursor:pointer;transition:all .2s}
 .go button:hover{border-color:var(--tx2);background:rgba(255,255,255,.07)}
-.go button:first-child{background:var(--cu);border-color:var(--cu);color:#140d08}
+.go button:first-child{background:var(--cu);border-color:var(--cu);color:#04101f}
 .go button:first-child:hover{background:var(--cuL)}
 #sheet .foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--tx3)}
 #r3fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--tx2);z-index:9}
@@ -222,7 +222,7 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
   <div class="top"><span class="cap">Elsewedy Electric PSP · Building 19</span><span class="cap">Concept design · December 2026</span></div>
   <h1><i>POWER</i><br>ON</h1>
   <p class="h2">The PSP Experience Room</p>
-  <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, pull the POWER ON lever and follow a line of light in the floor through nine experiences, until a whole city lights up beside the exit.</p>
+  <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, touch the power switch and follow a trail of blue light through nine experiences, to a round scale model where they choose a project and see it on the screen behind.</p>
   <div class="dia" id="dia"></div>
   <div class="facts"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
   <div class="go"><button id="gLook">Enter the model</button><button id="gTour">Guided tour</button><button id="gWalk">Walk through</button></div>
@@ -252,19 +252,21 @@ function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = fals
   s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#5f584f" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
   s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".035"/>`;
   // exhibits: screens (blue), furniture (grey)
-  s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45]].concat(wallOn ? [[4.1,3.73,2.5,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#7DBCE8"/>`).join('');
-  s += [[1.4,.9,2.5,1.4],[4.0,1.98,.32,.32],[4.4,1.03,1.4,.85],[3.8,3.77,2.9,1.02],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx=".04" fill="#2b2723" stroke="#8a8178" stroke-width=".025"/>`).join('');
-  s += [[4.3,4.06,.52,.46],[5.25,4.44,.64,.52],[6.2,4.08,.5,.46]].map(([x,z,a,b]) => `<rect x="${x-a/2}" y="${z-b/2}" width="${a}" height="${b}" fill="#d9d2c7" fill-opacity=".55" stroke="#d9d2c7" stroke-width=".02"/>`).join('');
-  s += `<rect x="2.2" y="3.0" width="1.3" height=".85" fill="#D98A4E" fill-opacity=".9"/>`;
-  s += `<rect x=".05" y=".15" width=".2" height="7.05" fill="#D98A4E" fill-opacity=".35"/>`;
+  // LED walls and screens: project screen, wall opposite the entrance, host, kiosk screen, left-wall panorama, drawings on the divider
+  s += [[1.3,0,5.6,.12],[.1,7.23,10.2,.12],[10.33,2.28,.12,1.2],[7,2.1,.12,1.45],[0,.16,.12,7.0]].concat(wallOn ? [[3.85,3.73,2.7,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#7DBCE8"/>`).join('');
+  // furniture: product bench, touchscreen console, kiosk
+  s += [[3.7,3.76,3.01,.7,.32],[3.7,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#1b2433" stroke="#9fb3cc" stroke-width=".025"/>`).join('');
+  s += [4.19,5.2,6.22].map(x => `<rect x="${x-.25}" y="3.85" width=".5" height=".44" fill="none" stroke="#9fb3cc" stroke-width=".02"/>`).join('');
+  // the circular scale model, the turbine display round the column, the light-trail ring
+  s += `<circle cx="2.8" cy="1.46" r=".96" fill="#1b2433" stroke="#9fb3cc" stroke-width=".03"/><circle cx="2.8" cy="1.46" r=".84" fill="none" stroke="#3E9BFF" stroke-width=".02" stroke-opacity=".7"/>`;
+  s += `<rect x="2.02" y="2.97" width="1.46" height=".91" rx=".06" fill="#3E9BFF" fill-opacity=".85"/><circle cx="6.35" cy="6.01" r=".28" fill="none" stroke="#3E9BFF" stroke-width=".04"/>`;
   // walls (poche) and glazing
   s += WALLS.filter(w => wallOn || w[1] !== 3.65 || w[3] !== 3.65).map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#EEE9E2" stroke-width=".15" stroke-linecap="square"/>`).join('');
-  s += [[.4,3.0],[3.9,6.9]].map(([a,b]) => `<rect x="-.07" y="${a}" width=".14" height="${b-a}" fill="#0B0A09" stroke="#EEE9E2" stroke-width=".02"/><line x1="0" y1="${a}" x2="0" y2="${b}" stroke="#EEE9E2" stroke-width=".02"/>`).join('');
-  if (route) s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#D98A4E" stroke-width=".06" stroke-dasharray=".22 .14" stroke-linejoin="round"/><path d="M8.6 .9 8.25 .72 8.25 1.08Z" fill="#D98A4E"/>`;
-  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".3" fill="#7C746A" letter-spacing=".04"><text x="8.72" y="-.42">LOBBY</text><text x="8.3" y="2.55" fill="#EEE9E2" font-weight="600">ENTRY</text><text x="7.22" y=".62" fill="#EEE9E2" font-weight="600">EXIT</text><text x=".35" y="-.25">COPPER WAVE WALL · GLAZING</text></g>`;
+  if (route) s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#f6c453" stroke-width=".06" stroke-dasharray=".22 .14" stroke-linejoin="round"/><path d="M8.6 .9 8.25 .72 8.25 1.08Z" fill="#f6c453"/>`;
+  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".3" fill="#7C746A" letter-spacing=".04"><text x="8.72" y="-.42">LOBBY</text><text x="8.3" y="2.55" fill="#EEE9E2" font-weight="600">ENTRY</text><text x="7.22" y=".62" fill="#EEE9E2" font-weight="600">EXIT</text><text x=".35" y="-.25">ROOM B · PROJECT SCREEN</text></g>`;
   if (nums) for (const k in HOT) { const [x, z] = HOT[k], on = +k === hi;
-    s += `<g data-e="${k}" style="cursor:pointer"><circle cx="${x}" cy="${z}" r="${on ? .36 : .3}" fill="${on ? '#D98A4E' : '#16130f'}" stroke="${on ? '#F1A46A' : '#ABA398'}" stroke-width=".03"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".3" fill="${on ? '#140d08' : '#EEE9E2'}">${k}</text></g>`; }
-  if (cam) s += `<g id="kcam" style="display:none"><path d="M0 0-1.1-2 1.1-2Z" fill="#D98A4E" fill-opacity=".3"/><circle r=".2" fill="#D98A4E" stroke="#EEE9E2" stroke-width=".05"/></g>`;
+    s += `<g data-e="${k}" style="cursor:pointer"><circle cx="${x}" cy="${z}" r="${on ? .36 : .3}" fill="${on ? '#3E9BFF' : '#16130f'}" stroke="${on ? '#8CC8FF' : '#ABA398'}" stroke-width=".03"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".3" fill="${on ? '#04101f' : '#EEE9E2'}">${k}</text></g>`; }
+  if (cam) s += `<g id="kcam" style="display:none"><path d="M0 0-1.1-2 1.1-2Z" fill="#3E9BFF" fill-opacity=".3"/><circle r=".2" fill="#3E9BFF" stroke="#EEE9E2" stroke-width=".05"/></g>`;
   s += `<g transform="translate(${10.45 + P * .25} ${-0.95})" font-family="Space Grotesk,sans-serif"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#EEE9E2"/><text y=".55" text-anchor="middle" font-size=".28" font-weight="600" fill="#ABA398">N</text></g>`;
   return s + '</svg>';
 }
@@ -300,7 +302,7 @@ import('./room3d.js').then(() => {
     $('sLit').classList.toggle('on', st.style === 'lit'); $('sMod').classList.toggle('on', st.style === 'model');
     ['over', 'top', 'walk', 'fp', 'focus'].forEach(m => body.classList.toggle('m-' + m, st.mode === m));
     $('kpm').textContent = { over: 'Overview', top: 'Plan', walk: 'Guided tour', fp: 'Walk through', focus: 'Stop ' + st.sel }[st.mode] || '';
-    document.querySelectorAll('#kpw [data-e]').forEach(g => g.querySelector('circle').setAttribute('fill', +g.dataset.e === st.sel && st.mode !== 'over' && st.mode !== 'top' ? '#D98A4E' : '#16130f')); };
+    document.querySelectorAll('#kpw [data-e]').forEach(g => g.querySelector('circle').setAttribute('fill', +g.dataset.e === st.sel && st.mode !== 'over' && st.mode !== 'top' ? '#3E9BFF' : '#16130f')); };
   host.addEventListener('r3', sync); sync();
   // progress ticks
   $('track').insertAdjacentHTML('beforeend', Object.values(R.STOPT).map(t => `<i style="left:${t * 100}%"></i>`).join(''));

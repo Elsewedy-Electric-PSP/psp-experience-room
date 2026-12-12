@@ -15,15 +15,15 @@ Website about the real 70 m² PSP exhibition room (Building 19), with an interac
 - Entry door on z=2 wall, x 8.2–9.8. Exit door on x=7 wall, z 0.2–1.8. Lobby outside x 7–11, z −1..2.
 - Column x 2.4–3.3, z 3.15–3.65 (wrapped as the LED pillar). Middle wall z=3.65, x 3.3–7. West wall is glazing.
 
-## Stops (journey order)
-1 POWER ON totem + big screen · 2 AI host · 3 journey wall (south, 9.6 m) · 4 power line in floor · 5 smart objects (transformer, switchgear, breaker) · 6 LED pillar · 7 Living Grid model (synced with 9) · 8 project map table + map wall · 9 city wall.
+## Stops (journey order, from the "Power in Motion" concept PDF, Dec 2026)
+1 Power switch kiosk + screen on the x=7 wall · 2 Digital host (portrait screen, silver frame, east wall) · 3 Interactive walls: 3a the south wall (Generation / Transmission / Distribution, drawn live in `drawIW`), 3b the west wall panorama (img/p_pano.jpg) · 4 Projected light trail (smooth strands along `LINE`, ring at 6.35, 6.01) · 5 Electrical equipment and drawings (curved white bench x 3.70–6.71, z 3.76–4.46, glass cases + tablets, drawings on the divider) · 6 Turbine display round the column (x 2.02–3.48, z 2.97–3.88) · 7 Circular scale model (centre 2.8, 1.46, r 0.96; hydro, solar, wind sites in `SITES`; gold ring on the chosen one; glowing ceiling disc above) · 8 Project selection touchscreen (curved console centred 4.3, 1.44) · 9 Project screen on the north wall (x 1.3–6.9), showing img/p_hydro|p_solar|p_wind.jpg; the chosen project cycles every 6 s (`PROJ`, `projOn`).
 No VR, no QR, no AR.
 
-## Look (from the client's renders, Dec 2026)
-- Dark polished stone floor (`stone()` canvas over the Reflector), warm taupe plaster walls with a shadow-gap skirting and a copper light line, recessed downlights and linear slots in a dark ceiling, frameless LED screens, copper door frames and copper floor line (`M.amber` is copper now).
-- West wall: the glazing is lined with a copper parametric wave wall (fins + backlit wave).
-- Stop 5 is a gallery setting: a low off-white platform (x 3.8–6.7, z 3.77–4.79) with three matte plinths of different heights (`P5`: transformer 0.85 m back left, switchgear 0.55 m front centre, breaker 1.0 m back right), a small label screen set in each plinth front and a spotlight over each. Stop 7's model sits in a glass case with a touch kiosk at its south-east end. Scale figures (`person`) are plain matte with no faces. No label stands (`lectern` is kept but not placed).
-- Clicking an exhibit raycasts it (`pickAt`), the camera steps up to it (`approach`, `CLOSE`) and the HTML museum plate `#r3plate` opens beside it. Stop 5's three objects are named on the plate. On index.html the plate replaces the stop sheet; on tour.html the stop sheet is the label and the plate stays hidden. Clicks pass through visitors (`noPick`), reach wall screens behind their wall, pick the floor power line, and fall back to the nearest stop number (`byPin`). Stop numbers and ENTRY/EXIT labels show only in the overview and plan.
+## Look (from the "Power in Motion" renders)
+- Dark blue-grey polished floor, deep blue-grey walls, dark ceiling with silver ribs, blue light lines (`M.amber` and `M.amberSoft` are blue now; `M.copperMetal` is silver; `M.counter` is the white furniture, toned so it reads white under the spots).
+- Screen images p_*.jpg are crops of the PDF renders; s02, s05, s06 are still used for the host, the drawings and the turbine.
+- Clicking an exhibit raycasts it (`pickAt`), the camera steps up to it (`approach`, `CLOSE`, or `userData.face` for the west wall) and the HTML plate `#r3plate` opens beside it. Parts named on the plate: stop 5's three products, stop 3's two walls. On index.html the plate replaces the stop sheet; on tour.html the stop sheet is the label. Clicks pass through visitors (`noPick`) and fall back to the nearest stop number (`byPin`). Stop numbers and ENTRY/EXIT labels show only in the overview and plan.
+- UI accent is blue (#3E9BFF / #8CC8FF) on dark glass in tour.html, the website's journey UI, the plate and the pins. The website hero keeps its brass lever.
 
 ## Rules
 - Keep the 3D code-built (do not import a GLB). Keep it accurate to the plan.

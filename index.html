@@ -129,8 +129,8 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .j3rail{position:absolute;left:max(28px,calc(50% - 640px));right:max(28px,calc(50% - 640px));bottom:22px;display:flex;gap:6px;z-index:2;padding:10px 14px 12px;border-radius:16px;background:rgba(19,17,15,.66);border:1px solid rgba(255,255,255,.08);backdrop-filter:saturate(140%) blur(16px);-webkit-backdrop-filter:saturate(140%) blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
 .j3rail button{all:unset;flex:1;cursor:pointer;padding-top:4px;color:#ABA398;font:600 11.5px/1.3 "Space Grotesk";text-align:left;transition:color .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.j3rail button:hover{color:#EEE9E2}
 .j3rail button i{display:block;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden;margin-bottom:8px}
-.j3rail button i b{display:block;height:100%;width:0;background:#D98A4E;box-shadow:0 0 10px #D98A4E}
-.j3rail button.on{color:#F1A46A}
+.j3rail button i b{display:block;height:100%;width:0;background:#3E9BFF;box-shadow:0 0 10px #3E9BFF}
+.j3rail button.on{color:#8CC8FF}
 .j3rail button:focus-visible{outline:2px solid var(--amb);outline-offset:4px}
 .j3hint{position:absolute;left:50%;top:84px;transform:translateX(-50%);color:#ABA398;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;border-radius:999px;background:rgba(19,17,15,.66);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .5s;white-space:nowrap}
 .j3big{position:absolute;left:max(20px,calc(50% - 640px));bottom:40px;font:700 clamp(140px,19vw,330px)/.78 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px #f2b14b55;pointer-events:none;transition:opacity .6s}
@@ -305,7 +305,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
    <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><rect x="15" y="6" width="24" height="42" rx="4"/><path d="M27 14v16"/><circle cx="27" cy="36" r="4"/></svg>
     <h3>Start with a moment, not a logo.</h3><p>The visitor pulls the lever themselves. The first thing they feel is what PSP delivers every day: power arriving.</p></div>
    <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#F2B14B"/></svg>
-    <h3>Let the power tell the story.</h3><p>One line of light runs through the floor from the lever to the city wall. Following it is the route, and every stop is a place the power passes through.</p></div>
+    <h3>Let the power tell the story.</h3><p>One trail of light runs across the floor from the switch to the project screen. Following it is the route, and every stop is a place the power passes through.</p></div>
    <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
     <h3>Say the name last.</h3><p>The room never opens on a logo wall. It ends with a city lighting up, and only then: Behind every light, there’s Elsewedy.</p></div>
   </div>
@@ -319,7 +319,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
   <div class="room">
    <div class="plan rv" id="bigplan"></div>
    <div>
-    <p class="lead rv">An L-shaped room of about 70 m² in Building 19, with glazing along its west side. Visitors come in from the lobby, follow the line of light through nine experiences, and leave beside the city wall, back into the lobby.</p>
+    <p class="lead rv">An L-shaped room of about 70 m² in Building 19, lined with LED along its west side. Visitors come in from the lobby, follow the trail of light through nine experiences, and leave from Room B, beside the project screen, back into the lobby.</p>
     <div class="facts rv"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
    </div>
   </div>
@@ -334,7 +334,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 <div class="r3top"><div><p class="k">The journey · in 3D</p><h2>Walk the room.</h2></div>
 <div class="r3modes"><button id="bOv">Overview</button><button id="bTp">Top view</button><button id="bWk">Walk the room</button><button id="bRt">Route</button><a class="r3open" href="tour.html">Open the full 3D tour ↗</a></div></div>
 <div class="j3in" id="j3in"><div><p class="k">The journey · in 3D</p><h2 data-split>Now, <em>walk it.</em></h2><p>Keep scrolling and the camera walks the route, stop by stop.</p></div></div>
-<div class="j3out" id="j3out"><div><p class="k">The whole route</p><h2 data-split>One room. One route. <em>One switch.</em></h2><p>From the lever at the door to the city wall at the exit.</p></div></div>
+<div class="j3out" id="j3out"><div><p class="k">The whole route</p><h2 data-split>One room. One route. <em>One switch.</em></h2><p>From the switch at the door to the project screen by the exit.</p></div></div>
 <div id="r3list"></div>
 <aside id="r3p" aria-live="polite"></aside>
 <div class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
@@ -353,9 +353,9 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
   <h2 data-split class="big rv" style="margin-top:18px;max-width:18ch">One system. One switch.</h2>
   <p class="lead rv" style="margin-top:22px">5D designs the content and software, Quality supplies and installs the hardware, and one show-control system ties every screen, light and sensor together, so the POWER ON lever really powers the room.</p>
   <div class="flow rv">
-   <div class="col"><p class="k">5D · Content &amp; software</p><h3>What the visitor sees</h3><ul><li>Creative concept and visitor journey</li><li>Films, 3D and anamorphic content</li><li>AI host and knowledge base</li><li>Interactive apps: lever, grid, map</li><li>Unified CMS for PSP’s team</li></ul></div>
+   <div class="col"><p class="k">5D · Content &amp; software</p><h3>What the visitor sees</h3><ul><li>Creative concept and visitor journey</li><li>Films, 3D and anamorphic content</li><li>AI host and knowledge base</li><li>Interactive apps: switch, wall, project picker</li><li>Unified CMS for PSP’s team</li></ul></div>
    <div class="col mid"><p class="k">Together · Integration</p><h3>How it runs as one</h3><ul><li>Show control: one timeline for the room</li><li>Sensor triggers and sync</li><li>OSC / MQTT between apps and devices</li><li>Modes: VIP, presentation, event, unattended</li><li>Remote monitoring and maintenance</li></ul></div>
-   <div class="col"><p class="k">Quality · Hardware</p><h3>What makes it real</h3><ul><li>Fine-pitch LED walls and the LED pillar</li><li>Touchscreens and touch tables</li><li>Projectors for the Living Grid</li><li>Presence sensors and floor LED line</li><li>Audio, lighting and media servers</li></ul></div>
+   <div class="col"><p class="k">Quality · Hardware</p><h3>What makes it real</h3><ul><li>Fine-pitch LED walls and the turbine display</li><li>Touchscreens, tablets and the touch console</li><li>Projectors for the scale model and the light trail</li><li>Presence sensors and floor LED line</li><li>Audio, lighting and media servers</li></ul></div>
   </div>
   <div class="scroll rv"><table><thead><tr><th>Experience</th><th>5D builds</th><th>Quality installs</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
@@ -459,20 +459,19 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
 // ---------------- plan drawing (same plan as the 3D model; metres, x east, z south) ----------------
 const WALLS = [[0,0,0,7.35],[0,0,7,0],[7,0,7,0.2],[7,2,8.2,2],[9.8,2,10.45,2],[10.45,2,10.45,7.35],[0,7.35,10.45,7.35],[3.3,3.65,7,3.65],[7,1.8,7,3.65]];
-const HOT = [[7.75,3.15],[10.1,2.85],[5.4,6.95],[4.4,6.0],[5.22,4.12],[2.85,3.42],[2.65,1.6],[5.1,1.45],[5.6,0.4]];
+const HOT = [[7.75,3.15],[10.1,2.85],[5.4,6.95],[4.4,6.0],[5.2,4.1],[2.75,3.43],[2.8,1.46],[4.3,1.44],[4.1,0.4]];
 const ROUTE = [[9,-.6],[9,2.6],[9,4.8],[8,5.6],[1.3,5.6],[1.3,2.8],[6.0,2.8],[6.3,1.0],[7.6,1.0],[8.6,0.9]];
 function planSVG({ labels = false, P = 0.7 } = {}) {
   const L = a => a.map(([x, z]) => `${x},${z}`).join(' ');
   let s = `<svg viewBox="${-P} ${-1.25 - P * .4} ${10.45 + 2 * P + .6} ${7.35 + 1.25 + P * 1.4}" role="img" aria-label="Floor plan of the room with the visitor route">`;
   s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#a9a49a" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
   s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".6"/>`;
-  s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45],[4.1,3.73,2.5,.1]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#2F7DB3"/>`).join('');
-  s += [[1.4,.9,2.5,1.4],[4.4,1.03,1.4,.85],[3.91,3.81,.62,.62],[4.91,3.81,.62,.62],[5.91,3.81,.62,.62],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#d7d2c8" stroke="#8d887e" stroke-width=".025"/>`).join('');
-  s += `<rect x="2.4" y="3.15" width=".9" height=".5" fill="#E19A2B" fill-opacity=".85"/>`;
+  s += [[1.3,0,5.6,.12],[.1,7.23,10.2,.12],[10.33,2.28,.12,1.2],[7,2.1,.12,1.45],[0,.16,.12,7.0],[3.85,3.73,2.7,.1]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#2F7DB3"/>`).join('');
+  s += [[3.7,3.76,3.01,.7,.32],[3.7,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".025"/>`).join('');
+  s += `<circle cx="2.8" cy="1.46" r=".96" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".03"/><rect x="2.02" y="2.97" width="1.46" height=".91" rx=".06" fill="#2F7DB3" fill-opacity=".85"/>`;
   s += WALLS.map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16181B" stroke-width=".16" stroke-linecap="square"/>`).join('');
-  s += `<rect x="-.07" y=".4" width=".14" height="6.5" fill="#F4F2ED" stroke="#16181B" stroke-width=".02"/>`;
   s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#E19A2B" stroke-width=".08" stroke-dasharray=".22 .14" stroke-linejoin="round"/>`;
-  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".32" fill="#6A6E74"><text x="8.72" y="-.42">Lobby</text><text x="8.35" y="2.55" fill="#16181B" font-weight="600">Entry</text><text x="7.25" y=".62" fill="#16181B" font-weight="600">Exit</text><text x=".3" y="-.25">Glazing</text></g>`;
+  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".32" fill="#6A6E74"><text x="8.72" y="-.42">Lobby</text><text x="8.35" y="2.55" fill="#16181B" font-weight="600">Entry</text><text x="7.25" y=".62" fill="#16181B" font-weight="600">Exit</text><text x=".3" y="-.25">Room B</text></g>`;
   s += HOT.map(([x, z], i) => `<g class="pn"><circle cx="${x}" cy="${z}" r=".32" fill="#16181B"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".32" fill="#F4F2ED">${i + 1}</text></g>`).join('');
   s += `<g transform="translate(${10.45 + P * .3} -.95)"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#16181B"/><text y=".55" text-anchor="middle" font-family="Space Grotesk" font-size=".3" font-weight="600" fill="#16181B">N</text></g>`;
   return s + '</svg>';
