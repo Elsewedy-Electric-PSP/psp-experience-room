@@ -594,12 +594,13 @@ function journey(vh) {
   $('r3c').style.filter = pos < -.4 || (pos > N - .2 && !free) ? 'brightness(.55)' : '';
   rail.forEach((b, k) => { b.firstChild.firstChild.style.width = clamp(pos - k + .5) * 100 + '%'; b.classList.toggle('on', Math.round(pos) === k); });
   const R = window.__r3; if (!R) return;
+  if (R.glide && pos >= -.5 && pos <= N - .5) R.glide(clamp(pos, 0, N - 1));
   const st = pos < -.5 ? 'in' : free ? 'free' : pos > N - .5 ? 'out' : Math.round(clamp(pos, 0, N - 1));
   if (st === jst) return; jst = st;
   if (st === 'in') $('bOv').click();
   else if (st === 'out') $('bTp').click();
   else if (st === 'free') $('bOv').click();
-  else { R.select(st + 1); sfx.relay(); $('j3big').innerHTML = `<span>${String(st + 1).padStart(2, '0')}</span>`; }
+  else { R.select(st + 1, !R.glide); sfx.relay(); $('j3big').innerHTML = `<span>${String(st + 1).padStart(2, '0')}</span>`; }
 }
 
 // ---------------- scenes and the dive: depth on scroll ----------------

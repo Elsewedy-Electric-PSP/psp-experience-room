@@ -58,7 +58,7 @@ const M = {
   person2: new THREE.MeshStandardMaterial({ color: '#a9a296', roughness: 0.92 }),
   skin: new THREE.MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.92 }),
   wallTop: new THREE.MeshStandardMaterial({ color: '#3a4558', roughness: 0.6 }),
-  ceil: new THREE.MeshStandardMaterial({ color: '#090c13', roughness: 0.85, side: THREE.DoubleSide, transparent: true }),
+  ceil: new THREE.MeshStandardMaterial({ color: '#070a11', roughness: 0.6, envMapIntensity: 0.12, side: THREE.DoubleSide, transparent: true }),
   dark: new THREE.MeshStandardMaterial({ color: '#101419', roughness: 0.35, metalness: 0.55 }),
   bezel: new THREE.MeshStandardMaterial({ color: '#050608', roughness: 0.4, metalness: 0.6 }),
   brass: new THREE.MeshStandardMaterial({ color: '#b08a4a', roughness: 0.3, metalness: 1 }),
@@ -97,7 +97,7 @@ const screenMat = (name, crop, k = 1) => new THREE.MeshBasicMaterial({ map: tex(
 // ---------- floor (reflective polished concrete) ----------
 const PLAN = [[0, 0], [7, 0], [7, 2], [10.45, 2], [10.45, 7.35], [0, 7.35]];
 const shp = () => new THREE.Shape(PLAN.map(([x, z]) => new THREE.Vector2(x, -z)));
-const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 1024, textureHeight: 1024, color: 0x8b9bb4, clipBias: 0.003 });
+const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 1024, textureHeight: 1024, color: 0xa9b8d2, clipBias: 0.003 });
 function stone() { // polished dark stone, 1.2 m slabs with soft veins; 1024 px = 2.4 m
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = `hsl(${R(214, 222)},${R(14, 20)}%,${R(15, 18)}%)`; x.fillRect(i * 512, j * 512, 512, 512); }
@@ -109,7 +109,7 @@ function stone() { // polished dark stone, 1.2 m slabs with soft veins; 1024 px 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 2.4, 1 / 2.4); t.anisotropy = 8; return t;
 }
 mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
-const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.22, metalness: 0, transparent: true, opacity: 0.66 }));
+const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.16, metalness: 0, transparent: true, opacity: 0.52 }));
 floorTop.rotation.x = -Math.PI / 2; floorTop.position.y = 0.003; scene.add(floorTop);
 if (false) { // (old tile joints, replaced by the parquet)
   const pts = [];
@@ -156,14 +156,38 @@ const cm = new THREE.Mesh(new THREE.ShapeGeometry(shp()), M.ceil); cm.rotation.x
 for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cyl(0.05, 0.05, 0.006, M.slot, x, H - 0.006, z, ceil, 20); d.userData.noPick = true; } // recessed downlights
 [[0.8, 6.2], [5.0, 6.2]].forEach(([a, b]) => { const d = cyl(0.05, 0.05, 0.006, M.slot, a, H - 0.006, 0.6, ceil, 20); const e = cyl(0.05, 0.05, 0.006, M.slot, b, H - 0.006, 0.6, ceil, 20); void d; void e; });
 { // silver ribs across the dark ceiling, broken around the light disc over the scale model
-  for (let z = 0.35; z < 7.2; z += 0.42) { const x1 = z < 2 ? 6.9 : 10.3; const near = Math.abs(z - 1.46) < 1.15;
-    (near ? [[0.1, 1.55], [4.05, x1]] : [[0.1, x1]]).forEach(([a, b]) => { const r = box(b - a, 0.05, 0.045, M.copperMetal, (a + b) / 2, H - 0.05, z, ceil); r.userData.noPick = true; }); }
-  const dc = document.createElement('canvas'); dc.width = dc.height = 512; const d = dc.getContext('2d'), gr = d.createRadialGradient(256, 256, 20, 256, 256, 256);
-  gr.addColorStop(0, '#1d4f9a'); gr.addColorStop(1, '#06142c'); d.fillStyle = gr; d.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 26; i++) { d.strokeStyle = `rgba(${120 + Math.random() * 80},${200 + Math.random() * 55},255,${0.25 + Math.random() * 0.5})`; d.lineWidth = 0.6 + Math.random() * 2; d.beginPath(); let x = Math.random() * 512, y = Math.random() * 512; d.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - 0.5) * 180; y += (Math.random() - 0.5) * 180; d.quadraticCurveTo(x + 40, y - 40, x, y); } d.stroke(); }
-  const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.08, 64), new THREE.MeshBasicMaterial({ map: dt, toneMapped: false, color: new THREE.Color(1.6, 1.6, 1.6) })); disc.rotation.x = Math.PI / 2; disc.position.set(2.8, H - 0.12, 1.46); disc.userData.noPick = true; ceil.add(disc);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.045, 12, 96), M.copperMetal); rim.rotation.x = Math.PI / 2; rim.position.set(2.8, H - 0.11, 1.46); rim.userData.noPick = true; ceil.add(rim);
+  for (let z = 0.35; z < 7.2; z += 0.42) { const x1 = z < 2 ? 6.9 : 10.3; const near = Math.abs(z - 1.46) < 1.4;
+    (near ? [[0.1, 1.38], [4.22, x1]] : [[0.1, x1]]).forEach(([a, b]) => { const r = box(b - a, 0.05, 0.045, M.copperMetal, (a + b) / 2, H - 0.05, z, ceil); r.userData.noPick = true; }); }
+  // the feature over the scale model: stepped rings, each with a light line on its lower edge, round a disc of moving electric light
+  const FX = 2.8, FZ = 1.46, ringM = new THREE.MeshStandardMaterial({ color: '#08101d', metalness: 0.35, roughness: 0.4, envMapIntensity: 0.08, side: THREE.DoubleSide });
+  const edgeM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.7, 1.6), toneMapped: false });
+  [[1.34, 0.0, 0.1], [1.2, 0.1, 0.1], [1.07, 0.2, 0.1]].forEach(([r, y0, h]) => { // radius, drop from the ceiling, height
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), ringM); band.position.set(FX, H - y0 - h / 2, FZ); band.userData.noPick = true; ceil.add(band);
+    const lip = new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 96), ringM); lip.rotation.x = Math.PI / 2; lip.position.set(FX, H - y0 - h, FZ); lip.userData.noPick = true; ceil.add(lip);
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 160), edgeM); glow.rotation.x = Math.PI / 2; glow.position.set(FX, H - y0 - h, FZ); glow.userData.noPick = true; ceil.add(glow);
+  });
+  const plasma = new THREE.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: 0 } },
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n}',
+    fragmentShader: `#include <logdepthbuf_pars_fragment>
+      varying vec2 vUv; uniform float t;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return v; }
+      float strand(vec2 p, float s){ float f = fbm(p + vec2(fbm(p * 0.7 + s + t * 0.06), fbm(p * 0.7 - s - t * 0.05)) * 1.6); return pow(1.0 - abs(f * 2.0 - 1.0), 70.0); }
+      void main(){ vec2 c = vUv - 0.5; float r = length(c) * 2.0;
+        vec2 p = c * 3.4;
+        float l = strand(p, 0.0) + 0.7 * strand(p * 1.3 + 3.0, 4.0) + 0.45 * strand(p * 2.1 - 5.0, 9.0);
+        float sparks = step(0.9965, h(floor(vUv * 220.0) + floor(t * 3.0))) * 0.8;
+        vec3 base = mix(vec3(0.015, 0.06, 0.18), vec3(0.005, 0.02, 0.07), r);
+        vec3 col = base + vec3(0.2, 0.6, 1.3) * l * 1.5 + vec3(0.5, 0.8, 1.1) * sparks * 0.6;
+        col += vec3(0.15, 0.45, 1.0) * smoothstep(0.88, 1.0, r) * 0.7; // bright rim
+        gl_FragColor = vec4(col, 1.0);
+        #include <logdepthbuf_fragment>
+      }` });
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 96), plasma); disc.rotation.x = Math.PI / 2; disc.position.set(FX, H - 0.32, FZ); disc.userData.noPick = true; ceil.add(disc);
+  ceil.userData.plasma = plasma;
+  const pl = new THREE.PointLight('#5aaeff', 1.2, 4.0, 2); pl.position.set(FX, H - 0.6, FZ); ceil.add(pl);
 }
 ceil.visible = false;
 
@@ -546,7 +570,7 @@ const VIEWS = {
   4: [[9.8, 3.0, 6.9], [3.6, 0, 4.6]],
   5: [[5.2, 1.85, 6.9], [5.2, 1.0, 4.1]],
   6: [[5.2, 1.7, 6.7], [2.75, 1.55, 3.43]],
-  7: [[4.0, 2.25, 3.25], [2.8, 0.8, 1.4]],
+  7: [[4.9, 1.45, 3.4], [2.8, 1.85, 1.3]],
   8: [[5.55, 1.9, 3.2], [4.2, 0.85, 1.25]],
   9: [[4.1, 1.7, 3.35], [4.1, 1.65, 0]],
 };
@@ -568,14 +592,14 @@ const HINT = {
   focus: TOUR ? 'Drag to look around · scroll to zoom · Next › for the following stop' : 'Drag to look around · Next › for the following stop' };
 const emit = (type, k) => host.dispatchEvent(new CustomEvent('r3', { detail: { type, k, mode } }));
 const WIDE = 60, WALKFOV = 66; // wide-angle lens for views inside the room
-function tweenTo(pos, tgt, dur = 1.8, fov = 40) { camLastOk = false; tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), f0: camera.fov, f1: fov, s: performance.now(), d: reduce ? 1 : dur * 1000 }; controls.enabled = false; }
+function tweenTo(pos, tgt, dur = 2.2, fov = 40) { camLastOk = false; glideOn = false; tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), f0: camera.fov, f1: fov, s: performance.now(), d: reduce ? 1 : dur * 1000 }; controls.enabled = false; }
 function select(k, fly = true) {
   sel = k; const x = X[k - 1];
   document.querySelectorAll('#r3list button').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
   document.querySelectorAll('.t3').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
   panel.innerHTML = window.PSP_panel ? window.PSP_panel(k) : `<button class="x3" id="r3close" aria-label="Close">×</button>${TOUR ? '' : `<img src="img/${x[0]}.jpg" alt="${x[1]}">`}<p class="k" style="margin-top:${TOUR ? 4 : 12}px">Stop ${k} of ${X.length} · ${x[2]}</p><h3>${x[1]}</h3><p class="t">${x[3]}</p><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol><p class="bx"><b style="color:var(--amb)">5D</b> ${x[5]}<br><b style="color:var(--blu)">Quality</b> ${x[6]}</p><div class="nav3"><button data-step="-1">‹ Previous</button><button data-step="1">Next ›</button></div>`;
   panel.classList.add('open');
-  if (fly) { stopWalk(); controls.enabled = true; mode = 'focus'; setModeBtns(); tweenTo(VIEWS[k][0], VIEWS[k][1], 1.8, WIDE); }
+  if (fly) { stopWalk(); controls.enabled = true; mode = 'focus'; setModeBtns(); tweenTo(VIEWS[k][0], VIEWS[k][1], 2.4, WIDE); }
   $('r3list').classList.add('mini'); plateOff = false; anchorK = 0; emit('select', k);
 }
 function setModeBtns() {
@@ -586,7 +610,8 @@ function setModeBtns() {
   if (mode !== 'fp') Object.keys(K).forEach(k => K[k] = false);
   if ($('r3hint')) $('r3hint').textContent = HINT[mode] || '';
   $('bWk').textContent = walking ? (TOUR ? 'Pause tour' : 'Pause walk') : mode === 'walk' && walkT > 0.001 && walkT < 1 ? (TOUR ? 'Resume tour' : 'Resume walk') : WKLABEL;
-  controls.maxDistance = mode === 'top' ? 140 : 40; emit('mode');
+  controls.maxDistance = mode === 'top' ? 140 : 40; controls.maxPolarAngle = Math.PI * (mode === 'focus' ? 0.66 : 0.48); // inside, the visitor may look up at the ceiling
+  emit('mode');
 }
 host.addEventListener('click', e => {
   const b = e.target.closest('[data-e]'); if (b) { select(+b.dataset.e); return; }
@@ -797,17 +822,37 @@ if ($('r3pad')) $('r3pad').querySelectorAll('[data-k]').forEach(b => {
   b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, on(false)));
 });
 
+// ---------- glide: on the website the scroll position is the camera position, between stops as well ----------
+// detours keep the camera out of the middle wall: from stop 6 (south room) to stop 7 (north room) it goes through the gap by the column
+const VIA = { 6: [[2.4, 1.85, 5.6], [1.55, 1.95, 3.7], [2.6, 2.1, 2.9]] };
+let glideOn = false; const gP = new THREE.Vector3(), gT = new THREE.Vector3();
+const gSegs = {};
+function segCurve(k) {
+  if (!gSegs[k]) gSegs[k] = new THREE.CatmullRomCurve3([VIEWS[k][0], ...(VIA[k] || []), VIEWS[k + 1][0]].map(v => new THREE.Vector3(...v)), false, 'centripetal', 0.5);
+  return gSegs[k];
+}
+function glide(p) { // p: 0 = stop 1 ... 8 = stop 9; rests a while at each stop
+  p = Math.max(0, Math.min(X.length - 1, p));
+  const k = Math.min(X.length - 1, Math.floor(p) + 1), f = p - (k - 1), e = k < X.length ? ease(Math.max(0, Math.min(1, (f - 0.18) / 0.64))) : 0;
+  if (k >= X.length) { gP.set(...VIEWS[k][0]); gT.set(...VIEWS[k][1]); }
+  else { gP.copy(segCurve(k).getPointAt(e)); gT.set(...VIEWS[k][1]).lerp(tmp.set(...VIEWS[k + 1][1]), e); }
+  if (!glideOn) { stopWalk(); controls.enabled = false; tw = null; mode = 'focus'; setModeBtns(); }
+  glideOn = true;
+}
+function glideOff() { if (!glideOn) return; glideOn = false; controls.enabled = true; }
+
 // ---------- loop ----------
 const clock = new THREE.Clock(); const tmp = new THREE.Vector3(); let running = false;
 function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(Math.round(w / 2), Math.round(h / 2)); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(wrap); resize();
-const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const ease = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2; // quintic in-out: a slow start, a long glide, a soft landing
 let kioskP = -1, offX = 0;
 function frame() {
   if (!running) return;
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now(), ts = now / 1000;
-  if (tw) { const t = Math.min(1, (now - tw.s) / tw.d), e = ease(t); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.fov = tw.f0 + (tw.f1 - tw.f0) * e; camera.updateProjectionMatrix(); if (t >= 1) { tw = null; if (!walking && mode !== 'fp') controls.enabled = true; } }
+  if (glideOn && !tw) { const a = 1 - Math.exp(-dt * 4.5); camera.position.lerp(gP, a); controls.target.lerp(gT, a); camera.fov += (WIDE - camera.fov) * a; camera.updateProjectionMatrix(); camera.lookAt(controls.target); }
+  else if (tw) { const t = Math.min(1, (now - tw.s) / tw.d), e = ease(t); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.fov = tw.f0 + (tw.f1 - tw.f0) * e; camera.updateProjectionMatrix(); if (t >= 1) { tw = null; if (!walking && mode !== 'fp') controls.enabled = true; } }
   else if (walking) {
     walkT += dt / 55 * (0.22 + 0.78 * Math.min(1, stopDist(walkT)[1] / 0.045)); if (walkT >= 1) { walkT = 1; stopWalk(); } // slows down at each stop
     camera.position.copy(curve.getPointAt(walkT));
@@ -834,7 +879,7 @@ function frame() {
   M.wallTop.color.lerp(TOPC[style][mode === 'top' ? 1 : 0], 0.12);
   const fk = 40 / camera.fov * narrowK(); scene.fog.near = 24 * fk; scene.fog.far = 44 * fk;
   const ca = inside && camera.position.y < H - 0.2 ? 1 : 0;
-  ceil.visible = ca > 0;
+  ceil.visible = ca > 0; if (ceil.userData.plasma) ceil.userData.plasma.uniforms.t.value = ts;
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
   const cyc = (ts % 8) / 8;
@@ -888,7 +933,7 @@ function screenOf(x, y, z) { v2.set(x, y, z).project(camera); return [(v2.x + 1)
 window.__r3 = {
   pickAt, // for testing clicks: the screen point of the centre of every exhibit part
   centres: () => Object.fromEntries(Object.keys(groups).map(k => [k, groups[k].map(o => { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height, Math.abs(c.x) < 1 && Math.abs(c.y) < 1]; })])),
-  select, startWalk, startFP, setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
+  select, glide, glideOff, startWalk, startFP, cam: () => [camera, controls], tween: (p, t, d, f) => tweenTo(p, t, d, f), setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
   st: () => ({ running, intro, mode, style, walking, walkT, sel, pos: camera.position.toArray().map(v => +v.toFixed(2)) }),
   view: () => { camera.getWorldDirection(v2); const yaw = Math.atan2(v2.x, -v2.z); return { x: camera.position.x, z: camera.position.z, yaw, mode, walkT, walking }; },
   // pixels per metre on the floor at the view centre, and the screen angle of north (-z)
