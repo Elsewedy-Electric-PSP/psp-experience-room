@@ -176,6 +176,50 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
  #sheet .dia{min-height:220px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- simple controls: a title, an Options menu, one bar at the bottom, one card ---------- */
+#left,#bar,#status,#zoom{display:none!important}
+.sbt{position:absolute;left:20px;top:18px;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:14px;background:rgba(9,13,19,.78);border:1px solid rgba(140,200,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sbt h1{font:700 18px "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0;white-space:nowrap}.sbt h1 i{font-style:normal;color:var(--cu)}
+.sbt button,.opts>button{all:unset;cursor:pointer;font:600 13px Inter,sans-serif;color:#c7d0d9;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06)}
+.sbt button:hover,.opts>button:hover{background:rgba(255,255,255,.14);color:#fff}
+.opts{position:absolute;right:20px;top:18px;z-index:7}
+.opts>button{display:block;background:rgba(9,13,19,.78);border:1px solid rgba(140,200,255,.14);padding:11px 16px;border-radius:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.opts .menu{position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;border-radius:14px;background:rgba(9,13,19,.94);border:1px solid rgba(140,200,255,.16);box-shadow:0 20px 50px #000a;display:none}
+.opts.open .menu{display:block}
+.opts .menu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 12px;border-radius:9px;font:500 14px Inter,sans-serif;color:#e1e7ee}
+.opts .menu button:hover{background:rgba(255,255,255,.08)}
+.opts .menu button i{font-style:normal;font-size:12px;color:#7d8a98}.opts .menu button.on i{color:#8CC8FF}
+.opts .menu hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:6px 4px}
+.x3head{position:absolute;left:24px;top:84px;z-index:3;pointer-events:none;max-width:460px;transition:opacity .4s}
+.x3head h2{font:600 clamp(30px,3vw,46px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.035em;margin:0 0 10px;text-shadow:0 2px 30px #000}
+.x3head p{color:#c7d0d9;font-size:15.5px;text-shadow:0 2px 16px #000}.x3head b{color:#8CC8FF;font-weight:600}
+.x3bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:rgba(9,13,19,.84);border:1px solid rgba(140,200,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px #000a}
+.x3bar [hidden]{display:none!important}
+.x3bar button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;grid-auto-flow:column;gap:8px;font:600 15px Inter,sans-serif;color:#e8eef4;transition:background .2s,opacity .2s}
+.x3bar button:focus-visible{outline:2px solid #8CC8FF;outline-offset:2px}
+.x3bar .x3a{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.07);font-size:22px}.x3bar .x3a:hover{background:rgba(255,255,255,.16)}
+.x3bar .x3a:disabled{opacity:.3;cursor:default}
+.x3bar .go,.x3bar .x3a.nx{height:52px;width:auto;padding:0 24px;border-radius:14px;background:#3E9BFF;color:#04101f;font-size:16px}.x3bar .go:hover,.x3bar .x3a.nx:hover{background:#8CC8FF}
+.x3now{min-width:240px;padding:0 6px}
+.x3now .n{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF;margin:0}
+.x3now .t{font:600 17px "Space Grotesk",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;margin:0}
+.x3dots{display:flex;gap:5px;margin-top:7px}
+.x3dots button{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.x3dots button.on{background:#3E9BFF;box-shadow:0 0 10px #3E9BFF}.x3dots button:hover{background:rgba(255,255,255,.45)}
+.x3bar .all{height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);font-size:14px;color:#c7d0d9}.x3bar .all:hover{background:rgba(255,255,255,.08)}
+.x3tip{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:5;color:#9fb1c3;font:500 13px Inter,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+#r3p{top:76px!important;bottom:100px!important}
+#r3p .nav3{display:none}
+body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro .x3tip{display:none}
+@media(max-width:900px){
+ .sbt{left:10px;top:10px;padding:6px 6px 6px 12px}.sbt h1{font-size:15px}.opts{right:10px;top:10px}.opts>button{padding:9px 12px}
+ .x3head{left:16px;right:16px;top:70px}.x3head h2{font-size:26px}.x3head p{font-size:14px}
+ .x3bar{left:10px;right:10px;bottom:12px;transform:none;gap:6px;padding:8px}
+ .x3bar .x3a{width:46px;height:46px}.x3bar .go{flex:1;height:46px}.x3bar .x3a.nx{height:46px;padding:0 14px}
+ .x3now{flex:1;min-width:0}.x3now .t{font-size:15px;max-width:none}.x3dots button{width:auto;flex:1}
+ .x3bar .all{height:46px;padding:0 10px;font-size:12.5px}.x3tip{bottom:76px;font-size:12px}
+ #r3p{top:auto!important;bottom:78px!important;max-height:46%!important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
 </head>
@@ -217,6 +261,21 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
 <div id="zoom" class="r3z card"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
 <div class="r3pad" id="r3pad" aria-label="Walk controls"><button data-k="f" aria-label="Walk forward">↑</button><button data-k="tl" aria-label="Turn left">↶</button><button data-k="b" aria-label="Walk back">↓</button><button data-k="tr" aria-label="Turn right">↷</button></div>
 
+<div class="sbt"><h1><i>Power</i> in Motion</h1><button id="sCover">Cover</button></div>
+<div class="opts" id="opts"><button id="oBtn" aria-expanded="false">Options ▾</button><div class="menu" role="menu">
+ <button data-o="plan">Plan view <i>off</i></button><button data-o="walk">Walk freely <i>off</i></button><hr>
+ <button data-o="white">White model <i>off</i></button><button data-o="wall">Remove the middle wall <i>off</i></button><button data-o="route">Show the route <i>off</i></button>
+</div></div>
+<div class="x3head" id="x3head"><h2>Explore the room</h2><p>Press <b>Start the tour</b>, or tap a number in the room.</p></div>
+<p class="x3tip" id="x3tip">Drag to turn · scroll to zoom</p>
+<div class="x3bar" role="group" aria-label="Tour controls">
+ <button class="x3a" id="x3prev" aria-label="Previous stop">‹</button>
+ <button class="go" id="x3start"><span aria-hidden="true">▶</span> Start the tour</button>
+ <div class="x3now" id="x3now" hidden><p class="n" id="x3n"></p><p class="t" id="x3t"></p><div class="x3dots" id="x3dots"></div></div>
+ <button class="x3a nx" id="x3next">Next ›</button>
+ <button class="all" id="x3all" hidden>Whole room</button>
+</div>
+
 <div id="cover">
  <div id="sheet">
   <div class="top"><span class="cap">Elsewedy Electric PSP · Building 19</span><span class="cap">Concept design · December 2026</span></div>
@@ -225,7 +284,7 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
   <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, touch the power switch and follow a trail of blue light through nine experiences, to a round scale model where they choose a project and see it on the screen behind.</p>
   <div class="dia" id="dia"></div>
   <div class="facts"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
-  <div class="go"><button id="gLook">Enter the model</button><button id="gTour">Guided tour</button><button id="gWalk">Walk through</button></div>
+  <div class="go"><button id="gTour">▶ Start the tour</button><button id="gLook">Look around</button></div>
   <div class="foot"><span>Experience concept and content: 5D · Hardware and installation: Quality</span><span>Drawings indicative, not for construction</span></div>
  </div>
 </div>
@@ -287,8 +346,7 @@ import('./room3d.js?v=13').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };
-  $('gTour').onclick = () => { close(); $('bWk').click(); };
-  $('gWalk').onclick = () => { close(); $('bFp').click(); };
+  $('gTour').onclick = () => { close(); go(1); };
   $('bAb').onclick = () => { $('bOv').click(); body.classList.add('intro'); $('gLook').focus(); };
   $('dia').addEventListener('click', e => { if (e.target.closest('[data-e]')) close(); });
   $('bWall').onclick = () => { wallOn = !R.midWall(); R.setMidWall(wallOn); };
@@ -297,6 +355,39 @@ import('./room3d.js?v=13').then(() => {
     $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 }); $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 }); kc = $('kcam');
     const st = R.st(); if ($('r3p').classList.contains('open') && st.sel) R.select(st.sel, false); });
   $('sLit').onclick = () => R.setStyle('lit'); $('sMod').onclick = () => R.setStyle('model');
+  // ---------- the simple controls ----------
+  const N = X.length; let cur = 0;
+  $('x3dots').innerHTML = X.map((x, i) => `<button data-k="${i + 1}" aria-label="Stop ${i + 1}: ${x[1]}"></button>`).join('');
+  function show(k) {
+    cur = k; const on = k > 0;
+    $('x3start').hidden = on; $('x3now').hidden = !on; $('x3all').hidden = !on; $('x3prev').hidden = $('x3next').hidden = !on;
+    $('x3prev').disabled = k === 1; $('x3next').disabled = k === N;
+    $('x3head').style.opacity = on ? 0 : 1; $('x3tip').style.opacity = on ? 0 : 1;
+    [...$('x3dots').children].forEach((b, i) => b.classList.toggle('on', i + 1 === k));
+    if (on) { $('x3n').textContent = `Stop ${k} of ${N}`; $('x3t').textContent = X[k - 1][1]; }
+  }
+  window.go = go; function go(k) { if (k <= 0) { $('bOv').click(); show(0); } else { R.select(k); show(k); } }
+  $('x3start').onclick = () => go(1);
+  $('x3next').onclick = () => go(Math.min(N, cur + 1));
+  $('x3prev').onclick = () => go(Math.max(1, cur - 1));
+  $('x3all').onclick = () => go(0);
+  $('x3dots').onclick = e => { const b = e.target.closest('[data-k]'); if (b) go(+b.dataset.k); };
+  host.addEventListener('r3', e => { const d = e.detail; if (d.type === 'select' && d.k !== cur) show(d.k); if (d.type === 'mode' && (d.mode === 'over' || d.mode === 'top' || d.mode === 'fp') && cur) show(0); });
+  $('sCover').onclick = () => $('bAb').click();
+  const opts = $('opts'), menu = opts.querySelector('.menu');
+  $('oBtn').onclick = e => { e.stopPropagation(); opts.classList.toggle('open'); $('oBtn').setAttribute('aria-expanded', opts.classList.contains('open')); };
+  addEventListener('click', e => { if (!opts.contains(e.target)) opts.classList.remove('open'); });
+  const optOn = { plan: () => R.st().mode === 'top', walk: () => R.st().mode === 'fp', white: () => R.st().style === 'model', wall: () => !R.midWall(), route: () => $('bRt').classList.contains('on') };
+  const syncOpts = () => menu.querySelectorAll('[data-o]').forEach(b => { const on = optOn[b.dataset.o](); b.classList.toggle('on', on); b.querySelector('i').textContent = on ? 'on' : 'off'; });
+  menu.onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o, on = optOn[o]();
+    if (o === 'plan') on ? go(0) : $('bTp').click();
+    else if (o === 'walk') on ? go(0) : $('bFp').click();
+    else if (o === 'white') R.setStyle(on ? 'lit' : 'model');
+    else if (o === 'wall') $('bWall').click();
+    else if (o === 'route') $('bRt').click();
+    setTimeout(syncOpts, 50); };
+  host.addEventListener('r3', syncOpts);
+  show(0); syncOpts();
   addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('intro')) close(); });
   const sync = () => { const st = R.st();
     $('sLit').classList.toggle('on', st.style === 'lit'); $('sMod').classList.toggle('on', st.style === 'model');
