@@ -141,47 +141,53 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 #dive .fade{position:absolute;inset:0;background:#07090C;opacity:0;pointer-events:none}
 @media(max-width:800px){.scn .sh{background:linear-gradient(transparent 25%,#07090Cee 75%)}.scn .tx{top:auto;bottom:12vh;left:22px;right:22px;max-width:none}.scn img{object-position:60% 50%}}
 
-/* ---------- journey: the 3D room, walked by scrolling ---------- */
-#journey{position:relative}
-#journey #room3d{position:sticky;top:0;height:100vh;height:100svh;border:0}
-#journey .r3modes button,#journey .r3z,#journey #r3list,#journey .r3hint,#journey #r3p{display:none}
-#journey .r3top{opacity:0;transition:opacity .6s;pointer-events:none}
-#journey.free .r3top{opacity:1;pointer-events:auto}
-#journey.free .r3modes button,#journey.free .r3z{display:revert}
-#journey.free .j3rail,#journey.free .j3hint,#journey.free .j3big{opacity:0!important;pointer-events:none}
-#explore{position:absolute;left:0;bottom:0;height:100vh;width:1px;pointer-events:none}
-.j3free{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;color:#d4dade;font:600 12px Inter,sans-serif;letter-spacing:.08em;padding:10px 18px;border-radius:999px;background:rgba(10,14,20,.72);border:1px solid #5aaeff33;backdrop-filter:blur(14px);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
-#journey.free .j3free{opacity:1}
-@media(max-width:900px){#journey.free .r3top{display:flex!important;top:64px;left:12px;right:12px;flex-direction:column;gap:10px}#journey.free .r3top>div:first-child{display:none}#journey.free .r3modes{display:flex!important;flex-wrap:wrap;gap:6px}#journey.free .r3modes button{font-size:12px;padding:8px 12px}.j3free{font-size:10.5px;letter-spacing:.04em;padding:9px 14px;bottom:18px}}
-#journey #r3c{transition:filter 1s}
-.j3in,.j3out{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,#07090Caa,transparent)}
-.j3in h2,.j3out h2{font-size:clamp(46px,7vw,120px);font-weight:600;letter-spacing:-.045em;text-shadow:0 4px 40px #000}
-.j3in h2 em,.j3out h2 em{font-style:normal;color:var(--amb)}
-.j3in p,.j3out p{margin-top:16px;color:#d4dade;font-size:clamp(16px,1.4vw,20px);text-shadow:0 2px 20px #000}
-.j3rail{position:absolute;left:max(28px,calc(50% - 640px));right:max(28px,calc(50% - 640px));bottom:22px;display:flex;gap:6px;z-index:2;padding:10px 14px 12px;border-radius:16px;background:rgba(19,17,15,.66);border:1px solid rgba(255,255,255,.08);backdrop-filter:saturate(140%) blur(16px);-webkit-backdrop-filter:saturate(140%) blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
-.j3rail button{all:unset;flex:1;cursor:pointer;padding-top:4px;color:#ABA398;font:600 11.5px/1.3 "Space Grotesk";text-align:left;transition:color .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.j3rail button:hover{color:#EEE9E2}
-.j3rail button i{display:block;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden;margin-bottom:8px}
-.j3rail button i b{display:block;height:100%;width:0;background:#3E9BFF;box-shadow:0 0 10px #3E9BFF}
-.j3rail button.on{color:#8CC8FF}
-.j3rail button:focus-visible{outline:2px solid var(--amb);outline-offset:4px}
-.j3hint{position:absolute;left:50%;top:84px;transform:translateX(-50%);color:#ABA398;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;border-radius:999px;background:rgba(19,17,15,.66);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .5s;white-space:nowrap}
-.j3big{position:absolute;left:max(20px,calc(50% - 640px));bottom:40px;font:700 clamp(140px,19vw,330px)/.78 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px #5aaeff55;pointer-events:none;transition:opacity .6s}
-.j3big span{display:inline-block;animation:numIn .9s cubic-bezier(.2,.8,.2,1) both}
-@keyframes numIn{from{transform:translateY(40%) skewY(8deg);opacity:0;filter:blur(8px)}}
-/* the stop sheet, redrawn for this page */
-#journey #r3p{top:108px;bottom:92px;width:min(420px,calc(100vw - 56px));background:linear-gradient(160deg,#0d1218f2,#07090Cf2);border-color:#5aaeff33;padding:26px 26px 22px;box-shadow:0 30px 80px #000a}
-#r3p .pn{display:flex;align-items:baseline;gap:10px;font:500 14px "Space Grotesk";color:var(--dim)}
-#r3p .pn b{font:600 64px/.8 "Space Grotesk";letter-spacing:-.05em;color:var(--amb)}
-#r3p .q{color:var(--blu);font-weight:600;font-size:15px;margin-top:18px}
-#r3p h3{font-size:clamp(30px,2.6vw,40px);margin:8px 0 12px;line-height:1.02}
-#r3p .ch{display:inline-block;animation:chIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 22ms + .15s)}
-@keyframes chIn{from{opacity:0;transform:translateY(60%) rotate(8deg);filter:blur(6px)}}
-#r3p .fx{animation:fxIn .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) * 90ms + .3s)}
-@keyframes fxIn{from{opacity:0;transform:translateY(18px)}}
-#r3p .who{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #1d2731;font-size:13.5px;color:#c7cfd6}
-#r3p .who b{display:block;font:600 12px Inter;margin-bottom:2px}
-#r3p .r3open{margin-top:18px}
-@media(max-width:900px){#journey #r3p{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;padding:18px}#r3p .fx:last-child{display:none}#r3p .pn b{font-size:44px}#r3p ol,#r3p .who{display:none}.j3rail{bottom:auto;top:66px;left:12px;right:12px;padding:8px 10px}.j3rail button{font-size:0}.j3hint{display:none}.j3big{display:none}#journey .r3top{display:none}}
+/* ---------- the 3D room: one screen, one control bar, one info card ---------- */
+#journey{position:relative;height:100vh;height:100svh}
+#journey #room3d{position:absolute;inset:0;height:auto;border:0}
+#journey .r3top,#journey .r3z,#journey #r3list,#journey .r3hint,#journey #r3p,#journey #r3plate{display:none!important}
+.x3head{position:absolute;left:max(24px,calc(50% - 640px));top:84px;z-index:3;pointer-events:none;max-width:440px}
+.x3head h2{font-size:clamp(30px,3.2vw,48px);font-weight:600;letter-spacing:-.035em;margin:8px 0 8px;text-shadow:0 2px 30px #000}
+.x3head .sub{color:#c7d0d9;font-size:15.5px;text-shadow:0 2px 16px #000}
+.x3head .sub b{color:#8CC8FF;font-weight:600}
+.x3bar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:rgba(9,13,19,.82);border:1px solid rgba(140,200,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px #000a}
+.x3bar button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;font:600 15px Inter,sans-serif;color:#e8eef4;transition:background .2s,color .2s,opacity .2s}
+.x3bar button:focus-visible{outline:2px solid #8CC8FF;outline-offset:2px}
+.x3bar .x3a{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.07);font-size:22px}
+.x3bar .x3a.nx{width:auto;padding:0 22px;background:#3E9BFF;color:#04101f;font-size:15px}.x3bar .x3a.nx:hover{background:#8CC8FF}
+.x3bar .x3a:not(.nx):hover{background:rgba(255,255,255,.16)}
+.x3bar [hidden]{display:none!important}
+.x3bar .x3a:disabled{opacity:.3;cursor:default}
+.x3bar .go{height:52px;padding:0 26px;border-radius:14px;background:#3E9BFF;color:#04101f;font-size:16px;gap:10px;grid-auto-flow:column}
+.x3bar .go:hover{background:#8CC8FF}
+.x3now{min-width:250px;padding:0 6px}
+.x3now .n{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF}
+.x3now .t{font:600 17px "Space Grotesk",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.x3dots{display:flex;gap:5px;margin-top:7px}
+.x3dots button{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.x3dots button.on{background:#3E9BFF;box-shadow:0 0 10px #3E9BFF}
+.x3dots button:hover{background:rgba(255,255,255,.45)}
+.x3bar .all{height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);font-size:14px;color:#c7d0d9}
+.x3bar .all:hover{background:rgba(255,255,255,.08)}
+.x3card{position:absolute;right:max(24px,calc(50% - 640px));top:84px;max-height:calc(100% - 200px);z-index:3;width:min(380px,calc(100vw - 48px));overflow:auto;padding:26px 26px 22px;border-radius:20px;background:rgba(9,13,19,.86);border:1px solid rgba(140,200,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 70px #000a;transition:opacity .4s,transform .4s}
+.x3card[hidden]{display:block;opacity:0;transform:translateY(12px);pointer-events:none}
+.x3card .n{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF}
+.x3card h3{font-size:clamp(26px,2.2vw,34px);margin:10px 0 6px;line-height:1.05}
+.x3card .q{color:#9fb1c3;font-size:15px;margin-bottom:14px}
+.x3card .d{color:#d4dade;font-size:15.5px;line-height:1.6}
+.x3card ol{margin:16px 0 0;padding:14px 0 0 20px;border-top:1px solid rgba(255,255,255,.08);color:#c7d0d9;font-size:14.5px;line-height:1.55}
+.x3card ol li{margin-bottom:6px}.x3card ol li::marker{color:#8CC8FF;font-weight:700}
+.x3card .x{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#c7d0d9;font-size:18px}
+.x3card .x:hover{background:rgba(255,255,255,.18)}
+.x3tip{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:3;color:#9fb1c3;font:500 13px Inter,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+@media(max-width:900px){
+ .x3head{top:68px;left:16px;right:16px}.x3head h2{font-size:26px}.x3head .sub{font-size:14px}
+ .x3bar{left:10px;right:10px;bottom:12px;transform:none;gap:6px;padding:8px}
+ .x3bar .x3a{width:46px;height:46px}.x3bar .x3a.nx{padding:0 14px}.x3bar .go{flex:1;height:46px;padding:0 14px;font-size:15px}
+ .x3now{flex:1;min-width:0}.x3now .t{font-size:15px;max-width:none}.x3dots button{width:auto;flex:1}
+ .x3bar .all{height:46px;padding:0 10px;font-size:12.5px}
+ .x3card{left:10px;right:10px;width:auto;top:auto;bottom:80px;max-height:44%;padding:18px 18px 16px}.x3card ol{display:none}.x3card h3{font-size:22px}
+ .x3tip{bottom:76px;font-size:12px}
+}
 
 /* ---------- text motion ---------- */
 .wd{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .1em;margin-bottom:-.1em}
@@ -234,7 +240,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </head>
 <body>
 <button id="snd" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span><span id="sndt">Sound on</span></button>
-<nav><b><i>Power</i> in Motion · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#tech">Technology</a><a href="#explore" style="color:var(--amb)">3D model ↓</a></div></nav>
+<nav><b><i>Power</i> in Motion · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#tech">Technology</a><a href="#journey" style="color:var(--amb)">3D room ↓</a></div></nav>
 <div id="flash"></div><div id="glow"></div>
 
 <main>
@@ -382,25 +388,27 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  </div>
 </section>
 
-<section id="journey" aria-label="The journey through the room, in 3D">
+<section id="journey" aria-label="The room in 3D">
 <div id="room3d" aria-label="Interactive 3D model of the room">
 <div id="r3c"></div>
 <div id="r3tags"></div>
-<div class="j3big" id="j3big" aria-hidden="true"></div>
-<div class="r3top"><div><p class="k">The 3D model</p><h2>Explore the room.</h2></div>
-<div class="r3modes"><button id="bOv">Overview</button><button id="bTp">Top view</button><button id="bWk">Walk the room</button><button id="bRt">Route</button></div></div>
-<div class="j3in" id="j3in"><div><p class="k">The journey · in 3D</p><h2 data-split>Now, <em>walk it.</em></h2><p>Keep scrolling and the camera walks the route, stop by stop.</p></div></div>
-<div class="j3out" id="j3out"><div><p class="k">The whole route</p><h2 data-split>One room. One route. <em>One switch.</em></h2><p>From the switch at the door to the project screen by the exit.</p></div></div>
+<div class="r3top"><div class="r3modes"><button id="bOv">Overview</button><button id="bTp">Top view</button><button id="bWk">Walk the room</button><button id="bRt">Route</button></div></div>
 <div id="r3list"></div>
 <aside id="r3p" aria-live="polite"></aside>
 <div class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
 <p class="r3hint" id="r3hint"></p>
-<p class="j3free">Drag to look around · tap an exhibit</p>
-<p class="j3hint" id="j3hint">Scroll to walk · drag to look around</p>
-<div class="j3rail" id="j3rail"></div>
+<div class="x3head" id="x3head"><p class="k">The room in 3D</p><h2>Explore the room</h2><p class="sub">Press <b>Start the tour</b>, or tap a number in the room.</p></div>
+<article class="x3card" id="x3card" hidden aria-live="polite"></article>
+<p class="x3tip" id="x3tip">Drag to turn the room</p>
+<div class="x3bar" role="group" aria-label="Tour controls">
+ <button class="x3a" id="x3prev" aria-label="Previous stop">‹</button>
+ <button class="go" id="x3start"><span aria-hidden="true">▶</span> Start the tour</button>
+ <div class="x3now" id="x3now" hidden><p class="n" id="x3n"></p><p class="t" id="x3t"></p><div class="x3dots" id="x3dots"></div></div>
+ <button class="x3a nx" id="x3next">Next ›</button>
+ <button class="all" id="x3all" hidden>Whole room</button>
+</div>
 <div id="r3fail">3D needs WebGL, which this browser has turned off.</div>
 </div>
-<i id="explore" aria-hidden="true"></i>
 </section>
 
 <section id="fin">
@@ -409,7 +417,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
   <h2 class="rv neon">Power in Motion</h2>
   <p data-split class="rv" style="font:500 clamp(22px,3vw,40px)/1.2 'Space Grotesk',sans-serif;margin-top:12px">Behind every light, there’s Elsewedy.</p>
   <p class="ar rv" style="font-size:clamp(26px,3.4vw,46px);color:var(--amb);margin-top:10px">ورا كل نور… فيه السويدي</p>
-  <a class="cta rv" href="#explore">Back to the 3D model ↑</a><br>
+  <a class="cta rv" href="#journey">Back to the 3D room ↑</a><br>
   <button id="off" class="rv">Switch off and start again</button>
  </div>
 </section>
@@ -568,40 +576,34 @@ let vel = 0, prevY = scrollY;
 const G = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2 };
 addEventListener('pointermove', e => { G.tx = e.clientX; G.ty = e.clientY; }, { passive: true });
 
-// ---------------- journey: the 3D room, walked by scrolling ----------------
-const J = $('journey'), N = X.length, SEG = .9; // intro, nine stops, outro
-J.style.height = ((N + 3.2) * SEG + 1) * 100 + 'vh'; // intro, nine stops, the whole route, then free exploring
-$('j3rail').innerHTML = X.map((x, i) => `<button data-j="${i}" aria-label="Stop ${i + 1}: ${x[1]}"><i><b></b></i>${String(i + 1).padStart(2, '0')} ${x[1]}</button>`).join('');
-const rail = [...$('j3rail').children];
-const stopY = i => J.getBoundingClientRect().top + scrollY + (i + 1) * SEG * innerHeight + 2;
-$('j3rail').onclick = e => { const b = e.target.closest('[data-j]'); if (b) { scrollToY(stopY(+b.dataset.j)); sfx.whoosh(); } };
-// a number tapped in the model, or Next/Previous on the sheet, scrolls to that stop so the page and the camera stay in step
-document.addEventListener('click', e => { const t = e.target.closest('#r3tags [data-e], #r3p [data-go]'); if (!t || J.classList.contains('free')) return; e.preventDefault(); e.stopPropagation(); scrollToY(stopY((t.dataset.e || t.dataset.go) - 1)); }, true);
-window.PSP_panel = k => { const x = X[k - 1], d = (i, h) => `<div class="fx" style="--d:${i}">${h}</div>`;
-  const title = [...x[1]].map((c, i) => c === ' ' ? ' ' : `<span class="ch" style="--i:${i}">${c}</span>`).join('');
-  return `<p class="pn"><b>${String(k).padStart(2, '0')}</b>/ 09</p><p class="q fx" style="--d:0">${x[2]}</p><h3>${title}</h3>` + d(1, `<p class="t">${x[3]}</p>`) + d(2, `<ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol>`)
-    + d(3, `<div class="who"><p><b style="color:var(--amb)">Content · 5D</b>${x[5]}</p><p><b style="color:var(--blu)">Hardware · Quality</b>${x[6]}</p></div>`)
-    + d(4, `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${k > 1 ? `<button class="r3open" data-go="${k - 1}" style="cursor:pointer">‹ Previous</button>` : ''}${k < N ? `<button class="r3open" data-go="${k + 1}" style="cursor:pointer">Next stop ›</button>` : ''}</div>`); };
-let jst = null;
-function journey(vh) {
-  const r = J.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return;
-  const pos = -r.top / vh / SEG - 1; // below 0: intro over the model, 0..8: the stops, from 9: the whole route
-  $('j3in').style.opacity = 1 - ss(-.7, -.35, pos); $('j3in').classList.toggle('in', pos < -.4);
-  const free = pos > N + .7; J.classList.toggle('free', free);
-  $('j3out').style.opacity = ss(N - .25, N + .05, pos) * (1 - ss(N + .4, N + .7, pos)); $('j3out').classList.toggle('in', pos > N - .2);
-  $('j3hint').style.opacity = pos > -.5 && pos < N - .5 ? 1 : 0;
-  $('j3big').style.opacity = pos > -.5 && pos < N - .5 ? 1 : 0;
-  $('r3c').style.filter = pos < -.4 || (pos > N - .2 && !free) ? 'brightness(.55)' : '';
-  rail.forEach((b, k) => { b.firstChild.firstChild.style.width = clamp(pos - k + .5) * 100 + '%'; b.classList.toggle('on', Math.round(pos) === k); });
-  const R = window.__r3; if (!R) return;
-  if (R.glide && pos >= -.5 && pos <= N - .5) R.glide(clamp(pos, 0, N - 1));
-  const st = pos < -.5 ? 'in' : free ? 'free' : pos > N - .5 ? 'out' : Math.round(clamp(pos, 0, N - 1));
-  if (st === jst) return; jst = st;
-  if (st === 'in') $('bOv').click();
-  else if (st === 'out') $('bTp').click();
-  else if (st === 'free') $('bOv').click();
-  else { R.select(st + 1, !R.glide); sfx.relay(); $('j3big').innerHTML = `<span>${String(st + 1).padStart(2, '0')}</span>`; }
+// ---------------- the 3D room: Start / Previous / Next, a dot per stop, one info card ----------------
+const J = $('journey'), N = X.length; let cur = 0;
+$('x3dots').innerHTML = X.map((x, i) => `<button data-k="${i + 1}" aria-label="Stop ${i + 1}: ${x[1]}"></button>`).join('');
+function show(k) { // update the bar and the card for stop k (0 = the whole room)
+  cur = k; const on = k > 0, x = X[k - 1];
+  $('x3start').hidden = on; $('x3now').hidden = !on; $('x3all').hidden = !on; $('x3head').style.opacity = on ? 0 : 1; $('x3tip').style.opacity = on ? 0 : 1;
+  $('x3prev').hidden = $('x3next').hidden = !on; $('x3prev').disabled = k === 1; $('x3next').disabled = k === N;
+  [...$('x3dots').children].forEach((b, i) => b.classList.toggle('on', i + 1 === k));
+  $('x3card').hidden = !on;
+  if (!on) return;
+  $('x3n').textContent = `Stop ${k} of ${N}`; $('x3t').textContent = x[1];
+  $('x3card').innerHTML = `<button class="x" aria-label="Close">×</button><p class="n">Stop ${String(k).padStart(2, '0')} / ${String(N).padStart(2, '0')}</p><h3>${x[1]}</h3><p class="q">${x[2]}</p><p class="d">${x[3]}</p><ol>${x[4].map(t => `<li>${t}</li>`).join('')}</ol>`;
 }
+function go(k) { const R = window.__r3; if (!R) return; if (k <= 0) { $('bOv').click(); show(0); } else { R.select(k); show(k); sfx.relay(); } }
+$('x3start').onclick = () => go(1);
+$('x3next').onclick = () => go(Math.min(N, cur + 1));
+$('x3prev').onclick = () => go(Math.max(1, cur - 1));
+$('x3all').onclick = () => go(0);
+$('x3dots').onclick = e => { const b = e.target.closest('[data-k]'); if (b) go(+b.dataset.k); };
+$('x3card').onclick = e => { if (e.target.closest('.x')) $('x3card').hidden = true; };
+// a number or an exhibit tapped in the room selects that stop: keep the bar and the card in step
+$('room3d').addEventListener('r3', e => { const d = e.detail; if (d.type === 'select' && d.k !== cur) show(d.k); });
+addEventListener('keydown', e => { // arrow keys while the room is on screen
+  const r = J.getBoundingClientRect(); if (r.top > innerHeight * .5 || r.bottom < innerHeight * .5 || e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(N, cur + 1)); } else if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); go(Math.max(1, cur - 1)); } else if (e.key === 'Escape' && cur) go(0);
+});
+show(0);
+function journey() {}
 
 // ---------------- scenes and the dive: depth on scroll ----------------
 const scn = [...document.querySelectorAll('.scn')], dive = $('dive');
