@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POWER ON — PSP Experience Room</title>
+<meta name="claude:search" content="An interactive architectural presentation of a 70 m² L-shaped exhibition room, built to scale in 3D from its floor plan. Viewers open a cover sheet, then orbit the model, switch between a lit view and a white architectural model, read a measured plan with scale bar and north arrow, take a guided tour along the visitor route or walk through in first person, with a live key plan and a detail sheet for each of nine installations. Like an architecture studio's online walkthrough or virtual showroom.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#F4F2ED;--paper2:#EAE7E0;--ink:#16181B;--mute:#6A6E74;--rule:#D9D5CC;--amb:#E19A2B;--ambL:#F2B14B;--blu:#2F7DB3;--sh:0 1px 2px #0000001a,0 10px 30px #00000026}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#05070A;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
+p,ol,dl,dd{margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.card{background:var(--paper);border-radius:14px;box-shadow:var(--sh)}
+.lbl{font-size:13px;color:var(--mute)}
+
+/* stage */
+#room3d{position:fixed;inset:0;overflow:hidden}
+#r3c{position:absolute;inset:0}
+#r3c canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#r3c canvas:active{cursor:grabbing}
+#r3tags{position:absolute;inset:0;pointer-events:none}
+.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font:600 13px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 4px #f4f2ed33,0 4px 12px #0006;transition:opacity .2s,background .2s}
+.t3:hover,.t3.on{background:var(--ambL)}
+.lb3{position:absolute;left:0;top:0;font:600 12px Inter;color:#c9d0d6;pointer-events:none;text-shadow:0 1px 4px #000}
+.model .lb3{color:#3b3e42;text-shadow:none}
+.dm3{position:absolute;left:0;top:0;padding:2px 7px;border-radius:4px;background:var(--paper);color:var(--ink);font:600 12px "Space Grotesk",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #0003;transition:opacity .3s}
+
+/* left column: title block, journey, key plan */
+#left{position:absolute;left:20px;top:20px;bottom:20px;width:318px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+#left>*{pointer-events:auto}
+.tb{padding:16px 18px 12px}
+.tb .co{font-size:13px;color:var(--mute)}
+.tb h1{font-size:30px;letter-spacing:-.03em;margin:6px 0 2px}
+.tb h1 i{font-style:normal;color:var(--amb)}
+.tb .sub{font:500 15px "Space Grotesk",sans-serif}
+.tb dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--rule)}
+.tb dl div{padding:9px 0 0}.tb dl div+div{padding-left:10px;border-left:1px solid var(--rule)}
+.tb dt{font-size:12px;color:var(--mute)}.tb dd{font:600 16px "Space Grotesk",sans-serif}
+.jr{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column;padding:12px 8px 8px}
+.jr h3,.kp h3{font-size:15px;padding:0 10px 8px;display:flex;justify-content:space-between;align-items:baseline}
+#r3list{overflow:auto;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin}
+#r3list button{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:5px 10px;border-radius:9px;cursor:pointer}
+#r3list button i{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #c8c3b8;font:600 12px/24px "Space Grotesk";text-align:center;font-style:normal}
+#r3list button b{display:block;font-weight:600;font-size:14px;line-height:1.25}
+#r3list button small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+#r3list button:hover{background:var(--paper2)}
+#r3list button.on{background:var(--ink);color:var(--paper)}#r3list button.on small{color:#b9bcc0}
+#r3list button.on i{background:var(--ambL);border-color:var(--ambL);color:var(--ink)}
+.kp{flex:none;padding:12px 12px 10px}
+.kp svg{display:block;width:100%;height:auto}
+.kp .lbl{padding:4px 6px 0}
+
+/* toolbar */
+#bar{position:absolute;top:20px;left:358px;right:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;pointer-events:none}
+#bar>*{pointer-events:auto}
+.seg{display:flex;padding:4px;gap:2px;background:var(--paper);border-radius:999px;box-shadow:var(--sh)}
+.seg button,.chip{border:0;background:none;padding:0 15px;min-height:36px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button:hover{background:var(--paper2)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.seg,.seg button,.chip{flex:none}
+.chip{background:var(--paper);box-shadow:var(--sh);min-height:44px;padding:0 18px}
+.chip.on{background:var(--ambL)}
+.chip:hover{background:var(--paper2)}.chip.on:hover{background:var(--ambL)}
+
+/* stop sheet */
+#r3p{position:absolute;top:20px;right:20px;width:390px;max-height:calc(100% - 40px);overflow:auto;padding:20px 22px 18px;transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.7,.2,1);scrollbar-width:thin}
+#r3p.open{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.no{font:600 30px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}.no small{font-size:15px;color:var(--mute);letter-spacing:0;margin-left:3px}
+.x3{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:none;font-size:20px;line-height:1;cursor:pointer}
+.x3:hover{background:var(--paper2)}
+#r3p .q{margin-top:16px;color:var(--amb);font-weight:600}
+#r3p h2{font-size:32px;margin:4px 0 10px}
+#r3p .d{color:#33363b}
+#r3p h4{font-size:14px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.steps{list-style:none;padding:0;display:grid;gap:8px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;font-size:14px}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--paper2);font:600 12px/22px "Space Grotesk";text-align:center}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.spec dt{font-weight:600}.spec dt.q5{color:var(--amb)}.spec dt.qq{color:var(--blu)}
+#r3p svg{display:block;width:100%;height:auto;background:var(--paper2);border-radius:10px}
+.nav3{display:flex;gap:8px;margin-top:16px}
+.nav3 button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--rule);background:none;font-weight:600;cursor:pointer}
+.nav3 button:last-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.nav3 button:hover{border-color:var(--ink)}
+
+/* status bar: hint, scale bar, tour progress */
+#status{position:absolute;left:358px;right:20px;bottom:20px;display:flex;justify-content:center;pointer-events:none}
+#status .in{display:flex;align-items:center;gap:16px;padding:9px 16px;background:#0b0e12cc;color:#e5e8eb;border-radius:999px;backdrop-filter:blur(8px);font-size:13.5px;pointer-events:auto;max-width:100%}
+.model #status .in{background:#f4f2edee;color:var(--ink);box-shadow:var(--sh)}
+#scale,#prog{display:none;align-items:center;gap:10px}
+body.m-top #scale,body.m-walk #prog{display:flex}
+#sbar{display:flex;height:8px;border:1px solid currentColor}
+#sbar i{display:block;height:100%}#sbar i:nth-child(odd){background:currentColor}
+#slab{display:flex;justify-content:space-between;font:600 11px "Space Grotesk";margin-top:2px}
+#north{width:26px;height:26px;transition:transform .2s}
+#track{position:relative;width:min(360px,30vw);height:4px;border-radius:2px;background:#ffffff33}
+.model #track{background:#16181b26}
+#track b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ambL)}
+#track i{position:absolute;top:-4px;width:2px;height:12px;background:currentColor;opacity:.6}
+#zoom{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:12px;border:0;background:var(--paper);box-shadow:var(--sh);font-size:20px;cursor:pointer}
+body.panel #zoom{display:none}
+body.m-walk #r3hint,body.m-top #r3hint{display:none}
+@media(min-width:901px){#bar,#status{transition:right .45s cubic-bezier(.2,.7,.2,1)}body.panel #bar,body.panel #status{right:430px}}
+
+/* walk pad */
+.r3pad{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}
+.r3pad.on{display:grid}
+.r3pad button{border:0;background:var(--paper);border-radius:12px;font:600 18px Inter;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--sh)}
+.r3pad button.on{background:var(--ambL)}
+.r3pad [data-k=f]{grid-column:2}.r3pad [data-k=tl]{grid-column:1;grid-row:2}.r3pad [data-k=b]{grid-column:2;grid-row:2}.r3pad [data-k=tr]{grid-column:3;grid-row:2}
+
+/* cover sheet */
+#cover{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
+body.intro #cover{display:block}
+body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro #r3tags{visibility:hidden}
+#sheet{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(760px,48vw);background:var(--paper);overflow:auto;display:flex;flex-direction:column;padding:40px 52px 30px;box-shadow:20px 0 60px #0007}
+#sheet .top{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--rule)}
+#sheet h1{font-size:clamp(52px,5.6vw,96px);font-weight:700;letter-spacing:-.045em;line-height:.92;margin-top:clamp(22px,4vh,48px)}
+#sheet h1 i{font-style:normal;color:var(--amb)}
+#sheet .h2{font:500 clamp(20px,1.7vw,26px)/1.2 "Space Grotesk",sans-serif;margin-top:10px}
+#sheet .lead{margin-top:16px;font-size:16px;color:#33363b;max-width:58ch}
+#sheet .dia{margin:22px 0 4px;flex:1 1 auto;min-height:200px;display:flex}
+#sheet .dia svg{width:100%;height:100%;max-height:380px}
+#sheet .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);margin-top:8px}
+#sheet .facts div{padding:12px 0 0}#sheet .facts div+div{padding-left:14px;border-left:1px solid var(--rule)}
+#sheet .facts b{display:block;font:600 clamp(24px,2vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+#sheet .facts span{font-size:13px;color:var(--mute)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.go button{min-height:50px;padding:0 24px;border-radius:999px;border:1px solid var(--ink);background:none;font-weight:600;font-size:15px;cursor:pointer}
+.go button:first-child{background:var(--ink);color:var(--paper)}
+.go button:hover{background:var(--ambL);border-color:var(--ambL);color:var(--ink)}
+#sheet .foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;font-size:12.5px;color:var(--mute)}
+#r3fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#c9d0d6;z-index:9}
+
+/* phones and narrow windows */
+@media(max-width:900px){
+ #left{left:10px;right:10px;top:10px;bottom:auto;width:auto;gap:8px}
+ .tb{padding:10px 14px}.tb .co,.tb dl,.tb .sub{display:none}.tb h1{font-size:20px;margin:0}
+ .jr{position:fixed;left:10px;right:10px;bottom:10px;min-height:0;padding:6px}.jr h3{display:none}
+ #r3list{flex-direction:row;overflow-x:auto;gap:4px}#r3list button{flex:none;padding:6px 8px}#r3list button small{display:none}#r3list button b{font-size:13px;white-space:nowrap}
+ .kp{display:none}
+ #bar{top:62px;left:10px;right:10px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+ .seg,.chip{flex:none}
+ #r3p{top:auto;bottom:0;right:0;left:0;width:auto;max-height:60%;border-radius:16px 16px 0 0;transform:translateY(105%)}
+ #status{left:10px;right:10px;bottom:72px}#status #r3hint{display:none}
+ #status .in{display:none}
+ body.m-top #status .in,body.m-walk #status .in{display:flex}
+ #zoom{display:none}
+ .r3pad{bottom:140px;left:auto;right:10px;transform:none}
+ #sheet{width:100%;padding:24px 20px}
+ #sheet .facts{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet .facts div:nth-child(3){padding-left:0;border-left:0}
+ #sheet .dia{min-height:220px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body class="intro">
+<section id="room3d" data-tour="1" aria-label="Interactive 3D model of the PSP experience room">
+<div id="r3c"></div>
+<div id="r3tags"></div>
+
+<div id="left" data-r3left>
+ <div class="card tb">
+  <p class="co">Elsewedy Electric PSP · Building 19</p>
+  <h1><i>POWER ON</i></h1>
+  <p class="sub">The PSP Experience Room</p>
+  <dl><div><dt>Floor</dt><dd>70 m²</dd></div><div><dt>Ceiling</dt><dd>3.2 m</dd></div><div><dt>Stops</dt><dd>9</dd></div><div><dt>Stage</dt><dd>Concept</dd></div></dl>
+ </div>
+ <div class="card jr"><h3>Visitor journey <span class="lbl">entry → exit</span></h3><div id="r3list"></div></div>
+ <div class="card kp"><h3>Key plan <span class="lbl" id="kpm">Overview</span></h3><div id="kpw"></div></div>
+</div>
+
+<div id="bar">
+ <div class="seg" role="group" aria-label="View"><button id="bOv">Overview</button><button id="bTp">Plan</button><button id="bWk">Guided tour</button><button id="bFp">Walk through</button></div>
+ <div class="seg" role="group" aria-label="Render style"><button id="sLit" class="on">Lit room</button><button id="sMod">White model</button></div>
+ <button id="bWall" class="chip" aria-pressed="false">Remove wall</button>
+ <button id="bRt" class="chip">Route</button>
+ <button id="bAb" class="chip">Cover</button>
+</div>
+
+<aside id="r3p" class="card" aria-live="polite"></aside>
+
+<div id="status"><div class="in">
+ <span id="r3hint"></span>
+ <div id="scale"><div><div id="sbar"><i></i><i></i><i></i></div><div id="slab"><span>0</span><span>1</span><span>2</span><span>3 m</span></div></div>
+  <svg id="north" viewBox="-13 -13 26 26" aria-label="North"><circle r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0-9 4 5 0 2-4 5Z" fill="currentColor"/></svg><b style="font:600 12px 'Space Grotesk'">N</b></div>
+ <div id="prog"><span id="pst">Stop 1 of 9</span><div id="track"><b id="tfill"></b></div></div>
+</div></div>
+<div id="zoom" class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
+<div class="r3pad" id="r3pad" aria-label="Walk controls"><button data-k="f" aria-label="Walk forward">↑</button><button data-k="tl" aria-label="Turn left">↶</button><button data-k="b" aria-label="Walk back">↓</button><button data-k="tr" aria-label="Turn right">↷</button></div>
+
+<div id="cover">
+ <div id="sheet">
+  <div class="top"><span>Elsewedy Electric PSP · Building 19</span><span>Concept design · December 2026</span></div>
+  <h1><i>POWER</i><br>ON</h1>
+  <p class="h2">The PSP Experience Room</p>
+  <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, pull the POWER ON lever and follow a line of light in the floor through nine experiences, until a whole city lights up beside the exit.</p>
+  <div class="dia" id="dia"></div>
+  <div class="facts"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
+  <div class="go"><button id="gLook">Enter the model</button><button id="gTour">Guided tour</button><button id="gWalk">Walk through</button></div>
+  <div class="foot"><span>Experience concept and content: 5D · Hardware and installation: Quality</span><span>Drawings indicative, not for construction</span></div>
+ </div>
+</div>
+<div id="r3fail">3D needs WebGL, which this browser has turned off. Try a recent Chrome, Edge or Safari.</div>
+</section>
+
+<script src="data.js"></script>
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const X = window.PSP_X, body = document.body, host = $('room3d');
+const pad = n => String(n).padStart(2, '0');
+
+// ---------- plan drawing (SVG), shared by the cover, the key plan and the stop sheet ----------
+// metres; x = east, z = south. Drawn from the same plan data as the 3D model.
+const WALLS = [[0,0,0,7.35],[0,0,7,0],[7,0,7,0.2],[7,2,8.2,2],[9.8,2,10.45,2],[10.45,2,10.45,7.35],[0,7.35,10.45,7.35],[3.3,3.65,7,3.65],[7,1.8,7,3.65]];
+const HOT = {1:[7.75,3.15],2:[10.1,2.85],3:[5.4,6.95],4:[4.4,6.0],5:[5.22,4.12],6:[2.85,3.42],7:[2.65,1.6],8:[5.1,1.45],9:[5.6,0.4]};
+let wallOn = true; // design option: middle wall behind the smart objects
+const ROUTE = [[9,-.6],[9,2.6],[9,4.8],[8,5.6],[1.3,5.6],[1.3,2.8],[6.0,2.8],[6.3,1.0],[7.6,1.0],[8.6,0.9]];
+function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = false, pad: P = 0.9 } = {}) {
+  const x0 = -P, z0 = -1.25 - P * 0.4, w = 10.45 + 2 * P + 0.6, h = 7.35 + 1.25 + P * 1.4;
+  const L = (a) => a.map(([x, z]) => `${x},${z}`).join(' ');
+  let s = `<svg viewBox="${x0} ${z0} ${w} ${h}" role="img" aria-label="Floor plan of the room">`;
+  s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#a9a49a" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
+  s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".55"/>`;
+  // exhibits: screens (blue), furniture (grey)
+  s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45]].concat(wallOn ? [[4.1,3.73,2.5,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#2F7DB3"/>`).join('');
+  s += [[1.4,.9,2.5,1.4],[4.4,1.03,1.4,.85],[3.91,3.81,.62,.62],[4.91,3.81,.62,.62],[5.91,3.81,.62,.62],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#d7d2c8" stroke="#8d887e" stroke-width=".025"/>`).join('');
+  s += `<rect x="2.2" y="3.0" width="1.3" height=".85" fill="#E19A2B" fill-opacity=".85"/>`;
+  // walls (poche) and glazing
+  s += WALLS.filter(w => wallOn || w[1] !== 3.65 || w[3] !== 3.65).map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16181B" stroke-width=".16" stroke-linecap="square"/>`).join('');
+  s += [[.4,3.0],[3.9,6.9]].map(([a,b]) => `<rect x="-.07" y="${a}" width=".14" height="${b-a}" fill="#F4F2ED" stroke="#16181B" stroke-width=".02"/><line x1="0" y1="${a}" x2="0" y2="${b}" stroke="#16181B" stroke-width=".02"/>`).join('');
+  if (route) s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#E19A2B" stroke-width=".07" stroke-dasharray=".22 .14" stroke-linejoin="round"/><path d="M8.6 .9 8.25 .72 8.25 1.08Z" fill="#E19A2B"/>`;
+  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".34" fill="#6A6E74"><text x="8.72" y="-.42">Lobby</text><text x="8.35" y="2.55" fill="#16181B" font-weight="600">Entry</text><text x="7.25" y=".62" fill="#16181B" font-weight="600">Exit</text><text x=".35" y="-.25">Glazing</text></g>`;
+  if (nums) for (const k in HOT) { const [x, z] = HOT[k], on = +k === hi;
+    s += `<g data-e="${k}" style="cursor:pointer"><circle cx="${x}" cy="${z}" r="${on ? .36 : .3}" fill="${on ? '#F2B14B' : '#16181B'}"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".32" fill="${on ? '#16181B' : '#F4F2ED'}">${k}</text></g>`; }
+  if (cam) s += `<g id="kcam" style="display:none"><path d="M0 0-1.1-2 1.1-2Z" fill="#E19A2B" fill-opacity=".28"/><circle r=".22" fill="#E19A2B" stroke="#fff" stroke-width=".06"/></g>`;
+  s += `<g transform="translate(${10.45 + P * .25} ${-0.95})" font-family="Space Grotesk,sans-serif"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#16181B"/><text y=".55" text-anchor="middle" font-size=".3" font-weight="600" fill="#16181B">N</text></g>`;
+  return s + '</svg>';
+}
+$('dia').innerHTML = planSVG({ labels: true, pad: 0.6 });
+$('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 });
+
+// ---------- stop sheet ----------
+window.PSP_panel = k => { const x = X[k - 1];
+  return `<div class="ph"><span class="no">${pad(k)}<small>/ ${pad(X.length)}</small></span><button class="x3" id="r3close" aria-label="Close">×</button></div>
+  <p class="q">${x[2]}</p><h2>${x[1]}</h2><p class="d">${x[3]}</p>
+  <h4>The visitor moment</h4><ol class="steps">${x[4].map(s => `<li>${s}</li>`).join('')}</ol>
+  <h4>Who delivers it</h4><dl class="spec"><dt class="q5">Content · 5D</dt><dd>${x[5]}</dd><dt class="qq">Hardware · Quality</dt><dd>${x[6]}</dd></dl>
+  <h4>Where in the room</h4>${planSVG({ route: true, hi: k, pad: 0.35 })}
+  <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
+
+const close = () => body.classList.remove('intro');
+import('./room3d.js').then(() => {
+  const R = window.__r3;
+  $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
+  $('gLook').onclick = () => { close(); $('bOv').click(); };
+  $('gTour').onclick = () => { close(); $('bWk').click(); };
+  $('gWalk').onclick = () => { close(); $('bFp').click(); };
+  $('bAb').onclick = () => { $('bOv').click(); body.classList.add('intro'); $('gLook').focus(); };
+  $('dia').addEventListener('click', e => { if (e.target.closest('[data-e]')) close(); });
+  $('bWall').onclick = () => { wallOn = !R.midWall(); R.setMidWall(wallOn); };
+  host.addEventListener('r3', e => { if (e.detail.type !== 'wall') return;
+    const b = $('bWall'); b.textContent = wallOn ? 'Remove wall' : 'Show wall'; b.classList.toggle('on', !wallOn); b.setAttribute('aria-pressed', String(!wallOn));
+    $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 }); $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 }); kc = $('kcam');
+    const st = R.st(); if ($('r3p').classList.contains('open') && st.sel) R.select(st.sel, false); });
+  $('sLit').onclick = () => R.setStyle('lit'); $('sMod').onclick = () => R.setStyle('model');
+  addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('intro')) close(); });
+  const sync = () => { const st = R.st();
+    $('sLit').classList.toggle('on', st.style === 'lit'); $('sMod').classList.toggle('on', st.style === 'model');
+    ['over', 'top', 'walk', 'fp', 'focus'].forEach(m => body.classList.toggle('m-' + m, st.mode === m));
+    $('kpm').textContent = { over: 'Overview', top: 'Plan', walk: 'Guided tour', fp: 'Walk through', focus: 'Stop ' + st.sel }[st.mode] || '';
+    document.querySelectorAll('#kpw [data-e]').forEach(g => g.querySelector('circle').setAttribute('fill', +g.dataset.e === st.sel && st.mode !== 'over' && st.mode !== 'top' ? '#E19A2B' : '#16181B')); };
+  host.addEventListener('r3', sync); sync();
+  // progress ticks
+  $('track').insertAdjacentHTML('beforeend', Object.values(R.STOPT).map(t => `<i style="left:${t * 100}%"></i>`).join(''));
+  // live drawing furniture: key-plan camera, scale bar, north arrow, tour progress
+  let kc = $('kcam');
+  (function loop() {
+    requestAnimationFrame(loop);
+    const v = R.view(), st = R.st();
+    body.classList.toggle('panel', $('r3p').classList.contains('open'));
+    const inside = v.x > -0.6 && v.x < 11 && v.z > -1.2 && v.z < 7.6 && (v.mode === 'walk' || v.mode === 'fp' || v.mode === 'focus');
+    kc.style.display = inside ? '' : 'none';
+    if (inside) kc.setAttribute('transform', `translate(${v.x.toFixed(2)} ${v.z.toFixed(2)}) rotate(${(v.yaw * 180 / Math.PI).toFixed(1)})`);
+    if (v.mode === 'top') { const d = R.drawing(); $('sbar').style.width = (d.ppm * 3).toFixed(0) + 'px'; $('north').style.transform = `rotate(${d.north}rad)`; }
+    if (v.mode === 'walk') { $('tfill').style.width = (v.walkT * 100).toFixed(1) + '%'; $('pst').textContent = st.sel ? `Stop ${st.sel} of 9 · ${X[st.sel - 1][1]}` : 'Entering from the lobby'; }
+  })();
+}).catch(e => { $('r3fail').style.display = 'grid'; close(); console.error(e); });
+}
+</script>
+</body>
+</html>

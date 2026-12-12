@@ -1,0 +1,5 @@
+.claude/
+index.old.html
+*.bak.*
+Thumbs.db
+.DS_Store
