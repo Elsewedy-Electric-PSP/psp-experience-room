@@ -48,14 +48,17 @@ composer.addPass(new OutputPass());
 // ---------- materials ----------
 const col = (r, g, b) => new THREE.Color(r, g, b);
 const M = {
-  wall: new THREE.MeshStandardMaterial({ color: '#27313a', roughness: 0.92, metalness: 0 }), // painted gallery wall, deep slate
+  wall: new THREE.MeshStandardMaterial({ color: '#4a4541', roughness: 0.8, metalness: 0 }), // warm taupe-grey plaster
+  copperMetal: new THREE.MeshStandardMaterial({ color: '#b8683a', roughness: 0.34, metalness: 1 }), // brushed copper fins and trims
+  counter: new THREE.MeshStandardMaterial({ color: '#1a1918', roughness: 0.38, metalness: 0.45 }),
+  counterTop: new THREE.MeshStandardMaterial({ color: '#8d9196', roughness: 0.22, metalness: 0.9 }),
   gold: new THREE.MeshStandardMaterial({ color: '#c9a35a', roughness: 0.34, metalness: 1 }), // gilded picture frames
   walnut: new THREE.MeshStandardMaterial({ color: '#3a271a', roughness: 0.55, metalness: 0 }),
   person: new THREE.MeshStandardMaterial({ color: '#b9b2a7', roughness: 0.92 }),  // architectural scale figures: plain matte, no faces
   person2: new THREE.MeshStandardMaterial({ color: '#a9a296', roughness: 0.92 }),
   skin: new THREE.MeshStandardMaterial({ color: '#d8d3ca', roughness: 0.92 }),
-  wallTop: new THREE.MeshStandardMaterial({ color: '#2c343d', roughness: 0.6 }),
-  ceil: new THREE.MeshStandardMaterial({ color: '#1d1915', roughness: 0.9, side: THREE.DoubleSide, transparent: true }),
+  wallTop: new THREE.MeshStandardMaterial({ color: '#34302d', roughness: 0.6 }),
+  ceil: new THREE.MeshStandardMaterial({ color: '#141210', roughness: 0.85, side: THREE.DoubleSide, transparent: true }),
   dark: new THREE.MeshStandardMaterial({ color: '#101419', roughness: 0.35, metalness: 0.55 }),
   bezel: new THREE.MeshStandardMaterial({ color: '#050608', roughness: 0.4, metalness: 0.6 }),
   brass: new THREE.MeshStandardMaterial({ color: '#b08a4a', roughness: 0.3, metalness: 1 }),
@@ -65,8 +68,8 @@ const M = {
   model: new THREE.MeshStandardMaterial({ color: '#bdb8ae', roughness: 0.6, metalness: 0.05 }),
   glass: new THREE.MeshPhysicalMaterial({ color: '#7fa6bd', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.09, depthWrite: false }),
   blind: new THREE.MeshStandardMaterial({ color: '#2a3138', roughness: 0.7 }),
-  amber: new THREE.MeshBasicMaterial({ color: col(2.4, 1.45, 0.45), toneMapped: false }),
-  amberSoft: new THREE.MeshBasicMaterial({ color: col(1.2, 0.72, 0.24), toneMapped: false }),
+  amber: new THREE.MeshBasicMaterial({ color: col(2.4, 1.12, 0.45), toneMapped: false }), // copper light lines
+  amberSoft: new THREE.MeshBasicMaterial({ color: col(1.25, 0.58, 0.22), toneMapped: false }),
   blue: new THREE.MeshBasicMaterial({ color: col(0.35, 1.25, 2.4), toneMapped: false }),
   green: new THREE.MeshBasicMaterial({ color: col(0.45, 2.1, 0.8), toneMapped: false }),
   slot: new THREE.MeshBasicMaterial({ color: col(1.6, 1.45, 1.25), toneMapped: false }),
@@ -93,22 +96,19 @@ const screenMat = (name, crop, k = 1) => new THREE.MeshBasicMaterial({ map: tex(
 // ---------- floor (reflective polished concrete) ----------
 const PLAN = [[0, 0], [7, 0], [7, 2], [10.45, 2], [10.45, 7.35], [0, 7.35]];
 const shp = () => new THREE.Shape(PLAN.map(([x, z]) => new THREE.Vector2(x, -z)));
-const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 1024, textureHeight: 1024, color: 0x6b5a48, clipBias: 0.003 });
-function parquet() { // finger parquet in a basket weave: 0.4 m squares of five oak slats, turning each square; 1024 px = 1.6 m
-  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-  const R = (a, b) => a + Math.random() * (b - a), S = 128;
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) for (let k = 0; k < 5; k++) {
-    const vert = (i + j) % 2, w = S / 5, px = i * S + (vert ? k * w : 0), py = j * S + (vert ? 0 : k * w), pw = vert ? w : S, ph = vert ? S : w;
-    x.fillStyle = `hsl(${R(27, 34)},${R(38, 50)}%,${R(30, 42)}%)`; x.fillRect(px, py, pw, ph);
-    x.globalAlpha = .18; for (let g = 0; g < 7; g++) { x.strokeStyle = Math.random() < .5 ? '#2a1a0c' : '#e2b98a'; x.lineWidth = R(.4, 1.3); x.beginPath();
-      if (vert) { const gx = px + R(1, w - 1); x.moveTo(gx, py); x.bezierCurveTo(gx + R(-2, 2), py + S * .3, gx + R(-2, 2), py + S * .7, gx + R(-1, 1), py + S); }
-      else { const gy = py + R(1, w - 1); x.moveTo(px, gy); x.bezierCurveTo(px + S * .3, gy + R(-2, 2), px + S * .7, gy + R(-2, 2), px + S, gy + R(-1, 1)); } x.stroke(); }
-    x.globalAlpha = 1; x.strokeStyle = 'rgba(25,15,8,.55)'; x.lineWidth = 1.2; x.strokeRect(px + .5, py + .5, pw - 1, ph - 1);
+const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 1024, textureHeight: 1024, color: 0x8a8580, clipBias: 0.003 });
+function stone() { // polished dark stone, 1.2 m slabs with soft veins; 1024 px = 2.4 m
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = `hsl(${R(24, 30)},${R(6, 9)}%,${R(29, 33)}%)`; x.fillRect(i * 512, j * 512, 512, 512); }
+  for (let v = 0; v < 22; v++) { // veins
+    x.strokeStyle = `rgba(${R(150, 190)},${R(140, 170)},${R(125, 150)},${R(0.05, 0.16)})`; x.lineWidth = R(0.6, 2.4); x.beginPath();
+    let px = R(0, 1024), py = R(0, 1024); x.moveTo(px, py); for (let k = 0; k < 8; k++) { px += R(-40, 140); py += R(-90, 90); x.lineTo(px, py); } x.stroke();
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 1.6, 1 / 1.6); t.anisotropy = 8; return t;
+  x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 2; [0, 512, 1024].forEach(v => { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 1024); x.moveTo(0, v); x.lineTo(1024, v); x.stroke(); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 2.4, 1 / 2.4); t.anisotropy = 8; return t;
 }
 mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
-const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.42, metalness: 0, transparent: true, opacity: 0.86 }));
+const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.28, metalness: 0, transparent: true, opacity: 0.74 }));
 floorTop.rotation.x = -Math.PI / 2; floorTop.position.y = 0.003; scene.add(floorTop);
 if (false) { // (old tile joints, replaced by the parquet)
   const pts = [];
@@ -140,8 +140,8 @@ const walls = WALLS.map((w, i) => {
   // LED cove line on top of each wall (amber outside, blue on the inner walls)
   const cove = new THREE.Mesh(new THREE.BoxGeometry(len, 0.025, 0.035), two ? M.blue : M.amberSoft); g.add(cove);
   const sides = two ? [1, -1] : [nz || -nx]; // local z of the inner face(s)
-  sides.forEach(sg => box(len, 0.13, 0.02, M.walnut, 0, 0.065, sg * (T / 2 + 0.01), g)); // skirting
-  const crowns = sides.map(sg => box(len, 0.06, 0.035, M.gold, 0, H - 0.14, sg * (T / 2 + 0.017), g)); // gilded cornice line
+  sides.forEach(sg => { box(len, 0.06, 0.03, M.counter, 0, 0.03, sg * (T / 2 + 0.015), g); box(len, 0.012, 0.012, M.amberSoft, 0, 0.066, sg * (T / 2 + 0.024), g); }); // shadow-gap skirting with a copper light line
+  const crowns = null;
   const o = { g, m, cove, crowns, nx, nz, two: !!two, eps: i * 0.002, h: H, ht: H, low: false, screens: [] };
   setWallH(o, H); return o;
 });
@@ -152,9 +152,8 @@ function wallFor(nx, nz, x, z) { return walls.find(w => !w.two && w.nx === nx &&
 const ceil = new THREE.Group(); scene.add(ceil);
 const cm = new THREE.Mesh(new THREE.ShapeGeometry(shp()), M.ceil); cm.rotation.x = -Math.PI / 2; cm.position.y = H; ceil.add(cm);
 [[0.5, 6.5, 1.0], [0.5, 6.5, 2.7], [0.6, 10.0, 4.55], [0.6, 10.0, 6.45], [7.6, 10.0, 2.85]].forEach(([a, b, z]) => box(b - a, 0.02, 0.05, M.slot, (a + b) / 2, H - 0.012, z, ceil));
-{ // lighting tracks with spot heads
-  [[0.4, 6.6, 1.5], [0.4, 10.1, 4.6], [0.4, 10.1, 6.3], [7.4, 10.1, 3.0]].forEach(([a, b, z]) => box(b - a, 0.03, 0.04, M.bezel, (a + b) / 2, H - 0.03, z, ceil));
-}
+for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cyl(0.05, 0.05, 0.006, M.slot, x, H - 0.006, z, ceil, 20); d.userData.noPick = true; } // recessed downlights
+[[0.8, 6.2], [5.0, 6.2]].forEach(([a, b]) => { const d = cyl(0.05, 0.05, 0.006, M.slot, a, H - 0.006, 0.6, ceil, 20); const e = cyl(0.05, 0.05, 0.006, M.slot, b, H - 0.006, 0.6, ceil, 20); void d; void e; });
 ceil.visible = false;
 
 // ---------- screens (frameless LED with a thin black bezel) ----------
@@ -165,7 +164,7 @@ function screen(id, cx, cz, nx, nz, w, y0, y1, img, crop, k = 1) {
   g.position.set(cx + nx * 0.035, (y0 + y1) / 2, cz + nz * 0.035); g.rotation.y = Math.atan2(nx, nz); scene.add(g);
   box(w + 0.03, h + 0.03, 0.05, M.bezel, 0, 0, -0.027, g);
   const fw = 0.055, W2 = w + 0.03, H2 = h + 0.03; // gilded frame
-  [[0, H2 / 2 + fw / 2, W2 + 2 * fw, fw], [0, -H2 / 2 - fw / 2, W2 + 2 * fw, fw], [-W2 / 2 - fw / 2, 0, fw, H2], [W2 / 2 + fw / 2, 0, fw, H2]].forEach(([x, y, a, b]) => box(a, b, 0.06, M.gold, x, y, -0.012, g));
+  void fw; void W2; void H2; // frameless: the LED face runs to a hairline bezel
   const mat = screenMat(img, crop, k);
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); g.add(p);
   addTo(id, p);
@@ -179,14 +178,23 @@ const midScreens = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.
 screen(8, 2.7, 0, 0, 1, 2.6, 0.55, 2.75, 's08', [.28, .03, .72, .55], 1.0);
 const cityScreen = screen(9, 5.6, 0, 0, 1, 2.6, 0.55, 2.75, 's09', [0, 0, .62, .55], 0.55);
 
-// west glazing with vertical blinds
-[[0.4, 3.0], [3.9, 6.9]].forEach(([z0, z1]) => {
-  const g = new THREE.Group(); g.position.set(0.02, 0, 0); scene.add(g);
-  const gl = new THREE.Mesh(new THREE.PlaneGeometry(z1 - z0, 2.4), M.glass); gl.position.set(0, 1.45, (z0 + z1) / 2); gl.rotation.y = Math.PI / 2; g.add(gl);
-  for (let z = z0 + 0.05; z < z1; z += 0.09) { const s = box(0.01, 2.4, 0.07, M.blind, 0.05, 1.45, z, g); s.rotation.y = 0.5; }
-  box(0.04, 0.04, z1 - z0, M.dark, 0.04, 2.67, (z0 + z1) / 2, g);
-  walls[0].screens.push(g);
-});
+// west wall: the glazing is lined with a copper wave wall, vertical fins whose depth follows a slow wave, backlit
+{
+  const wv = document.createElement('canvas'); wv.width = 1024; wv.height = 256; const wx = wv.getContext('2d');
+  wx.fillStyle = '#0b0807'; wx.fillRect(0, 0, 1024, 256);
+  for (let k = 0; k < 3; k++) { wx.beginPath(); for (let u = 0; u <= 1024; u += 4) { const v = 128 + Math.sin(u / 1024 * Math.PI * 2.6 + 0.6) * 62; u ? wx.lineTo(u, v) : wx.moveTo(u, v); }
+    wx.strokeStyle = ['rgba(255,140,60,.10)', 'rgba(255,150,70,.25)', 'rgba(255,200,140,.9)'][k]; wx.lineWidth = [60, 22, 3][k]; wx.stroke(); }
+  const back = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wv), toneMapped: false, color: new THREE.Color(2.6, 2.6, 2.6) }); back.map.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group(); scene.add(g); walls[0].screens.push(g);
+  const z0 = 0.15, z1 = 7.2, Hh = H - 0.25, bp = new THREE.Mesh(new THREE.PlaneGeometry(z1 - z0, Hh), back); bp.rotation.y = Math.PI / 2; bp.position.set(0.012, Hh / 2 + 0.06, (z0 + z1) / 2); g.add(bp);
+  const fin = (z) => { // profile in (depth, height): depth swells where the wave passes
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); const N = 26;
+    for (let i = 0; i <= N; i++) { const y = i / N * Hh, w = Math.sin((z - z0) / (z1 - z0) * Math.PI * 2.6 + 0.6) * 0.5 + 0.5, d = 0.05 + 0.16 * Math.exp(-Math.pow((y / Hh - (0.5 + 0.24 * (w * 2 - 1))) / 0.22, 2)); sh.lineTo(d, y); }
+    sh.lineTo(0, Hh); sh.lineTo(0, 0);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.018, bevelEnabled: false, curveSegments: 1 }); const m = new THREE.Mesh(geo, M.copperMetal); m.position.set(0.02, 0.06, z); g.add(m);
+  };
+  for (let z = z0; z < z1; z += 0.07) fin(z);
+}
 
 // doors: glass sliders with lit frames
 function door(x, z, rotY, mat) {
@@ -196,7 +204,7 @@ function door(x, z, rotY, mat) {
   return g;
 }
 door(9.0, 2.0, 0, M.amber);
-door(7.0, 1.0, Math.PI / 2, M.green);
+door(7.0, 1.0, Math.PI / 2, M.amber);
 
 // ---------- Stop 1: POWER ON totem with a live lever ----------
 const kc = document.createElement('canvas'); kc.width = 256; kc.height = 512; const kx = kc.getContext('2d');
@@ -214,15 +222,33 @@ drawKiosk(0);
 {
   const g = new THREE.Group(); g.position.set(7.75, 0, 3.15); scene.add(g); addTo(1, g);
   box(0.42, 1.7, 0.12, M.bezel, 0, 0.85, 0, g);
-  box(0.44, 0.03, 0.14, M.brass, 0, 1.71, 0, g); box(0.02, 1.7, 0.14, M.brass, -0.22, 0.85, 0, g); box(0.02, 1.7, 0.14, M.brass, 0.22, 0.85, 0, g);
+  box(0.44, 0.03, 0.14, M.copperMetal, 0, 1.71, 0, g); box(0.02, 1.7, 0.14, M.copperMetal, -0.22, 0.85, 0, g); box(0.02, 1.7, 0.14, M.copperMetal, 0.22, 0.85, 0, g);
   const s = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.72), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.15, 0.062); g.add(s);
   box(0.46, 0.02, 0.18, M.amber, 0, 0.01, 0, g);
   g.rotation.y = 1.25;
 }
 
 // ---------- Stop 5: real equipment on plinths ----------
-function plinth(x) { box(0.62, 0.75, 0.62, M.dark, x, 0.375, 4.12); box(0.64, 0.02, 0.64, M.blue, x, 0.012, 4.12); }
-[4.22, 5.22, 6.22].forEach(plinth);
+const tabTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, '#06233f'); g.addColorStop(1, '#0b3d6b'); x.fillStyle = g; x.fillRect(0, 0, 256, 160);
+  x.strokeStyle = 'rgba(120,200,255,.9)'; x.lineWidth = 2; x.strokeRect(70, 40, 50, 80); x.strokeRect(136, 40, 50, 80); for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(78 + i * 11, 40); x.lineTo(78 + i * 11, 26); x.stroke(); }
+  x.fillStyle = 'rgba(160,220,255,.8)'; x.fillRect(20, 136, 120, 6); x.fillRect(20, 146, 80, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+function tablet(x, y, z, ry, tilt = -0.95, w = 0.24, parent = scene) { // a touch tablet on a slim angled mount
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  const h = new THREE.Group(); h.rotation.x = tilt; g.add(h);
+  box(w + 0.02, w * 0.64 + 0.02, 0.012, M.bezel, 0, 0, -0.007, h);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.64), new THREE.MeshBasicMaterial({ map: tabTex, toneMapped: false })); h.add(s); return g;
+}
+lambda(() => { // the counter: dark body, brushed steel top, recessed copper underglow
+  const g = new THREE.Group(); scene.add(g); addTo(5, g); const x0 = 3.85, x1 = 6.6, zc = 4.17, d = 0.62, L = x1 - x0, xc = (x0 + x1) / 2;
+  box(L, 0.66, d - 0.08, M.counter, xc, 0.41, zc - 0.02, g); box(L + 0.04, 0.04, d + 0.04, M.counterTop, xc, 0.73, zc, g);
+  box(L - 0.1, 0.08, d - 0.16, M.counter, xc, 0.04, zc - 0.02, g); box(L - 0.08, 0.012, 0.012, M.amber, xc, 0.02, zc + d / 2 - 0.1, g); // toe recess with copper light
+  box(L, 0.012, 0.012, M.amberSoft, xc, 0.715, zc + d / 2 + 0.02, g);
+  [[4.22, 0.62], [5.22, 0.8], [6.22, 0.66]].forEach(([x, hh]) => { // glass cases
+    const cs = new THREE.Mesh(new THREE.BoxGeometry(0.56, hh, 0.5), M.glass); cs.position.set(x, 0.75 + hh / 2, zc - 0.03); g.add(cs);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(cs.geometry), new THREE.LineBasicMaterial({ color: '#cfe3ee', transparent: true, opacity: 0.35 })); cs.add(e);
+    tablet(x, 0.8, zc + 0.27, 0, -1.05, 0.2, g);
+  });
+});
 lambda(() => { // power transformer
   const g = new THREE.Group(); g.position.set(4.22, 0.75, 4.12); scene.add(g); addTo(5, g);
   box(0.34, 0.36, 0.26, M.steel, 0, 0.2, 0, g);
@@ -261,8 +287,12 @@ const LG = new THREE.Group(); LG.position.set(2.65, 0, 1.6); scene.add(LG); addT
 const glow = [];
 const cityBlocks = [];
 lambda(() => {
-  box(2.5, 0.78, 1.4, M.dark, 0, 0.39, 0, LG);
-  box(2.54, 0.02, 0.02, M.amber, 0, 0.78, 0.71, LG); box(2.54, 0.02, 0.02, M.amber, 0, 0.78, -0.71, LG);
+  box(2.5, 0.7, 1.34, M.counter, 0, 0.43, 0, LG); box(2.54, 0.04, 1.42, M.counterTop, 0, 0.77, 0, LG);
+  box(2.4, 0.08, 1.24, M.counter, 0, 0.04, 0, LG); box(2.44, 0.012, 0.012, M.amber, 0, 0.02, 0.6, LG); box(2.44, 0.012, 0.012, M.amber, 0, 0.02, -0.6, LG); // copper underglow
+  { const cs = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.5, 1.38), M.glass); cs.position.set(0, 0.79 + 0.25, 0); LG.add(cs); cs.add(new THREE.LineSegments(new THREE.EdgesGeometry(cs.geometry), new THREE.LineBasicMaterial({ color: '#cfe3ee', transparent: true, opacity: 0.35 }))); }
+  { const k = new THREE.Group(); k.position.set(1.5, 0, 0.55); k.rotation.y = -0.5; LG.add(k); // touch kiosk at the end of the case
+    box(0.36, 0.86, 0.26, M.counter, 0, 0.43, 0, k); box(0.38, 0.02, 0.28, M.counterTop, 0, 0.87, 0, k); box(0.3, 0.012, 0.012, M.amberSoft, 0, 0.02, 0.13, k);
+    tablet(0, 0.95, 0.02, 0, -0.75, 0.34, k); }
   const top = box(2.46, 0.02, 1.36, new THREE.MeshStandardMaterial({ color: '#6f6b64', roughness: 0.8 }), 0, 0.79, 0, LG);
   const Y = 0.8;
   const water = box(2.46, 0.012, 0.32, M.water, 0, Y + 0.004, 0.52, LG);
@@ -277,7 +307,13 @@ lambda(() => {
   // towers + lines to the city
   const TW = [[-0.15, -0.25], [0.12, -0.1], [0.38, 0.0], [0.62, -0.05]];
   const tops = [];
-  TW.forEach(([x, z]) => { cyl(0.004, 0.03, 0.28, M.steel, x, Y + 0.14, z, LG, 4); box(0.12, 0.006, 0.006, M.steel, x, Y + 0.25, z, LG); tops.push(new THREE.Vector3(x, Y + 0.25, z)); });
+  TW.forEach(([x, z]) => { // lattice towers: four splayed legs, cross braces, arms
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { const l = box(0.005, 0.29, 0.005, M.steel, x + a * 0.018, Y + 0.145, z + b * 0.018, LG); l.rotation.set(-b * 0.1, 0, a * 0.1); });
+    for (let k = 1; k < 5; k++) { const w = 0.07 - k * 0.012; box(w, 0.003, 0.003, M.steel, x, Y + k * 0.055, z + w / 2, LG); box(w, 0.003, 0.003, M.steel, x, Y + k * 0.055, z - w / 2, LG); }
+    box(0.13, 0.006, 0.006, M.steel, x, Y + 0.25, z, LG); box(0.09, 0.005, 0.005, M.steel, x, Y + 0.21, z, LG); tops.push(new THREE.Vector3(x, Y + 0.25, z)); });
+  [[-0.2, 0.05], [-0.05, 0.08], [0.1, 0.07]].forEach(([dx, dz]) => { const d = cyl(0.035, 0.035, 0.07, M.copperMetal, P[0] + 0.05 + dx * 0.6, Y + 0.035, P[1] + 0.16 + dz * 0.3, LG, 20); d.rotation.z = Math.PI / 2; }); // generator halls, copper
+  const leaf = new THREE.MeshStandardMaterial({ color: '#3f5a34', roughness: 0.9 });
+  for (let i = 0; i < 46; i++) { const tx = -1.15 + Math.random() * 2.3, tz = -0.62 + Math.random() * 0.62; if (Math.abs(tx - 0.85) < 0.3 && tz < -0.1) continue; if (Math.abs(tx + 0.95) < 0.25 && Math.abs(tz + 0.38) < 0.18) continue; const hh = 0.03 + Math.random() * 0.03; const t = new THREE.Mesh(new THREE.ConeGeometry(0.014, hh, 7), leaf); t.position.set(tx, Y + hh / 2, tz); LG.add(t); }
   const lineG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(S[0], Y + 0.08, S[1]), ...tops, new THREE.Vector3(0.85, Y + 0.12, -0.25)]);
   LG.add(new THREE.Line(lineG, new THREE.LineBasicMaterial({ color: '#8f9aa3' })));
   // desalination plant on the shore
@@ -388,13 +424,13 @@ const dimG = new THREE.Group(); dimG.visible = false; scene.add(dimG);
 
 // ---------- lights: dim room, focused pools of light ----------
 const spots = [];
-const hemi = new THREE.HemisphereLight('#ffe6c8', '#1e150d', 0.5); scene.add(hemi);
+const hemi = new THREE.HemisphereLight('#ffe2c4', '#2a1d14', 0.75); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#fff1dc', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
 [[7.75, 3.1, '#ffd9a0'], [9.6, 2.9, '#cfe6ff'], [4.22, 4.1, '#ffffff'], [5.22, 4.1, '#ffffff'], [6.22, 4.1, '#ffffff'], [2.65, 1.6, '#ffe2b0'], [5.1, 1.45, '#cfe6ff'], [5.4, 5.8, '#ffcf8a'], [1.6, 5.4, '#ffcf8a']].forEach(([x, z, c]) => {
   const s = new THREE.SpotLight(c === '#cfe6ff' ? '#e9f1ff' : '#ffd9a8', 5, 6, 0.5, 0.75, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
-  cyl(0.008, 0.008, 0.1, M.bezel, 0, -0.05, 0, hd, 8); const can = cyl(0.045, 0.055, 0.16, M.bezel, 0, -0.17, 0, hd, 16); cyl(0.04, 0.04, 0.005, M.slot, 0, -0.253, 0, hd, 16);
+  cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
 });
 
 // ---------- render styles: 'lit' (the room as visitors see it) and 'model' (white architectural model) ----------
@@ -435,7 +471,7 @@ function setStyle(st) {
   edgeMat.visible = md; mirror.visible = !md; gh.visible = !md;
   scene.background.set(md ? '#cfccc4' : '#05070A'); scene.fog.color.set(md ? '#cfccc4' : '#05070A');
   scene.environmentIntensity = md ? 0.75 : 0.4;
-  hemi.color.set(md ? '#ffffff' : '#ffe6c8'); hemi.groundColor.set(md ? '#b9b5ac' : '#1e150d'); hemi.intensity = md ? 0.95 : 0.5;
+  hemi.color.set(md ? '#ffffff' : '#ffe2c4'); hemi.groundColor.set(md ? '#b9b5ac' : '#2a1d14'); hemi.intensity = md ? 0.95 : 0.75;
   dir.color.set(md ? '#fff6ea' : '#fff1dc'); dir.intensity = md ? 2.6 : 0.5; dir.castShadow = true;
   spots.forEach(sp => sp.intensity = md ? 1.4 : 5);
   bloom.strength = md ? 0 : 0.55; renderer.toneMappingExposure = 1.0;
@@ -527,8 +563,8 @@ const WKLABEL = $('bWk').textContent;
 const K = { f: false, b: false, l: false, r: false, tl: false, tr: false, run: false };
 const fp = { yaw: Math.PI / 2, pitch: -0.05, pos: new THREE.Vector3(), push: 0 };
 const SEGS = WALLS.map(w => w.slice(0, 4)).concat([[7, -1, 10.45, -1], [10.45, -1, 10.45, 2], [7, -1, 7, 0]]); // walls + lobby edge
-const OBST = [[2.2, 2.99, 3.5, 3.85], [1.4, 0.9, 3.9, 2.3], [4.4, 1.03, 5.8, 1.88], [3.91, 3.72, 6.53, 4.43], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid, map table, plinths, totem; people and label stands are added below
-PEOPLE(); for (const k in PLATE_AT) lectern(+k);
+const OBST = [[2.2, 2.99, 3.5, 3.85], [1.38, 0.88, 3.92, 2.32], [3.95, 1.95, 4.4, 2.4], [4.4, 1.03, 5.8, 1.88], [3.8, 3.72, 6.65, 4.52], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
+PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
 // design option: the middle wall (z 3.65, x 3.3-7) behind the smart objects can be taken out, with its X-ray screens
 let midWall = true;
 function setMidWall(on) { midWall = on; walls[7].g.visible = on; midScreens.forEach(g => g.visible = on); emit('wall'); }
