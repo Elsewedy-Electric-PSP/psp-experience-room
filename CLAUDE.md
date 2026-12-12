@@ -28,10 +28,11 @@ No VR, no QR, no AR.
 ## Rules
 - Keep the 3D code-built (do not import a GLB). Keep it accurate to the plan.
 - On index.html the scroll glides the camera continuously between stops (`glide(p)`, damped; `VIA` holds detours round the middle wall). Inside the room the camera may look up (maxPolarAngle 0.66π in focus mode).
-- The ceiling feature over the model: three stepped dark rings with light lines, round a disc of moving electric strands (a ShaderMaterial; custom shaders need the logdepthbuf chunks because the renderer uses a logarithmic depth buffer).
+- The ceiling art piece over the model (group `feat`, visible in every view except the plan and the white model): three stepped dark rings with light lines, round a disc of moving electric strands (a ShaderMaterial; custom shaders need the logdepthbuf chunks because the renderer uses a logarithmic depth buffer).
 - Camera per stop is in `VIEWS`, hotspots in `HOT`. Overview `OVER`, top view `TOP`. Plan measurements in `DIMS`.
 - Design option: the middle wall (and its 3 X-ray screens) can be removed with the tour's "Remove wall" button (`setMidWall`); the 2D plans in tour.html follow `wallOn`.
 - First-person walk collides with `SEGS` (walls) and `OBST` (pillar, tables, plinths, totem); update them if the layout changes Visitors are added to `OBST` too, so keep the walk start (`startFP`) clear of them; a walker inside an obstacle may always move out. Arrow keys walk in Walk mode; in the tour, left/right arrows step through the stops otherwise.
 - When a stop is open, the subject stays centred between the list and the panel (camera.setViewOffset).
 - Test at 100% browser zoom on a ~1875 px wide screen. Things that look oversized are too big.
+- Bump the `?v=` on the room3d.js, lever3d.js and data.js imports in index.html and tour.html when they change, so browsers drop their cached copy.
 - Run: `python3 -m http.server 8765` in this folder, open http://localhost:8765

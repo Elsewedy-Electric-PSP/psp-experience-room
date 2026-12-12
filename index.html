@@ -416,7 +416,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </main>
 <footer><span>Experience concept by 5D for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
 
-<script src="data.js"></script>
+<script src="data.js?v=13"></script>
 <script>
 {
 const X = window.PSP_X, $ = id => document.getElementById(id), body = document.body;
@@ -656,7 +656,7 @@ function frame() {
 if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', frame, { passive: true }); frame(); }
 }
 </script>
-<script type="module">import("./lever3d.js").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./lever3d.js?v=13").catch(e => console.error(e));</script>
+<script type="module">import("./room3d.js?v=13").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>

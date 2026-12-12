@@ -151,6 +151,7 @@ function wallFor(nx, nz, x, z) { return walls.find(w => !w.two && w.nx === nx &&
 
 // ---------- ceiling with linear light slots ----------
 const ceil = new THREE.Group(); scene.add(ceil);
+const feat = new THREE.Group(); scene.add(feat); // the ceiling art piece over the model: shown in every view, even when the ceiling is cut away
 const cm = new THREE.Mesh(new THREE.ShapeGeometry(shp()), M.ceil); cm.rotation.x = -Math.PI / 2; cm.position.y = H; ceil.add(cm);
 [[0.5, 6.5, 1.0], [0.5, 6.5, 2.7], [0.6, 10.0, 4.55], [0.6, 10.0, 6.45], [7.6, 10.0, 2.85]].forEach(([a, b, z]) => box(b - a, 0.02, 0.05, M.slot, (a + b) / 2, H - 0.012, z, ceil));
 for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cyl(0.05, 0.05, 0.006, M.slot, x, H - 0.006, z, ceil, 20); d.userData.noPick = true; } // recessed downlights
@@ -162,11 +163,11 @@ for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cy
   const FX = 2.8, FZ = 1.46, ringM = new THREE.MeshStandardMaterial({ color: '#08101d', metalness: 0.35, roughness: 0.4, envMapIntensity: 0.08, side: THREE.DoubleSide });
   const edgeM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.7, 1.6), toneMapped: false });
   [[1.34, 0.0, 0.1], [1.2, 0.1, 0.1], [1.07, 0.2, 0.1]].forEach(([r, y0, h]) => { // radius, drop from the ceiling, height
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), ringM); band.position.set(FX, H - y0 - h / 2, FZ); band.userData.noPick = true; ceil.add(band);
-    const lip = new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 96), ringM); lip.rotation.x = Math.PI / 2; lip.position.set(FX, H - y0 - h, FZ); lip.userData.noPick = true; ceil.add(lip);
-    const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 160), edgeM); glow.rotation.x = Math.PI / 2; glow.position.set(FX, H - y0 - h, FZ); glow.userData.noPick = true; ceil.add(glow);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), ringM); band.position.set(FX, H - y0 - h / 2, FZ); band.userData.noPick = true; feat.add(band);
+    const lip = new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 96), ringM); lip.rotation.x = Math.PI / 2; lip.position.set(FX, H - y0 - h, FZ); lip.userData.noPick = true; feat.add(lip);
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 160), edgeM); glow.rotation.x = Math.PI / 2; glow.position.set(FX, H - y0 - h, FZ); glow.userData.noPick = true; feat.add(glow);
   });
-  const plasma = new THREE.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: 0 } },
+  const plasma = new THREE.ShaderMaterial({ toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
     vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n}',
     fragmentShader: `#include <logdepthbuf_pars_fragment>
       varying vec2 vUv; uniform float t;
@@ -185,9 +186,9 @@ for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cy
         gl_FragColor = vec4(col, 1.0);
         #include <logdepthbuf_fragment>
       }` });
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 96), plasma); disc.rotation.x = Math.PI / 2; disc.position.set(FX, H - 0.32, FZ); disc.userData.noPick = true; ceil.add(disc);
-  ceil.userData.plasma = plasma;
-  const pl = new THREE.PointLight('#5aaeff', 1.2, 4.0, 2); pl.position.set(FX, H - 0.6, FZ); ceil.add(pl);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 96), plasma); disc.rotation.x = Math.PI / 2; disc.position.set(FX, H - 0.32, FZ); disc.userData.noPick = true; feat.add(disc);
+  feat.userData.plasma = plasma;
+  const pl = new THREE.PointLight('#5aaeff', 1.2, 4.0, 2); pl.position.set(FX, H - 0.6, FZ); feat.add(pl);
 }
 ceil.visible = false;
 
@@ -879,7 +880,7 @@ function frame() {
   M.wallTop.color.lerp(TOPC[style][mode === 'top' ? 1 : 0], 0.12);
   const fk = 40 / camera.fov * narrowK(); scene.fog.near = 24 * fk; scene.fog.far = 44 * fk;
   const ca = inside && camera.position.y < H - 0.2 ? 1 : 0;
-  ceil.visible = ca > 0; if (ceil.userData.plasma) ceil.userData.plasma.uniforms.t.value = ts;
+  ceil.visible = ca > 0; feat.visible = mode !== 'top' && style !== 'model'; if (feat.userData.plasma) feat.userData.plasma.uniforms.t.value = ts;
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
   const cyc = (ts % 8) / 8;
