@@ -108,8 +108,8 @@ function stone() { // polished dark stone, 1.2 m slabs with soft veins; 1024 px 
   x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 2; [0, 512, 1024].forEach(v => { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 1024); x.moveTo(0, v); x.lineTo(1024, v); x.stroke(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 2.4, 1 / 2.4); t.anisotropy = 8; return t;
 }
-mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
-const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.16, metalness: 0, transparent: true, opacity: 0.52 }));
+mirror.rotation.x = -Math.PI / 2; // (the mirror floor is no longer added: its reflection looked noisy)
+const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.42, metalness: 0, envMapIntensity: 0.35 }));
 floorTop.rotation.x = -Math.PI / 2; floorTop.position.y = 0.003; scene.add(floorTop);
 if (false) { // (old tile joints, replaced by the parquet)
   const pts = [];
@@ -422,7 +422,7 @@ function drawPick(on) {
 }
 drawPick(0);
 lambda(() => {
-  const g = new THREE.Group(); g.position.set(4.3, 0, 1.44); scene.add(g); addTo(8, g);
+  const g = new THREE.Group(); g.position.set(5.2, 0, 1.44); scene.add(g); addTo(8, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.26), 0, 0.08, M.bezel, g); slab(rrect(-0.62, -0.32, 0.62, 0.32, 0.28), 0.05, 0.012, M.amber, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.28), 0.08, 0.74, M.counter, g);
   const h = new THREE.Group(); h.position.set(0, 0.86, 0.02); h.rotation.x = -0.78; g.add(h); // the angled screen faces the visitor
@@ -461,7 +461,7 @@ function person(x, z, tx, tz, mat = M.person, h = 1, stride = 0.12) { // a slend
   g.traverse(o => { o.castShadow = true; o.userData.noPick = true; }); // visitors never take a click meant for the exhibit behind them
   OBST.push([x - 0.22, z - 0.22, x + 0.22, z + 0.22]); return g;
 }
-const PEOPLE = () => { person(9.25, 2.5, 10.45, 2.9); person(2.05, 4.75, 2.85, 3.42, M.person2, 0.97); person(9.15, 6.45, 9.0, 7.35, M.person, 1.03); person(1.0, 1.55, 1.6, 1.55, M.person2, 0.95); };
+const PEOPLE = () => { person(9.55, 6.75, 9.0, 7.35, M.person, 1.03); }; // one visitor for scale, in the far corner, clear of the route and the walk
 
 // ---------- label stands: a museum plate beside every exhibit ----------
 const PLATE_AT = { 1: [8.35, 3.8, 9.0, 4.6], 2: [10.05, 3.95, 9.0, 4.4], 3: [9.9, 6.75, 8.6, 5.5], 4: [4.4, 6.62, 4.4, 5.4], 5: [6.85, 4.75, 6.2, 5.6], 6: [1.8, 4.25, 2.4, 5.3], 7: [4.15, 2.35, 4.6, 3.2], 8: [6.6, 3.2, 5.9, 2.5], 9: [4.15, 0.5, 4.6, 2.2] };
@@ -511,7 +511,7 @@ const spots = [];
 const hemi = new THREE.HemisphereLight('#d9e6ff', '#0b1324', 0.8); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#e8f0ff', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
-[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.46], [4.3, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
+[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.46], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
   const s = new THREE.SpotLight('#eef4ff', 5, 6, 0.5, 0.75, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
@@ -572,10 +572,10 @@ const VIEWS = {
   5: [[5.2, 1.85, 6.9], [5.2, 1.0, 4.1]],
   6: [[5.2, 1.7, 6.7], [2.75, 1.55, 3.43]],
   7: [[4.9, 1.45, 3.4], [2.8, 1.85, 1.3]],
-  8: [[5.55, 1.9, 3.2], [4.2, 0.85, 1.25]],
+  8: [[6.3, 1.9, 3.15], [5.1, 0.85, 1.25]],
   9: [[4.1, 1.7, 3.35], [4.1, 1.65, 0]],
 };
-const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.46], 8: [4.3, 1.4, 1.44], 9: [4.1, 3.05, 0.1] };
+const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.46], 8: [5.2, 1.4, 1.44], 9: [4.1, 3.05, 0.1] };
 const OVER = [[14, 11.5, 14.5], [5.6, 0, 3.9]], narrowK = () => camera.aspect < 1.2 ? Math.min(2.4, 1.02 / camera.aspect) : 1,
   overView = () => [new THREE.Vector3(...OVER[0]).sub(C).multiplyScalar(narrowK()).add(C).toArray(), OVER[1]], // pull back on tall phone screens
   TOP = [[5.2, 56, 3.45], [5.2, 0, 3.4], 1.8, 14]; // plan: long lens from high up reads as an orthographic drawing
@@ -648,7 +648,7 @@ const WKLABEL = $('bWk').textContent;
 const K = { f: false, b: false, l: false, r: false, tl: false, tr: false, run: false };
 const fp = { yaw: Math.PI / 2, pitch: -0.05, pos: new THREE.Vector3(), push: 0 };
 const SEGS = WALLS.map(w => w.slice(0, 4)).concat([[7, -1, 10.45, -1], [10.45, -1, 10.45, 2], [7, -1, 7, 0]]); // walls + lobby edge
-const OBST = [[1.97, 2.92, 3.53, 3.93], [1.8, 0.46, 3.8, 2.46], [3.66, 1.1, 4.94, 1.78], [3.65, 3.72, 6.76, 4.5], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
+const OBST = [[1.97, 2.92, 3.53, 3.93], [4.58, 1.12, 5.82, 1.76], [3.65, 3.72, 6.76, 4.5], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
 PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
 // design option: the middle wall (z 3.65, x 3.3-7) behind the smart objects can be taken out, with its X-ray screens
 let midWall = true;
@@ -657,6 +657,7 @@ function free(x, z) {
   const r = 0.3;
   for (const [a, b, c, d] of SEGS) { if (!midWall && a === 3.3 && b === 3.65 && d === 3.65) continue; const dx = c - a, dz = d - b; let t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a - t * dx, z - b - t * dz) < r + 0.08) return false; }
   for (const [a, b, c, d] of OBST) if (x > a - r && x < c + r && z > b - r && z < d + r) return false;
+  if (Math.hypot(x - 2.8, z - 1.46) < 0.98 + r) return false; // the round scale model: a circle, so the walker can go round it
   return x > -0.5 && x < 11 && z > -1.2 && z < 7.6;
 }
 // camera collision for views inside the room: the camera stays in the room, clear of walls, the ceiling and the pillar
