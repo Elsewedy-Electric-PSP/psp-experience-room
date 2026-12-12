@@ -22,13 +22,13 @@ function brushed() { // fine horizontal brushing for the roughness of the brass
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); return t;
 }
 const BR = brushed();
-const brass = new THREE.MeshPhysicalMaterial({ color: '#f0c77c', metalness: 1, roughness: 0.34, roughnessMap: BR, clearcoat: 0.35, clearcoatRoughness: 0.25 });
-const polish = new THREE.MeshPhysicalMaterial({ color: '#f6d28a', metalness: 1, roughness: 0.14, clearcoat: 0.6, clearcoatRoughness: 0.1 });
-const darkBr = new THREE.MeshStandardMaterial({ color: '#7a5524', metalness: 1, roughness: 0.4 });
+const brass = new THREE.MeshPhysicalMaterial({ color: '#c9d2dc', metalness: 1, roughness: 0.3, roughnessMap: BR, clearcoat: 0.35, clearcoatRoughness: 0.25 });
+const polish = new THREE.MeshPhysicalMaterial({ color: '#e4eaf1', metalness: 1, roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.1 });
+const darkBr = new THREE.MeshStandardMaterial({ color: '#5d6876', metalness: 1, roughness: 0.4 });
 const box = new THREE.MeshStandardMaterial({ color: '#17181b', metalness: 0.65, roughness: 0.42 });
 const grip = new THREE.MeshPhysicalMaterial({ color: '#0b0b0c', metalness: 0.1, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.18 });
 const hole = new THREE.MeshStandardMaterial({ color: '#060504', roughness: 0.95 });
-const lampM = new THREE.MeshStandardMaterial({ color: '#4a3313', emissive: new THREE.Color('#ffb347'), emissiveIntensity: 0, roughness: 0.2 });
+const lampM = new THREE.MeshStandardMaterial({ color: '#13253d', emissive: new THREE.Color('#5aaeff'), emissiveIntensity: 0, roughness: 0.2 });
 
 function rbox(w, h, d, rad, bev = Math.min(0.04, d / 3)) { // rounded box: a rounded rectangle extruded with a soft bevel, centred
   const W = w / 2 - bev, Hh = h / 2 - bev, rr = Math.max(0.001, rad - bev), s = new THREE.Shape();
@@ -43,7 +43,7 @@ const cylZ = (rad, h, mat, x, y, z, p = scene, seg = 48) => { const m = add(new 
 // ---------- the switch ----------
 add(rbox(3.9, 5.4, 0.7, 0.12), box, 0, 0, -0.35);            // back box
 add(rbox(4.15, 0.26, 0.95, 0.06), box, 0, 2.78, -0.25);       // top cap
-add(rbox(3.3, 4.8, 0.14, 0.08, 0.035), brass, 0, 0, 0.07);    // brass plate (front face at z 0.14)
+add(rbox(3.3, 4.8, 0.14, 0.08, 0.035), brass, 0, 0, 0.07);    // silver plate (front face at z 0.14)
 [[0, 2.27, 3.02, 0.05], [0, -2.27, 3.02, 0.05], [-1.49, 0, 0.05, 4.59], [1.49, 0, 0.05, 4.59]].forEach(([x, y, w, h]) => add(rbox(w, h, 0.03, 0.02, 0.01), polish, x, y, 0.15)); // raised border
 [[-1.38, 2.08], [1.38, 2.08], [-1.38, -2.08], [1.38, -2.08], [-1.38, 0], [1.38, 0]].forEach(([x, y]) => { // slotted screws
   const s = add(new THREE.SphereGeometry(0.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), polish, x, y, 0.14); s.rotation.x = Math.PI / 2; s.scale.y = 0.45;
@@ -65,7 +65,7 @@ add(sector(R0, R1, A0, A1), hole, 0, 0, 0.142);
 function engrave(text, size, w, h) {
   const c = document.createElement('canvas'); c.width = w * 200; c.height = h * 200; const x = c.getContext('2d');
   x.font = `700 ${size * 200}px "Space Grotesk", Inter, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(255,240,205,.35)'; x.fillText(text, c.width / 2 + 2, c.height / 2 + 2); x.fillStyle = 'rgba(48,30,8,.9)'; x.fillText(text, c.width / 2, c.height / 2);
+  x.fillStyle = 'rgba(240,246,255,.35)'; x.fillText(text, c.width / 2 + 2, c.height / 2 + 2); x.fillStyle = 'rgba(20,30,44,.9)'; x.fillText(text, c.width / 2, c.height / 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, metalness: 0.6, roughness: 0.5 }));
 }
@@ -74,7 +74,7 @@ const onL = engrave('ON', 0.2, 0.7, 0.35); onL.position.set(-1.0, -2.2, 0.143); 
 const mk = engrave('PSP · MAIN SUPPLY', 0.13, 1.8, 0.25); mk.position.set(-0.45, 1.95, 0.143); scene.add(mk);
 // indicator lamp
 cylZ(0.22, 0.08, polish, 1.0, 1.62, 0.18); const lamp = add(new THREE.SphereGeometry(0.15, 32, 16), lampM, 1.0, 1.62, 0.22); lamp.scale.z = 0.6;
-const lampLight = new THREE.PointLight('#ffb347', 0, 4, 2); lampLight.position.set(1.0, 1.62, 0.7); scene.add(lampLight);
+const lampLight = new THREE.PointLight('#5aaeff', 0, 4, 2); lampLight.position.set(1.0, 1.62, 0.7); scene.add(lampLight);
 // pivot boss
 cylZ(0.52, 0.1, brass, P.x, P.y, 0.19); cylZ(0.4, 0.08, polish, P.x, P.y, 0.27);
 // the arm turns about the pivot; it points along local -x

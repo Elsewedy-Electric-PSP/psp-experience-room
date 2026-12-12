@@ -1,13 +1,13 @@
-# POWER ON — PSP Experience Room (Elsewedy Electric)
+# Power in Motion — PSP Experience Room (Elsewedy Electric)
 
 Website about the real 70 m² PSP exhibition room (Building 19), with an interactive 3D room built in code.
 
 ## Files
-- index.html — the scroll-story website: a brass lever (lever3d.js, three.js, front view; the SVG stays as a fallback) pulled by scrolling the hero powers the site on (body.on), then client → insight → idea → rationale → room plan → journey in 3D (#room3d pinned inside #journey; scroll position calls __r3.select per stop, overview before, top view after; window.PSP_panel draws the stop sheet) → technology → finale. Text motion: data-split word reveals, .neon flicker titles, scroll-lit insight words, kicker decode, marquee bands. Parallax via data-par, wheel smooth-scroll, Web Audio sound effects (no files, off until the Sound button). index.old.html is the previous version.
+- index.html — the scroll-story website: a silver power switch (lever3d.js, three.js, front view; the SVG stays as a fallback) pulled by scrolling the hero powers the site on (body.on), then client → insight → idea → rationale → room plan → journey in 3D (#room3d pinned inside #journey; scroll position calls __r3.select per stop, overview before, top view after; window.PSP_panel draws the stop sheet) → technology → finale. Text motion: data-split word reveals, .neon flicker titles, scroll-lit insight words, kicker decode, marquee bands. Parallax via data-par, wheel smooth-scroll, Web Audio sound effects (no files, off until the Sound button). index.old.html is the previous version.
 - tour.html — the client presentation: cover sheet, title block, journey list, live key plan, stop sheets, view modes (overview, plan, guided tour, walk through) and render styles (lit room, white model). Has its own CSS (does not use room3d.css) and fills stop sheets through `window.PSP_panel`. `data-tour="1"` on #room3d turns on wheel zoom and pan.
 - data.js — the experience data `window.PSP_X` (one row per stop: image, name, question, text, steps, 5D role, Quality role, pin x, pin y, zoom). Shared by both pages.
 - room3d.js — the 3D room, shared by both pages; room3d.css styles its UI on index.html only. room3d.js sends `r3` events on #room3d and exposes `window.__r3` (setStyle, view, drawing, plan data) for the tour UI (three.js 0.160, local in lib/ via an importmap; no CDN, no build step).
-- lever3d.js — the hero switch in 3D; reads window.LEVER.shown (0 OFF … 1 ON) and body.on from the page script, gives window.LEVER3D.spark() for the sparks.
+- lever3d.js — the hero switch in 3D (brushed silver, blue lamp); reads window.LEVER.shown (0 OFF … 1 ON) and body.on from the page script, gives window.LEVER3D.spark() for the sparks.
 - img/ — room.jpg + s01..s09.jpg renders, one per experience.
 
 ## Room plan (metres, x = east, z = south, ceiling 3.2)

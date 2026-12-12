@@ -1,4 +1,4 @@
-# POWER ON — PSP Experience Room
+# Power in Motion — PSP Experience Room
 
 Website and interactive 3D tour of the PSP experience room (Elsewedy Electric, Building 19).
 

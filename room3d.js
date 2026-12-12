@@ -756,7 +756,7 @@ const plStyle = document.createElement('style'); plStyle.textContent = `
 document.head.appendChild(plStyle);
 function fillPlate(k) {
   const x = X[k - 1], a = (i, h) => h.replace(/^<(\w+)(?: class="([^"]*)")?/, (m, t, c) => `<${t} class="a${c ? ' ' + c : ''}" style="--d:${i}"`);
-  plate.innerHTML = `<button class="x" aria-label="Close the label">×</button>` + a(0, `<p class="n">No. ${String(k).padStart(2, '0')} / 09 · POWER ON</p>`) + a(1, `<h4>${x[1]}</h4>`) + (anchorK === k && anchorItem ? a(2, `<p class="it">Here · <b>${anchorItem}</b></p>`) : '') + a(2, `<p class="q">${x[2]}</p>`) + a(3, `<p class="t">${x[3]}</p>`)
+  plate.innerHTML = `<button class="x" aria-label="Close the label">×</button>` + a(0, `<p class="n">No. ${String(k).padStart(2, '0')} / 09 · Power in Motion</p>`) + a(1, `<h4>${x[1]}</h4>`) + (anchorK === k && anchorItem ? a(2, `<p class="it">Here · <b>${anchorItem}</b></p>`) : '') + a(2, `<p class="q">${x[2]}</p>`) + a(3, `<p class="t">${x[3]}</p>`)
     + a(4, `<dl><dt>The visitor moment</dt><dd><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol></dd><dt>Content · 5D</dt><dd>${x[5]}</dd><dt>Hardware · Quality</dt><dd>${x[6]}</dd></dl>`)
     + a(5, `<p class="f"><span>Stop ${k} of ${X.length}</span><button data-near="${k}">Step closer ›</button></p>`);
 }

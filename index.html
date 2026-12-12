@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POWER ON — PSP Experience Room</title>
-<meta name="claude:search" content="A cinematic scroll-story website for an exhibition room concept for an energy engineering company. It opens on a dark wall with a brass power lever; scrolling pulls the lever, with sound, and the whole site lights up. It then tells the client, the insight, the idea and the rationale, shows the room plan, walks through nine experiences with parallax renders, the technology split and an interactive 3D model. Dark, warm amber light and brass, like a premium brand story or architecture studio site.">
+<title>Power in Motion — PSP Experience Room</title>
+<meta name="claude:search" content="A cinematic scroll-story website for an exhibition room concept for an energy engineering company. It opens on a dark wall with a silver power switch; scrolling pulls the switch, with sound, and the whole site lights up. It then tells the client, the insight, the idea and the rationale, shows the room plan, walks through nine experiences with parallax renders, the technology split and an interactive 3D model. Dark, warm amber light and brass, like a premium brand story or architecture studio site.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#07090C;--ink:#F1F3F5;--dim:#8D98A3;--line:#1C242D;--amb:#F2B14B;--blu:#4CB3E6}
+:root{color-scheme:dark;--bg:#07090C;--ink:#F1F3F5;--dim:#8D98A3;--line:#1C242D;--amb:#5AAEFF;--blu:#4CB3E6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;line-height:1.02;letter-spacing:-.025em;margin:0}
@@ -34,7 +34,7 @@ body.on nav{opacity:1;transform:none;pointer-events:auto}
 nav b{font:700 16px "Space Grotesk",sans-serif;letter-spacing:.02em}nav b i{color:var(--amb);font-style:normal}
 nav .lk{display:flex;gap:22px;font-size:14px;color:#c9d0d6}
 nav .lk a{text-decoration:none;white-space:nowrap}nav .lk a:hover{color:var(--amb)}
-#snd{position:fixed;top:12px;right:20px;z-index:40;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #3a2f1d;background:#0d0f12d9;color:#e9dcc4;font:600 13px Inter;cursor:pointer;backdrop-filter:blur(8px)}
+#snd{position:fixed;top:12px;right:20px;z-index:40;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #3a2f1d;background:#0d0f12d9;color:#e6ebf1;font:600 13px Inter;cursor:pointer;backdrop-filter:blur(8px)}
 #snd .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
 #snd .eq i{width:3px;height:4px;background:var(--amb);border-radius:1px}
 #snd.live .eq i{animation:eq 1s infinite ease-in-out}#snd.live .eq i:nth-child(2){animation-delay:.2s}#snd.live .eq i:nth-child(3){animation-delay:.4s}
@@ -47,8 +47,8 @@ nav .lk a{text-decoration:none;white-space:nowrap}nav .lk a:hover{color:var(--am
 #hero .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050608}
 .wall{position:absolute;inset:-8% -4%;background:repeating-linear-gradient(90deg,#0a0b0d 0 7.5%,#0f1012 7.5% 8%,#0a0b0d 8% 15.5%),linear-gradient(#08090b,#0d0e10)}
 .slats{position:absolute;inset:-10% 0;display:flex;justify-content:space-around;padding:0 6%;opacity:var(--glow,0)}
-.slats i{width:1.2%;background:linear-gradient(transparent,#f2b14b 30%,#ffcf7a 50%,#f2b14b 70%,transparent);filter:blur(1px);box-shadow:0 0 40px 8px #f2b14b55}
-.halo{position:absolute;right:8%;top:50%;width:70vmin;height:70vmin;transform:translateY(-50%);border-radius:50%;background:radial-gradient(#f2b14b 0%,#f2b14b55 25%,transparent 65%);opacity:calc(var(--p,0)*.35 + var(--on,0)*.4);filter:blur(10px)}
+.slats i{width:1.2%;background:linear-gradient(transparent,#5aaeff 30%,#9fd4ff 50%,#5aaeff 70%,transparent);filter:blur(1px);box-shadow:0 0 40px 8px #5aaeff55}
+.halo{position:absolute;right:8%;top:50%;width:70vmin;height:70vmin;transform:translateY(-50%);border-radius:50%;background:radial-gradient(#5aaeff 0%,#5aaeff55 25%,transparent 65%);opacity:calc(var(--p,0)*.35 + var(--on,0)*.4);filter:blur(10px)}
 .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#0b0c0e00,#000 70%)}
 #lever{position:absolute;right:max(4%,calc(50% - 640px));top:50%;height:min(86vh,820px);aspect-ratio:520/640;transform:translateY(-50%)}
 #lever svg{width:100%;height:100%;overflow:visible}
@@ -71,11 +71,11 @@ nav .lk a{text-decoration:none;white-space:nowrap}nav .lk a:hover{color:var(--am
 .post{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(20px);pointer-events:none}
 body.on .pre{opacity:0;transform:translateY(-20px);pointer-events:none}
 body.on .post{opacity:1;transform:none;pointer-events:auto}
-.post h1{font-size:clamp(56px,6.2vw,140px);font-weight:700;letter-spacing:-.05em;color:var(--amb);text-shadow:0 0 50px #f2b14b88;margin:0}
+.post h1{font-size:clamp(52px,5.6vw,120px);max-width:9ch;line-height:.92;font-weight:700;letter-spacing:-.05em;color:var(--amb);text-shadow:0 0 50px #5aaeff88;margin:0}
 .post .s{font:500 clamp(20px,2.2vw,32px)/1.2 "Space Grotesk",sans-serif;margin-top:12px}
 .post .ar{font-size:clamp(24px,2.8vw,40px);color:var(--amb);margin-top:6px}
 .post .go{margin-top:30px;color:var(--dim);font-size:14px}
-#flash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 70% 50%,#fff6dd,#f2b14b 30%,transparent 75%);opacity:0;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 70% 50%,#eef7ff,#5aaeff 30%,transparent 75%);opacity:0;pointer-events:none}
 #flash.hit{animation:flash 1.2s ease-out}
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
 #sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -96,13 +96,13 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .bgnum{position:absolute;right:-2vw;top:40px;font:700 clamp(200px,32vw,520px)/.8 "Space Grotesk",sans-serif;color:#0d1116;letter-spacing:-.06em;pointer-events:none;user-select:none}
 #insight h2{font-size:clamp(38px,5.4vw,80px);max-width:19ch}
 #insight h2 em{font-style:normal;color:var(--amb)}
-.wire{position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,#f2b14b55,transparent)}
+.wire{position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,#5aaeff55,transparent)}
 #idea{position:relative;min-height:120vh;display:grid;place-items:center;text-align:center;overflow:hidden}
-#idea .bg,#fin .bg{position:absolute;inset:-15% 0;background:url(img/s09.jpg) center/cover}
+#idea .bg,#fin .bg{position:absolute;inset:-15% 0;background:url(img/p_pano.jpg) center/cover}
 #idea .bg{filter:brightness(.34)}
 #idea .vg{position:absolute;inset:0;background:linear-gradient(#07090C,transparent 30%,transparent 70%,#07090C)}
 #idea .in,#fin .in{position:relative;padding:0 24px}
-#idea h2,#fin h2{font-size:clamp(76px,14vw,220px);font-weight:700;letter-spacing:-.05em;color:var(--amb);text-shadow:0 0 60px #f2b14b66}
+#idea h2,#fin h2{font-size:clamp(64px,10vw,170px);line-height:.92;max-width:10ch;margin-left:auto;margin-right:auto;font-weight:700;letter-spacing:-.05em;color:var(--amb);text-shadow:0 0 60px #5aaeff66}
 .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:70px;background:var(--line);border:1px solid var(--line)}
 .why div{background:var(--bg);padding:34px 30px 38px}
 .why .ic{width:54px;height:54px;margin-bottom:26px}
@@ -133,11 +133,11 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .j3rail button.on{color:#8CC8FF}
 .j3rail button:focus-visible{outline:2px solid var(--amb);outline-offset:4px}
 .j3hint{position:absolute;left:50%;top:84px;transform:translateX(-50%);color:#ABA398;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;border-radius:999px;background:rgba(19,17,15,.66);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .5s;white-space:nowrap}
-.j3big{position:absolute;left:max(20px,calc(50% - 640px));bottom:40px;font:700 clamp(140px,19vw,330px)/.78 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px #f2b14b55;pointer-events:none;transition:opacity .6s}
+.j3big{position:absolute;left:max(20px,calc(50% - 640px));bottom:40px;font:700 clamp(140px,19vw,330px)/.78 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px #5aaeff55;pointer-events:none;transition:opacity .6s}
 .j3big span{display:inline-block;animation:numIn .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes numIn{from{transform:translateY(40%) skewY(8deg);opacity:0;filter:blur(8px)}}
 /* the stop sheet, redrawn for this page */
-#journey #r3p{top:108px;bottom:92px;width:min(420px,calc(100vw - 56px));background:linear-gradient(160deg,#0d1218f2,#07090Cf2);border-color:#f2b14b33;padding:26px 26px 22px;box-shadow:0 30px 80px #000a}
+#journey #r3p{top:108px;bottom:92px;width:min(420px,calc(100vw - 56px));background:linear-gradient(160deg,#0d1218f2,#07090Cf2);border-color:#5aaeff33;padding:26px 26px 22px;box-shadow:0 30px 80px #000a}
 #r3p .pn{display:flex;align-items:baseline;gap:10px;font:500 14px "Space Grotesk";color:var(--dim)}
 #r3p .pn b{font:600 64px/.8 "Space Grotesk";letter-spacing:-.05em;color:var(--amb)}
 #r3p .q{color:var(--blu);font-weight:600;font-size:15px;margin-top:18px}
@@ -160,16 +160,16 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .neon.in .ch{animation:neon 1.6s steps(1) both;animation-delay:calc(var(--r) * 1s)}
 @keyframes neon{0%{opacity:.08}8%{opacity:1}12%{opacity:.15}20%{opacity:1}24%{opacity:.3}30%,100%{opacity:1}}
 .neon.in{animation:hum 4s 2.2s ease-in-out infinite}
-@keyframes hum{50%{text-shadow:0 0 90px #f2b14baa,0 0 20px #f2b14b66}}
+@keyframes hum{50%{text-shadow:0 0 90px #5aaeffaa,0 0 20px #5aaeff66}}
 #insight h2 .lw{color:#232a31;transition:color .4s}
-#insight h2 .lw.lit{color:var(--ink)}#insight h2 em .lw.lit{color:var(--amb);text-shadow:0 0 30px #f2b14b55}
+#insight h2 .lw.lit{color:var(--ink)}#insight h2 em .lw.lit{color:var(--amb);text-shadow:0 0 30px #5aaeff55}
 #insight{min-height:130vh;display:grid;align-items:center}
 .band{position:relative;overflow:hidden;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#07090C}
 .band .trk{display:flex;gap:44px;width:max-content;align-items:center;will-change:transform;font:700 clamp(54px,8vw,128px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;white-space:nowrap}
-.band .o{color:transparent;-webkit-text-stroke:1.5px #f2b14b}
+.band .o{color:transparent;-webkit-text-stroke:1.5px #5aaeff}
 .band .ar{font-family:Cairo;color:var(--amb)}
 .band i{font-style:normal;color:var(--amb);font-size:.5em}
-#glow{position:fixed;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:radial-gradient(#f2b14b1f,transparent 60%);pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:0;transition:opacity .8s}
+#glow{position:fixed;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:radial-gradient(#5aaeff1f,transparent 60%);pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:0;transition:opacity .8s}
 body.on #glow{opacity:1}
 @media(pointer:coarse){#glow{display:none}}
 
@@ -178,7 +178,7 @@ body.on #glow{opacity:1}
 .col{border:1px solid var(--line);border-radius:16px;padding:30px;background:#0b0f14}
 .col h3{font-size:26px;margin:8px 0 16px}
 .col ul{margin:0;padding:0;list-style:none}.col li{padding:10px 0;border-top:1px solid var(--line);color:#c7cfd6;font-size:15px}
-.col.mid{border-color:#f2b14b66;box-shadow:0 0 60px #f2b14b14 inset}
+.col.mid{border-color:#5aaeff66;box-shadow:0 0 60px #5aaeff14 inset}
 table{width:100%;border-collapse:collapse;margin-top:70px;font-size:15px}
 th{text-align:left;font:500 13px Inter;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line)}
 td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;color:#c7cfd6}
@@ -186,7 +186,7 @@ td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
 .scroll{overflow-x:auto}
 @media(max-width:900px){.flow{grid-template-columns:1fr}}
 .cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--amb);color:#07090C;font-weight:600;text-decoration:none;margin-top:30px}
-.cta:hover{background:#ffc766}
+.cta:hover{background:#8cc8ff}
 
 /* finale */
 #fin{position:relative;min-height:110vh;display:grid;place-items:center;text-align:center;overflow:hidden}
@@ -202,7 +202,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </head>
 <body>
 <button id="snd" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span><span id="sndt">Sound on</span></button>
-<nav><b><i>POWER ON</i> · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#journey">Journey in 3D</a><a href="#tech">Technology</a><a href="tour.html" style="color:var(--amb)">Full 3D tour ↗</a></div></nav>
+<nav><b><i>Power</i> in Motion · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#journey">Journey in 3D</a><a href="#tech">Technology</a><a href="tour.html" style="color:var(--amb)">Full 3D tour ↗</a></div></nav>
 <div id="flash"></div><div id="glow"></div>
 
 <main>
@@ -213,55 +213,55 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  <div class="halo"></div>
  <div class="floor"></div>
  <div id="lever">
-  <svg viewBox="40 60 520 640" role="img" aria-label="A brass power lever">
+  <svg viewBox="40 60 520 640" role="img" aria-label="A silver power switch">
    <defs>
-    <linearGradient id="gPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c3f18"/><stop offset=".22" stop-color="#c39249"/><stop offset=".45" stop-color="#f0d397"/><stop offset=".6" stop-color="#a87b37"/><stop offset=".8" stop-color="#e4bd76"/><stop offset="1" stop-color="#6b4a1e"/></linearGradient>
-    <linearGradient id="gArm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4c1c"/><stop offset=".3" stop-color="#f6dea4"/><stop offset=".55" stop-color="#c3924a"/><stop offset="1" stop-color="#5c3f18"/></linearGradient>
+    <linearGradient id="gPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3557"/><stop offset=".22" stop-color="#8e9cad"/><stop offset=".45" stop-color="#d6dee8"/><stop offset=".6" stop-color="#a87b37"/><stop offset=".8" stop-color="#c4cfdc"/><stop offset="1" stop-color="#6b4a1e"/></linearGradient>
+    <linearGradient id="gArm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4c1c"/><stop offset=".3" stop-color="#e4ebf3"/><stop offset=".55" stop-color="#8e9cad"/><stop offset="1" stop-color="#1d3557"/></linearGradient>
     <linearGradient id="gGrip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050505"/><stop offset=".35" stop-color="#3b3b3d"/><stop offset=".55" stop-color="#121213"/><stop offset="1" stop-color="#000"/></linearGradient>
-    <radialGradient id="gRivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff0c8"/><stop offset=".45" stop-color="#c99a52"/><stop offset="1" stop-color="#4a3213"/></radialGradient>
-    <radialGradient id="gCap" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fff2cf"/><stop offset=".5" stop-color="#d6a659"/><stop offset="1" stop-color="#5c3f18"/></radialGradient>
-    <radialGradient id="gLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7de"/><stop offset=".4" stop-color="#f2b14b"/><stop offset="1" stop-color="#f2b14b00"/></radialGradient>
+    <radialGradient id="gRivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#e3f0ff"/><stop offset=".45" stop-color="#9aa8b8"/><stop offset="1" stop-color="#4a3213"/></radialGradient>
+    <radialGradient id="gCap" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#e6f2ff"/><stop offset=".5" stop-color="#aab7c6"/><stop offset="1" stop-color="#1d3557"/></radialGradient>
+    <radialGradient id="gLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eef7ff"/><stop offset=".4" stop-color="#5aaeff"/><stop offset="1" stop-color="#5aaeff00"/></radialGradient>
     <filter id="brush" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".004 .9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .7  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
    </defs>
    <rect x="120" y="120" width="390" height="540" rx="10" fill="#0d0e10" stroke="#24201a" stroke-width="2"/>
    <rect x="130" y="108" width="390" height="24" rx="6" fill="#16171a"/>
    <rect x="150" y="150" width="330" height="480" rx="8" fill="url(#gPlate)"/>
    <rect x="150" y="150" width="330" height="480" rx="8" fill="#fff" filter="url(#brush)"/>
-   <rect x="156" y="156" width="318" height="468" rx="6" fill="none" stroke="#fff3cf" stroke-opacity=".35" stroke-width="1.5"/>
-   <rect x="150" y="150" width="330" height="480" rx="8" fill="none" stroke="#3b280c" stroke-width="2"/>
-   <g fill="url(#gRivet)" stroke="#3b280c" stroke-width="1"><circle cx="176" cy="176" r="8"/><circle cx="454" cy="176" r="8"/><circle cx="176" cy="604" r="8"/><circle cx="454" cy="604" r="8"/><circle cx="176" cy="390" r="8"/><circle cx="454" cy="390" r="8"/></g>
+   <rect x="156" y="156" width="318" height="468" rx="6" fill="none" stroke="#e6f2ff" stroke-opacity=".35" stroke-width="1.5"/>
+   <rect x="150" y="150" width="330" height="480" rx="8" fill="none" stroke="#0c1f3b" stroke-width="2"/>
+   <g fill="url(#gRivet)" stroke="#0c1f3b" stroke-width="1"><circle cx="176" cy="176" r="8"/><circle cx="454" cy="176" r="8"/><circle cx="176" cy="604" r="8"/><circle cx="454" cy="604" r="8"/><circle cx="176" cy="390" r="8"/><circle cx="454" cy="390" r="8"/></g>
    <path d="M268 332 A230 230 0 0 0 172 552" fill="none" stroke="#1a1107" stroke-width="30" stroke-linecap="round"/>
    <path d="M268 332 A230 230 0 0 0 172 552" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-opacity=".7"/>
    <g font-family="Space Grotesk,sans-serif" font-weight="700" font-size="17" fill="#4a3210" letter-spacing="2"><text x="282" y="312">OFF</text><text x="196" y="598">ON</text></g>
-   <circle cx="420" cy="230" r="17" fill="#2a1d0b" stroke="#3b280c" stroke-width="3"/>
+   <circle cx="420" cy="230" r="17" fill="#2a1d0b" stroke="#0c1f3b" stroke-width="3"/>
    <circle id="lampGlow" cx="420" cy="230" r="46" fill="url(#gLamp)" opacity="0"/>
-   <circle id="lamp" cx="420" cy="230" r="12" fill="#3d2c12"/>
+   <circle id="lamp" cx="420" cy="230" r="12" fill="#10243d"/>
    <g id="arm" transform="rotate(55 400 520)">
-    <rect x="62" y="503" width="340" height="34" rx="6" fill="url(#gArm)" stroke="#3b280c" stroke-width="1.5"/>
-    <rect x="70" y="507" width="320" height="4" rx="2" fill="#fff6dc" opacity=".55"/>
+    <rect x="62" y="503" width="340" height="34" rx="6" fill="url(#gArm)" stroke="#0c1f3b" stroke-width="1.5"/>
+    <rect x="70" y="507" width="320" height="4" rx="2" fill="#eef7ff" opacity=".55"/>
     <rect x="30" y="456" width="62" height="128" rx="28" fill="url(#gGrip)"/>
     <rect x="38" y="462" width="10" height="116" rx="5" fill="#fff" opacity=".12"/>
-    <ellipse cx="61" cy="456" rx="31" ry="11" fill="url(#gCap)" stroke="#3b280c"/>
+    <ellipse cx="61" cy="456" rx="31" ry="11" fill="url(#gCap)" stroke="#0c1f3b"/>
    </g>
-   <circle cx="400" cy="520" r="52" fill="url(#gPlate)" stroke="#3b280c" stroke-width="2"/>
-   <circle cx="400" cy="520" r="38" fill="url(#gCap)" stroke="#3b280c" stroke-width="1.5"/>
-   <circle cx="400" cy="520" r="14" fill="#5c3f18"/><circle cx="396" cy="516" r="5" fill="#fff0c8" opacity=".7"/>
+   <circle cx="400" cy="520" r="52" fill="url(#gPlate)" stroke="#0c1f3b" stroke-width="2"/>
+   <circle cx="400" cy="520" r="38" fill="url(#gCap)" stroke="#0c1f3b" stroke-width="1.5"/>
+   <circle cx="400" cy="520" r="14" fill="#1d3557"/><circle cx="396" cy="516" r="5" fill="#e3f0ff" opacity=".7"/>
   </svg>
   <canvas id="sparks"></canvas>
  </div>
  <div class="htx">
   <div class="pre">
    <p class="k">Elsewedy Electric PSP · The experience room, Building 19</p>
-   <h1 data-split id="h1">Every light begins with a switch.</h1>
+   <h1 data-split id="h1">Every journey of power begins with a switch.</h1>
    <p class="hint"><span></span>Scroll down to pull it.</p>
-   <div class="meter"><p><span>Powering on the room</span><span id="mtp">0%</span></p><div class="bar"><i></i></div></div>
+   <div class="meter"><p><span>Setting the room in motion</span><span id="mtp">0%</span></p><div class="bar"><i></i></div></div>
   </div>
  </div>
  <div class="post w">
-  <h1>POWER ON</h1>
-  <p class="s">Behind every light, there’s Elsewedy.</p>
+  <h1>Power in Motion</h1>
+  <p class="s">An interactive journey through the power grid.</p>
   <p class="ar">ورا كل نور… فيه السويدي</p>
-  <p class="go">Keep scrolling: this is the story of a room that starts with that switch.</p>
+  <p class="go">Keep scrolling: follow the power from the switch to the projects it reaches.</p>
  </div>
 </div>
 </section>
@@ -290,10 +290,10 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  <div class="bg" data-par="0.22"></div><div class="vg"></div>
  <div class="in">
   <p class="k rv">The idea</p>
-  <h2 class="rv neon">POWER ON</h2>
+  <h2 class="rv neon">Power in Motion</h2>
   <p data-split class="rv" style="font:500 clamp(22px,3vw,40px)/1.2 'Space Grotesk',sans-serif;margin-top:14px">Behind every light, there’s Elsewedy.</p>
   <p class="ar rv" style="font-size:clamp(26px,3.4vw,46px);color:var(--amb);margin-top:10px">ورا كل نور… فيه السويدي</p>
-  <p class="lead rv" style="margin:30px auto 0">The visitor switches the power on at the door, then walks with it through PSP’s plants, its grid and its projects, until a whole city lights up and the last wall says who stands behind every light.</p>
+  <p class="lead rv" style="margin:30px auto 0">The visitor switches the power on at the door and follows it as it moves: from generation to transmission to distribution, past the equipment PSP builds with, to one model that shows every project.</p>
  </div>
 </section>
 
@@ -302,12 +302,12 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
   <p class="k rv">The rationale</p>
   <h2 data-split class="big rv" style="margin-top:18px;max-width:17ch">Why the room is built around one switch.</h2>
   <div class="why rv">
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><rect x="15" y="6" width="24" height="42" rx="4"/><path d="M27 14v16"/><circle cx="27" cy="36" r="4"/></svg>
-    <h3>Start with a moment, not a logo.</h3><p>The visitor pulls the lever themselves. The first thing they feel is what PSP delivers every day: power arriving.</p></div>
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#F2B14B"/></svg>
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><rect x="15" y="6" width="24" height="42" rx="4"/><path d="M27 14v16"/><circle cx="27" cy="36" r="4"/></svg>
+    <h3>Start with a moment, not a logo.</h3><p>The visitor touches the switch themselves. The first thing they feel is what PSP delivers every day: power arriving.</p></div>
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#5AAEFF"/></svg>
     <h3>Let the power tell the story.</h3><p>One trail of light runs across the floor from the switch to the project screen. Following it is the route, and every stop is a place the power passes through.</p></div>
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#F2B14B" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
-    <h3>Say the name last.</h3><p>The room never opens on a logo wall. It ends with a city lighting up, and only then: Behind every light, there’s Elsewedy.</p></div>
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
+    <h3>One model, every project.</h3><p>The route ends at a round scale model. Visitors choose a hydro dam, a solar park or a wind farm, and the screen behind shows it to the whole group.</p></div>
   </div>
  </div>
 </section>
@@ -351,7 +351,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  <div class="w">
   <p class="k rv">Technology</p>
   <h2 data-split class="big rv" style="margin-top:18px;max-width:18ch">One system. One switch.</h2>
-  <p class="lead rv" style="margin-top:22px">5D designs the content and software, Quality supplies and installs the hardware, and one show-control system ties every screen, light and sensor together, so the POWER ON lever really powers the room.</p>
+  <p class="lead rv" style="margin-top:22px">5D designs the content and software, Quality supplies and installs the hardware, and one show-control system ties every screen, light and sensor together, so the power switch really sets the room in motion.</p>
   <div class="flow rv">
    <div class="col"><p class="k">5D · Content &amp; software</p><h3>What the visitor sees</h3><ul><li>Creative concept and visitor journey</li><li>Films, 3D and anamorphic content</li><li>AI host and knowledge base</li><li>Interactive apps: switch, wall, project picker</li><li>Unified CMS for PSP’s team</li></ul></div>
    <div class="col mid"><p class="k">Together · Integration</p><h3>How it runs as one</h3><ul><li>Show control: one timeline for the room</li><li>Sensor triggers and sync</li><li>OSC / MQTT between apps and devices</li><li>Modes: VIP, presentation, event, unattended</li><li>Remote monitoring and maintenance</li></ul></div>
@@ -364,7 +364,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 <section id="fin">
  <div class="bg" data-par="0.2"></div><div class="vg"></div>
  <div class="in">
-  <h2 class="rv neon">POWER ON</h2>
+  <h2 class="rv neon">Power in Motion</h2>
   <p data-split class="rv" style="font:500 clamp(22px,3vw,40px)/1.2 'Space Grotesk',sans-serif;margin-top:12px">Behind every light, there’s Elsewedy.</p>
   <p class="ar rv" style="font-size:clamp(26px,3.4vw,46px);color:var(--amb);margin-top:10px">ورا كل نور… فيه السويدي</p>
   <a class="cta rv" href="tour.html">Explore the room in 3D ↗</a><br>
@@ -470,7 +470,7 @@ function planSVG({ labels = false, P = 0.7 } = {}) {
   s += [[3.7,3.76,3.01,.7,.32],[3.7,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".025"/>`).join('');
   s += `<circle cx="2.8" cy="1.46" r=".96" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".03"/><rect x="2.02" y="2.97" width="1.46" height=".91" rx=".06" fill="#2F7DB3" fill-opacity=".85"/>`;
   s += WALLS.map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16181B" stroke-width=".16" stroke-linecap="square"/>`).join('');
-  s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#E19A2B" stroke-width=".08" stroke-dasharray=".22 .14" stroke-linejoin="round"/>`;
+  s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#3E9BFF" stroke-width=".08" stroke-dasharray=".22 .14" stroke-linejoin="round"/>`;
   if (labels) s += `<g font-family="Inter,sans-serif" font-size=".32" fill="#6A6E74"><text x="8.72" y="-.42">Lobby</text><text x="8.35" y="2.55" fill="#16181B" font-weight="600">Entry</text><text x="7.25" y=".62" fill="#16181B" font-weight="600">Exit</text><text x=".3" y="-.25">Room B</text></g>`;
   s += HOT.map(([x, z], i) => `<g class="pn"><circle cx="${x}" cy="${z}" r=".32" fill="#16181B"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".32" fill="#F4F2ED">${i + 1}</text></g>`).join('');
   s += `<g transform="translate(${10.45 + P * .3} -.95)"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#16181B"/><text y=".55" text-anchor="middle" font-family="Space Grotesk" font-size=".3" font-weight="600" fill="#16181B">N</text></g>`;
@@ -486,9 +486,9 @@ function powerOn() {
   if (isOn()) return;
   body.classList.add('on'); sfx.clunk(); setHum();
   if (!reduce) { const f = $('flash'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit'); sparks(); }
-  $('lamp').setAttribute('fill', '#ffd27a'); $('lampGlow').setAttribute('opacity', '1');
+  $('lamp').setAttribute('fill', '#9fd4ff'); $('lampGlow').setAttribute('opacity', '1');
 }
-function powerOff() { body.classList.remove('on'); sfx.off(); $('lamp').setAttribute('fill', '#3d2c12'); $('lampGlow').setAttribute('opacity', '0'); lever.p = lever.shown = lever.lastTick = 0; scrollToY(0); setHum(); }
+function powerOff() { body.classList.remove('on'); sfx.off(); $('lamp').setAttribute('fill', '#10243d'); $('lampGlow').setAttribute('opacity', '0'); lever.p = lever.shown = lever.lastTick = 0; scrollToY(0); setHum(); }
 $('off').onclick = powerOff;
 // sparks where the arm lands in the ON end of the slot
 const cv = $('sparks'), cx = cv.getContext('2d'); let parts = [];
@@ -510,7 +510,7 @@ function splitWords(el, cls = 'wd') { let i = 0; const walk = n => [...n.childNo
     const o = document.createElement('span'); o.className = cls; if (cls === 'wd') { const t = document.createElement('span'); t.textContent = w; t.style.setProperty('--i', i++); o.append(t); } else o.textContent = w; f.append(o); }); c.replaceWith(f); }
   else if (c.nodeType === 1) walk(c); }); walk(el); }
 document.querySelectorAll('[data-split]').forEach(el => splitWords(el));
-document.querySelectorAll('.neon').forEach(el => { el.innerHTML = [...el.textContent].map(c => c === ' ' ? ' ' : `<span class="ch" style="--r:${(Math.random() * .7).toFixed(2)}">${c}</span>`).join(''); });
+document.querySelectorAll('.neon').forEach(el => { el.innerHTML = el.textContent.split(' ').map(w => `<span style="white-space:nowrap">${[...w].map(c => `<span class="ch" style="--r:${(Math.random() * .7).toFixed(2)}">${c}</span>`).join('')}</span>`).join(' '); });
 splitWords($('lit'), 'lw'); const litW = [...document.querySelectorAll('#lit .lw')];
 requestAnimationFrame(() => $('h1').classList.add('in'));
 // kickers decode from random characters when they come into view
@@ -519,7 +519,7 @@ function scramble(el) { const fin = el.textContent; if (!/^[\x20-\x7e·’&;]+$/
   const step = now => { const k = clamp((now - t0) / 700); el.textContent = [...fin].map((c, i) => c === ' ' || i < k * fin.length ? c : GL[Math.random() * GL.length | 0]).join(''); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 new MutationObserver(ms => ms.forEach(m => { const el = m.target; if (el.classList.contains('k') && el.classList.contains('in') && !el.dataset.done) { el.dataset.done = 1; scramble(el); } })).observe(document.body, { subtree: true, attributeFilter: ['class'] });
 // marquee bands: drift on their own, push harder with the scroll, lean with its speed
-const BAND = `<span>POWER ON</span><i>✦</i><span class="o">Behind every light</span><i>✦</i><span class="ar">ورا كل نور</span><i>✦</i><span class="o">there’s Elsewedy</span><i>✦</i>`;
+const BAND = `<span>Power in Motion</span><i>✦</i><span class="o">Behind every light</span><i>✦</i><span class="ar">ورا كل نور</span><i>✦</i><span class="o">there’s Elsewedy</span><i>✦</i>`;
 const bands = ['trk1', 'trk2'].map((id, k) => { const t = $(id); t.innerHTML = BAND.repeat(4); return { t, dir: k ? 1 : -1, x: 0 }; });
 let vel = 0, prevY = scrollY;
 // soft light that follows the cursor
