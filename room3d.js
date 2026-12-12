@@ -160,7 +160,7 @@ for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cy
   for (let z = 0.35; z < 7.2; z += 0.42) { const x1 = z < 2 ? 6.9 : 10.3; const near = Math.abs(z - 1.46) < 1.4;
     (near ? [[0.1, 1.38], [4.22, x1]] : [[0.1, x1]]).forEach(([a, b]) => { const r = box(b - a, 0.05, 0.045, M.copperMetal, (a + b) / 2, H - 0.05, z, ceil); r.userData.noPick = true; }); }
   // the feature over the scale model: stepped rings, each with a light line on its lower edge, round a disc of moving electric light
-  const FX = 2.8, FZ = 1.46, ringM = new THREE.MeshStandardMaterial({ color: '#08101d', metalness: 0.35, roughness: 0.4, envMapIntensity: 0.08, side: THREE.DoubleSide });
+  const FX = 2.8, FZ = 1.38, ringM = new THREE.MeshStandardMaterial({ color: '#08101d', metalness: 0.35, roughness: 0.4, envMapIntensity: 0.08, side: THREE.DoubleSide });
   const edgeM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.7, 1.6), toneMapped: false });
   [[1.34, 0.0, 0.1], [1.2, 0.1, 0.1], [1.07, 0.2, 0.1]].forEach(([r, y0, h]) => { // radius, drop from the ceiling, height
     const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), ringM); band.position.set(FX, H - y0 - h / 2, FZ); band.userData.noPick = true; feat.add(band);
@@ -360,7 +360,7 @@ lambda(() => {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.3, 64), M.amber); ring.rotation.x = -Math.PI / 2; ring.position.set(6.35, 0.012, 6.01); scene.add(ring); addTo(4, ring);
 });
 // ---------- Stop 7: the circular scale model: one model, several projects ----------
-const LG = new THREE.Group(); LG.position.set(2.8, 0, 1.46); scene.add(LG); addTo(7, LG);
+const LG = new THREE.Group(); LG.position.set(2.8, 0, 1.38); LG.scale.set(0.85, 1, 0.85); scene.add(LG); addTo(7, LG); // r 0.82: leaves a walkway between the model and the turbine display
 const glow = [];
 const cityBlocks = [];
 const SITES = { hydro: [-0.5, 0.05], solar: [0.05, 0.25], wind: [0.42, -0.3] };
@@ -511,7 +511,7 @@ const spots = [];
 const hemi = new THREE.HemisphereLight('#d9e6ff', '#0b1324', 0.8); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#e8f0ff', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
-[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.46], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
+[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.38], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
   const s = new THREE.SpotLight('#eef4ff', 5, 6, 0.5, 0.75, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
@@ -575,7 +575,7 @@ const VIEWS = {
   8: [[6.3, 1.9, 3.15], [5.1, 0.85, 1.25]],
   9: [[4.1, 1.7, 3.35], [4.1, 1.65, 0]],
 };
-const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.46], 8: [5.2, 1.4, 1.44], 9: [4.1, 3.05, 0.1] };
+const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.38], 8: [5.2, 1.4, 1.44], 9: [4.1, 3.05, 0.1] };
 const OVER = [[14, 11.5, 14.5], [5.6, 0, 3.9]], narrowK = () => camera.aspect < 1.2 ? Math.min(2.4, 1.02 / camera.aspect) : 1,
   overView = () => [new THREE.Vector3(...OVER[0]).sub(C).multiplyScalar(narrowK()).add(C).toArray(), OVER[1]], // pull back on tall phone screens
   TOP = [[5.2, 56, 3.45], [5.2, 0, 3.4], 1.8, 14]; // plan: long lens from high up reads as an orthographic drawing
@@ -654,10 +654,10 @@ PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is 
 let midWall = true;
 function setMidWall(on) { midWall = on; walls[7].g.visible = on; midScreens.forEach(g => g.visible = on); emit('wall'); }
 function free(x, z) {
-  const r = 0.3;
+  const r = 0.25;
   for (const [a, b, c, d] of SEGS) { if (!midWall && a === 3.3 && b === 3.65 && d === 3.65) continue; const dx = c - a, dz = d - b; let t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a - t * dx, z - b - t * dz) < r + 0.08) return false; }
   for (const [a, b, c, d] of OBST) if (x > a - r && x < c + r && z > b - r && z < d + r) return false;
-  if (Math.hypot(x - 2.8, z - 1.46) < 0.98 + r) return false; // the round scale model: a circle, so the walker can go round it
+  if (Math.hypot(x - 2.8, z - 1.38) < 0.84 + r) return false; // the round scale model: a circle, so the walker can go round it
   return x > -0.5 && x < 11 && z > -1.2 && z < 7.6;
 }
 // camera collision for views inside the room: the camera stays in the room, clear of walls, the ceiling and the pillar
@@ -935,7 +935,7 @@ function screenOf(x, y, z) { v2.set(x, y, z).project(camera); return [(v2.x + 1)
 window.__r3 = {
   pickAt, // for testing clicks: the screen point of the centre of every exhibit part
   centres: () => Object.fromEntries(Object.keys(groups).map(k => [k, groups[k].map(o => { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height, Math.abs(c.x) < 1 && Math.abs(c.y) < 1]; })])),
-  select, glide, glideOff, startWalk, startFP, cam: () => [camera, controls], tween: (p, t, d, f) => tweenTo(p, t, d, f), setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
+  select, glide, glideOff, startWalk, startFP, free, cam: () => [camera, controls], tween: (p, t, d, f) => tweenTo(p, t, d, f), setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
   st: () => ({ running, intro, mode, style, walking, walkT, sel, pos: camera.position.toArray().map(v => +v.toFixed(2)) }),
   view: () => { camera.getWorldDirection(v2); const yaw = Math.atan2(v2.x, -v2.z); return { x: camera.position.x, z: camera.position.z, yaw, mode, walkT, walking }; },
   // pixels per metre on the floor at the view centre, and the screen angle of north (-z)
