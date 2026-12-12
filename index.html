@@ -116,6 +116,31 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .facts span{font-size:14px;color:var(--dim)}
 @media(max-width:900px){.room{grid-template-columns:1fr}.why{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stats div{border-left:0;border-top:1px solid var(--line);padding:22px 0 0}.sec{padding:110px 0}}
 
+/* ---------- scenes: the renders, stacked, each sliding over the last with depth ---------- */
+#scenes{position:relative;padding-bottom:40vh}
+.scn{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;margin-bottom:60vh;background:#07090C}
+.scn:last-child{margin-bottom:0}
+.scn img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;will-change:transform}
+.scn .sh{position:absolute;inset:0;background:linear-gradient(90deg,#07090Ce6 0%,#07090C99 34%,transparent 62%),linear-gradient(transparent 60%,#07090Cb0);pointer-events:none}
+.scn .dk{position:absolute;inset:0;background:#07090C;opacity:0;pointer-events:none}
+.scn .tx{position:absolute;left:max(28px,calc(50% - 620px));top:50%;max-width:min(520px,80vw);will-change:transform}
+.scn .tx h2{font-size:clamp(40px,5.4vw,86px);font-weight:600;letter-spacing:-.045em;margin:14px 0 18px;text-shadow:0 4px 40px #000}
+.scn .tx h2 em{font-style:normal;color:var(--amb)}
+.scn .tx p.d{color:#d4dade;font-size:clamp(16px,1.3vw,19px);text-shadow:0 2px 20px #000}
+.scn .n{position:absolute;right:max(20px,calc(50% - 640px));bottom:-.12em;font:700 clamp(150px,22vw,380px)/1 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1.5px #8cc8ff66;pointer-events:none;will-change:transform}
+.scn .bar{position:absolute;left:0;bottom:0;height:3px;background:#3E9BFF;box-shadow:0 0 14px #3E9BFF;width:0}
+/* ---------- the dive: the render of the room grows to fill the screen, then the live model takes over ---------- */
+#dive{position:relative;height:240vh}
+#dive .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+#dive .card{position:absolute;inset:0;will-change:transform,clip-path}
+#dive .card img{width:100%;height:100%;object-fit:cover}
+#dive .tx{position:relative;text-align:center;padding:0 24px;pointer-events:none}
+#dive .tx h2{font-size:clamp(44px,6.6vw,110px);font-weight:600;letter-spacing:-.045em;text-shadow:0 4px 50px #000c}
+#dive .tx h2 em{font-style:normal;color:var(--amb)}
+#dive .tx p{margin-top:14px;color:#d4dade;font-size:clamp(16px,1.4vw,20px);text-shadow:0 2px 20px #000}
+#dive .fade{position:absolute;inset:0;background:#07090C;opacity:0;pointer-events:none}
+@media(max-width:800px){.scn .sh{background:linear-gradient(transparent 25%,#07090Cee 75%)}.scn .tx{top:auto;bottom:12vh;left:22px;right:22px;max-width:none}.scn img{object-position:60% 50%}}
+
 /* ---------- journey: the 3D room, walked by scrolling ---------- */
 #journey{position:relative}
 #journey #room3d{position:sticky;top:0;height:100vh;height:100svh;border:0}
@@ -297,19 +322,12 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  </div>
 </section>
 
-<section class="sec" id="why">
- <div class="w">
-  <p class="k rv">The rationale</p>
-  <h2 data-split class="big rv" style="margin-top:18px;max-width:17ch">Why the room is built around one switch.</h2>
-  <div class="why rv">
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><rect x="15" y="6" width="24" height="42" rx="4"/><path d="M27 14v16"/><circle cx="27" cy="36" r="4"/></svg>
-    <h3>Start with a moment, not a logo.</h3><p>The visitor touches the switch themselves. The first thing they feel is what PSP delivers every day: power arriving.</p></div>
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#5AAEFF"/></svg>
-    <h3>Let the power tell the story.</h3><p>One trail of light runs across the floor from the switch to the project screen. Following it is the route, and every stop is a place the power passes through.</p></div>
-   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
-    <h3>One model, every project.</h3><p>The route ends at a round scale model. Visitors choose a hydro dam, a solar park or a wind farm, and the screen behind shows it to the whole group.</p></div>
-  </div>
- </div>
+<section id="scenes" aria-label="The experience, scene by scene">
+ <div class="scn"><img src="img/r_switch.jpg" alt="" loading="lazy" style="object-position:30% 50%"><div class="sh"></div><b class="n" aria-hidden="true">01</b><div class="tx"><p class="k">Generation</p><h2>Touch the switch. <em>Power begins.</em></h2><p class="d">At the door a white kiosk asks for one touch. The wall answers with a plant coming to life, and a digital engineer steps forward to say hello.</p></div><div class="dk"></div><i class="bar"></i></div>
+ <div class="scn"><img src="img/r_grid.jpg" alt="" loading="lazy" style="object-position:50% 50%"><div class="sh"></div><b class="n" aria-hidden="true">02</b><div class="tx"><p class="k">Transmission</p><h2>Follow it <em>across the grid.</em></h2><p class="d">The interactive wall carries the power from generation to transmission to distribution. Each point lights up when a visitor touches it.</p></div><div class="dk"></div><i class="bar"></i></div>
+ <div class="scn"><img src="img/r_bench.jpg" alt="" loading="lazy" style="object-position:62% 50%"><div class="sh"></div><b class="n" aria-hidden="true">03</b><div class="tx"><p class="k">The equipment</p><h2>See what <em>carries it.</em></h2><p class="d">A transformer, switchgear and a breaker under glass on a curved white bench, with their drawings behind and a tablet for each.</p></div><div class="dk"></div><i class="bar"></i></div>
+ <div class="scn"><img src="img/r_wall.jpg" alt="" loading="lazy" style="object-position:35% 50%"><div class="sh"></div><b class="n" aria-hidden="true">04</b><div class="tx"><p class="k">The trail</p><h2>Walk <em>with the light.</em></h2><p class="d">A trail of blue light runs along the floor beside a panoramic wall, from the wind farms to the power lines, leading on to the model.</p></div><div class="dk"></div><i class="bar"></i></div>
+ <div class="scn"><img src="img/r_model.jpg" alt="" loading="lazy" style="object-position:55% 50%"><div class="sh"></div><b class="n" aria-hidden="true">05</b><div class="tx"><p class="k">The projects</p><h2>Choose a project. <em>See it whole.</em></h2><p class="d">A round scale model holds a dam, a solar park and a wind farm. Pick one on the touchscreen and the screen behind shows it to the room.</p></div><div class="dk"></div><i class="bar"></i></div>
 </section>
 
 <section class="sec" id="room">
@@ -323,6 +341,14 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
     <div class="facts rv"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
    </div>
   </div>
+ </div>
+</section>
+
+<section id="dive" aria-label="Into the 3D model">
+ <div class="st">
+  <div class="card"><img src="img/r_room.jpg" alt="The whole room, seen from above" loading="lazy"></div>
+  <div class="tx"><p class="k">The 3D model</p><h2>Now <em>step inside.</em></h2><p>Keep scrolling: the room is built in 3D, to scale.</p></div>
+  <div class="fade"></div>
  </div>
 </section>
 
@@ -343,6 +369,21 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 <div class="j3rail" id="j3rail"></div>
 <div id="r3fail">3D needs WebGL, which this browser has turned off.</div>
 </div>
+</section>
+
+<section class="sec" id="why">
+ <div class="w">
+  <p class="k rv">The rationale</p>
+  <h2 data-split class="big rv" style="margin-top:18px;max-width:17ch">Why the room is built around one switch.</h2>
+  <div class="why rv">
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><rect x="15" y="6" width="24" height="42" rx="4"/><path d="M27 14v16"/><circle cx="27" cy="36" r="4"/></svg>
+    <h3>Start with a moment, not a logo.</h3><p>The visitor touches the switch themselves. The first thing they feel is what PSP delivers every day: power arriving.</p></div>
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#5AAEFF"/></svg>
+    <h3>Let the power tell the story.</h3><p>One trail of light runs across the floor from the switch to the project screen. Following it is the route, and every stop is a place the power passes through.</p></div>
+   <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
+    <h3>One model, every project.</h3><p>The route ends at a round scale model. Visitors choose a hydro dam, a solar park or a wind farm, and the screen behind shows it to the whole group.</p></div>
+  </div>
+ </div>
 </section>
 
 <div class="band" aria-hidden="true"><div class="trk" id="trk2"></div></div>
@@ -558,6 +599,30 @@ function journey(vh) {
   else { R.select(st + 1); sfx.relay(); $('j3big').innerHTML = `<span>${String(st + 1).padStart(2, '0')}</span>`; }
 }
 
+// ---------------- scenes and the dive: depth on scroll ----------------
+const scn = [...document.querySelectorAll('.scn')], dive = $('dive');
+function scenes(vh) {
+  scn.forEach((el, i) => {
+    const r = el.getBoundingClientRect(), nx = scn[i + 1] ? scn[i + 1].getBoundingClientRect() : null;
+    const inn = clamp(1 - r.top / vh), out = nx ? clamp(1 - nx.top / vh) : 0; // sliding in, being covered
+    if (r.top > vh || out >= 1) return;
+    const hold = nx ? clamp((-r.top) / (nx.top - r.top || 1)) : 0;
+    const [img, , n, tx, dk, bar] = el.children;
+    img.style.transform = `translate3d(0,${(-(1 - inn) * 34 + out * 14).toFixed(2)}vh,0) scale(${(1.12 - inn * .08 + hold * .04 + out * .02).toFixed(4)})`;
+    n.style.transform = `translate3d(0,${((1 - inn) * 60 - out * 30).toFixed(1)}vh,0)`;
+    tx.style.transform = `translate3d(0,calc(-50% + ${((1 - inn) * 30 - out * 18).toFixed(2)}vh),0)`; tx.style.opacity = (inn * (1 - out * 1.4)).toFixed(3);
+    dk.style.opacity = (out * .75).toFixed(3); el.style.transform = `scale(${(1 - out * .06).toFixed(4)})`;
+    bar.style.width = (hold * 100).toFixed(1) + '%';
+  });
+  const r = dive.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return;
+  const p = clamp(-r.top / (r.height - vh)), g = ss(0, .55, p), ins = (1 - g);
+  const [card, tx, fade] = dive.firstElementChild.children;
+  card.style.clipPath = `inset(${(ins * 16).toFixed(2)}% ${(ins * 22).toFixed(2)}% round ${(ins * 28).toFixed(1)}px)`;
+  card.firstChild.style.transform = `scale(${(1.25 - g * .25 + ss(.55, 1, p) * .18).toFixed(4)})`;
+  tx.style.opacity = (ss(.15, .45, p) * (1 - ss(.7, .9, p))).toFixed(3); tx.style.transform = `translateY(${((1 - ss(.15, .5, p)) * 40).toFixed(1)}px)`;
+  fade.style.opacity = ss(.82, 1, p).toFixed(3);
+}
+
 // ---------------- one frame loop: smooth scroll, lever, parallax, journey ----------------
 const par = [...document.querySelectorAll('[data-par]')];
 let lastY = -1;
@@ -582,7 +647,7 @@ function frame() {
   hst.style.setProperty('--glow', (isOn() ? 1 : lever.shown * .35).toFixed(3));
   $('mtp').textContent = Math.round(lever.shown * 100) + '%';
   for (const el of par) { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; const c = r.top + r.height / 2 - vh / 2; el.style.translate = `0 ${(-c * +el.dataset.par).toFixed(1)}px`; }
-  journey(vh);
+  scenes(vh); journey(vh);
 }
 if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', frame, { passive: true }); frame(); }
 }
