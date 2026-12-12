@@ -253,8 +253,8 @@ function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = fals
   s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".035"/>`;
   // exhibits: screens (blue), furniture (grey)
   s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45]].concat(wallOn ? [[4.1,3.73,2.5,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#7DBCE8"/>`).join('');
-  s += [[1.4,.9,2.5,1.4],[4.0,1.98,.32,.32],[4.4,1.03,1.4,.85],[3.85,3.86,2.75,.62],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx=".04" fill="#2b2723" stroke="#8a8178" stroke-width=".025"/>`).join('');
-  s += [4.22,5.22,6.22].map(x => `<rect x="${x-.28}" y="3.92" width=".56" height=".5" fill="none" stroke="#8a8178" stroke-width=".02"/>`).join('');
+  s += [[1.4,.9,2.5,1.4],[4.0,1.98,.32,.32],[4.4,1.03,1.4,.85],[3.8,3.77,2.9,1.02],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx=".04" fill="#2b2723" stroke="#8a8178" stroke-width=".025"/>`).join('');
+  s += [[4.3,4.06,.52,.46],[5.25,4.44,.64,.52],[6.2,4.08,.5,.46]].map(([x,z,a,b]) => `<rect x="${x-a/2}" y="${z-b/2}" width="${a}" height="${b}" fill="#d9d2c7" fill-opacity=".55" stroke="#d9d2c7" stroke-width=".02"/>`).join('');
   s += `<rect x="2.2" y="3.0" width="1.3" height=".85" fill="#D98A4E" fill-opacity=".9"/>`;
   s += `<rect x=".05" y=".15" width=".2" height="7.05" fill="#D98A4E" fill-opacity=".35"/>`;
   // walls (poche) and glazing

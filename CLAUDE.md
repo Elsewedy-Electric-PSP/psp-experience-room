@@ -22,7 +22,7 @@ No VR, no QR, no AR.
 ## Look (from the client's renders, Dec 2026)
 - Dark polished stone floor (`stone()` canvas over the Reflector), warm taupe plaster walls with a shadow-gap skirting and a copper light line, recessed downlights and linear slots in a dark ceiling, frameless LED screens, copper door frames and copper floor line (`M.amber` is copper now).
 - West wall: the glazing is lined with a copper parametric wave wall (fins + backlit wave).
-- Stop 5 is one long counter (x 3.85–6.6) with a glass case and an angled tablet per object; stop 7's model sits in a glass case with a touch kiosk at its south-east end. Scale figures (`person`) are plain matte with no faces. No label stands (`lectern` is kept but not placed).
+- Stop 5 is a gallery setting: a low off-white platform (x 3.8–6.7, z 3.77–4.79) with three matte plinths of different heights (`P5`: transformer 0.85 m back left, switchgear 0.55 m front centre, breaker 1.0 m back right), a small label screen set in each plinth front and a spotlight over each. Stop 7's model sits in a glass case with a touch kiosk at its south-east end. Scale figures (`person`) are plain matte with no faces. No label stands (`lectern` is kept but not placed).
 - Clicking an exhibit raycasts it (`pickAt`), the camera steps up to it (`approach`, `CLOSE`) and the HTML museum plate `#r3plate` opens beside it. Stop 5's three objects are named on the plate. On index.html the plate replaces the stop sheet; on tour.html the stop sheet is the label and the plate stays hidden. Clicks pass through visitors (`noPick`), reach wall screens behind their wall, pick the floor power line, and fall back to the nearest stop number (`byPin`). Stop numbers and ENTRY/EXIT labels show only in the overview and plan.
 
 ## Rules

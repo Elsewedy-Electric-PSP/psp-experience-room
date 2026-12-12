@@ -52,6 +52,7 @@ const M = {
   copperMetal: new THREE.MeshStandardMaterial({ color: '#b8683a', roughness: 0.34, metalness: 1 }), // brushed copper fins and trims
   counter: new THREE.MeshStandardMaterial({ color: '#1a1918', roughness: 0.38, metalness: 0.45 }),
   counterTop: new THREE.MeshStandardMaterial({ color: '#8d9196', roughness: 0.22, metalness: 0.9 }),
+  plinth: new THREE.MeshStandardMaterial({ color: '#8f8a83', roughness: 0.95, metalness: 0 }), // gallery plinths and platform: matte off-white
   gold: new THREE.MeshStandardMaterial({ color: '#c9a35a', roughness: 0.34, metalness: 1 }), // gilded picture frames
   walnut: new THREE.MeshStandardMaterial({ color: '#3a271a', roughness: 0.55, metalness: 0 }),
   person: new THREE.MeshStandardMaterial({ color: '#b9b2a7', roughness: 0.92 }),  // architectural scale figures: plain matte, no faces
@@ -238,26 +239,29 @@ function tablet(x, y, z, ry, tilt = -0.95, w = 0.24, parent = scene) { // a touc
   box(w + 0.02, w * 0.64 + 0.02, 0.012, M.bezel, 0, 0, -0.007, h);
   const s = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.64), new THREE.MeshBasicMaterial({ map: tabTex, toneMapped: false })); h.add(s); return g;
 }
-lambda(() => { // the counter: dark body, brushed steel top, recessed copper underglow
-  const g = new THREE.Group(); scene.add(g); addTo(5, g); const x0 = 3.85, x1 = 6.6, zc = 4.17, d = 0.62, L = x1 - x0, xc = (x0 + x1) / 2;
-  box(L, 0.66, d - 0.08, M.counter, xc, 0.41, zc - 0.02, g); box(L + 0.04, 0.04, d + 0.04, M.counterTop, xc, 0.73, zc, g);
-  box(L - 0.1, 0.08, d - 0.16, M.counter, xc, 0.04, zc - 0.02, g); box(L - 0.08, 0.012, 0.012, M.amber, xc, 0.02, zc + d / 2 - 0.1, g); // toe recess with copper light
-  box(L, 0.012, 0.012, M.amberSoft, xc, 0.715, zc + d / 2 + 0.02, g);
-  [[4.22, 0.62], [5.22, 0.8], [6.22, 0.66]].forEach(([x, hh]) => { // glass cases
-    const cs = new THREE.Mesh(new THREE.BoxGeometry(0.56, hh, 0.5), M.glass); cs.position.set(x, 0.75 + hh / 2, zc - 0.03); g.add(cs);
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(cs.geometry), new THREE.LineBasicMaterial({ color: '#cfe3ee', transparent: true, opacity: 0.35 })); cs.add(e);
-    tablet(x, 0.8, zc + 0.27, 0, -1.05, 0.2, g);
+// gallery setting: one low off-white platform, three plinths of different heights, each object lit from above
+const P5 = [[4.3, 4.06, 0.52, 0.85, 0.46], [5.25, 4.44, 0.64, 0.55, 0.52], [6.2, 4.08, 0.5, 1.0, 0.46]]; // x, z, width, height, depth
+const P5Y = 0.12; // platform height
+lambda(() => {
+  const g = new THREE.Group(); scene.add(g); addTo(5, g);
+  box(2.9, P5Y, 1.02, M.plinth, 5.25, P5Y / 2, 4.28, g); // platform
+  box(2.84, 0.03, 0.96, M.bezel, 5.25, 0.015, 4.28, g); // shadow gap under it
+  P5.forEach(([x, z, w, h, d]) => {
+    box(w, h, d, M.plinth, x, P5Y + h / 2, z, g);
+    // museum label: a small dark touch screen set flush in the plinth front
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.1), new THREE.MeshBasicMaterial({ map: tabTex, toneMapped: false })); l.position.set(x + w / 2 - 0.13, P5Y + h - 0.14, z + d / 2 + 0.005); g.add(l);
+    box(0.162, 0.112, 0.004, M.bezel, x + w / 2 - 0.13, P5Y + h - 0.14, z + d / 2, g);
   });
 });
 lambda(() => { // power transformer
-  const g = new THREE.Group(); g.position.set(4.22, 0.75, 4.12); scene.add(g); addTo(5, g);
+  const g = new THREE.Group(); g.position.set(P5[0][0], P5Y + P5[0][3], P5[0][1]); g.userData.obj = 0; scene.add(g); addTo(5, g);
   box(0.34, 0.36, 0.26, M.steel, 0, 0.2, 0, g);
   for (let i = -2; i <= 2; i++) { box(0.012, 0.3, 0.09, M.steel, i * 0.06, 0.19, 0.18, g); box(0.012, 0.3, 0.09, M.steel, i * 0.06, 0.19, -0.18, g); }
   const cons = cyl(0.045, 0.045, 0.3, M.steel, 0, 0.45, -0.06, g); cons.rotation.z = Math.PI / 2;
   for (let i = -1; i <= 1; i++) { const b = new THREE.Group(); b.position.set(i * 0.1, 0.38, 0.05); g.add(b); for (let k = 0; k < 5; k++) cyl(0.028, 0.028, 0.012, M.porcelain, 0, k * 0.035, 0, b, 14); cyl(0.012, 0.012, 0.2, M.porcelain, 0, 0.08, 0, b, 10); }
 });
 lambda(() => { // switchgear line-up
-  const g = new THREE.Group(); g.position.set(5.22, 0.75, 4.12); scene.add(g); addTo(5, g);
+  const g = new THREE.Group(); g.position.set(P5[1][0], P5Y + P5[1][3], P5[1][1]); g.userData.obj = 1; scene.add(g); addTo(5, g);
   [-0.12, 0.12].forEach((dx, j) => {
     box(0.23, 0.72, 0.3, M.paint, dx, 0.36, 0, g);
     box(0.2, 0.002, 0.002, M.dark, dx, 0.5, 0.151, g); box(0.2, 0.002, 0.002, M.dark, dx, 0.25, 0.151, g);
@@ -267,7 +271,7 @@ lambda(() => { // switchgear line-up
   });
 });
 lambda(() => { // circuit breaker
-  const g = new THREE.Group(); g.position.set(6.22, 0.75, 4.12); scene.add(g); addTo(5, g);
+  const g = new THREE.Group(); g.position.set(P5[2][0], P5Y + P5[2][3], P5[2][1]); g.userData.obj = 2; scene.add(g); addTo(5, g);
   box(0.42, 0.05, 0.16, M.steel, 0, 0.025, 0, g); box(0.16, 0.14, 0.12, M.paint, 0, 0.12, 0, g);
   for (let i = -1; i <= 1; i++) { const b = new THREE.Group(); b.position.set(i * 0.13, 0.2, 0); g.add(b); for (let k = 0; k < 7; k++) cyl(0.036, 0.036, 0.016, M.porcelain, 0, k * 0.045, 0, b, 16); cyl(0.018, 0.018, 0.33, M.porcelain, 0, 0.14, 0, b, 12); cyl(0.022, 0.022, 0.05, M.steel, 0, 0.33, 0, b, 12); }
 });
@@ -427,7 +431,7 @@ const spots = [];
 const hemi = new THREE.HemisphereLight('#ffe2c4', '#2a1d14', 0.75); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#fff1dc', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
-[[7.75, 3.1, '#ffd9a0'], [9.6, 2.9, '#cfe6ff'], [4.22, 4.1, '#ffffff'], [5.22, 4.1, '#ffffff'], [6.22, 4.1, '#ffffff'], [2.65, 1.6, '#ffe2b0'], [5.1, 1.45, '#cfe6ff'], [5.4, 5.8, '#ffcf8a'], [1.6, 5.4, '#ffcf8a']].forEach(([x, z, c]) => {
+[[7.75, 3.1, '#ffd9a0'], [9.6, 2.9, '#cfe6ff'], [4.3, 4.1, '#ffffff'], [5.25, 4.5, '#ffffff'], [6.2, 4.1, '#ffffff'], [2.65, 1.6, '#ffe2b0'], [5.1, 1.45, '#cfe6ff'], [5.4, 5.8, '#ffcf8a'], [1.6, 5.4, '#ffcf8a']].forEach(([x, z, c]) => {
   const s = new THREE.SpotLight(c === '#cfe6ff' ? '#e9f1ff' : '#ffd9a8', 5, 6, 0.5, 0.75, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
@@ -485,13 +489,13 @@ const VIEWS = {
   2: [[7.25, 1.55, 4.4], [10.4, 1.45, 2.85]],
   3: [[5.4, 2.25, 3.8], [5.4, 1.5, 7.35]],
   4: [[9.8, 3.0, 6.9], [3.6, 0, 4.6]],
-  5: [[5.22, 1.95, 6.9], [5.22, 1.25, 3.9]],
+  5: [[5.25, 1.95, 7.15], [5.25, 1.0, 4.2]],
   6: [[6.8, 1.75, 6.7], [2.85, 1.6, 3.42]],
   7: [[3.75, 2.35, 3.0], [2.55, 0.8, 1.35]],
   8: [[6.3, 2.95, 3.4], [4.6, 0.8, 1.0]],
   9: [[4.6, 1.8, 3.35], [5.6, 1.6, 0]],
 };
-const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.22, 1.75, 4.12], 6: [2.85, 3.4, 3.42], 7: [2.65, 1.35, 1.6], 8: [5.1, 1.15, 1.45], 9: [5.6, 2.95, 0.1] };
+const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.25, 1.85, 4.25], 6: [2.85, 3.4, 3.42], 7: [2.65, 1.35, 1.6], 8: [5.1, 1.15, 1.45], 9: [5.6, 2.95, 0.1] };
 const OVER = [[14, 11.5, 14.5], [5.6, 0, 3.9]], narrowK = () => camera.aspect < 1.2 ? Math.min(2.4, 1.02 / camera.aspect) : 1,
   overView = () => [new THREE.Vector3(...OVER[0]).sub(C).multiplyScalar(narrowK()).add(C).toArray(), OVER[1]], // pull back on tall phone screens
   TOP = [[5.2, 56, 3.45], [5.2, 0, 3.4], 1.8, 14]; // plan: long lens from high up reads as an orthographic drawing
@@ -563,7 +567,7 @@ const WKLABEL = $('bWk').textContent;
 const K = { f: false, b: false, l: false, r: false, tl: false, tr: false, run: false };
 const fp = { yaw: Math.PI / 2, pitch: -0.05, pos: new THREE.Vector3(), push: 0 };
 const SEGS = WALLS.map(w => w.slice(0, 4)).concat([[7, -1, 10.45, -1], [10.45, -1, 10.45, 2], [7, -1, 7, 0]]); // walls + lobby edge
-const OBST = [[2.2, 2.99, 3.5, 3.85], [1.38, 0.88, 3.92, 2.32], [3.95, 1.95, 4.4, 2.4], [4.4, 1.03, 5.8, 1.88], [3.8, 3.72, 6.65, 4.52], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
+const OBST = [[2.2, 2.99, 3.5, 3.85], [1.38, 0.88, 3.92, 2.32], [3.95, 1.95, 4.4, 2.4], [4.4, 1.03, 5.8, 1.88], [3.75, 3.72, 6.75, 4.84], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
 PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
 // design option: the middle wall (z 3.65, x 3.3-7) behind the smart objects can be taken out, with its X-ray screens
 let midWall = true;
@@ -627,8 +631,8 @@ if ($('bFp')) $('bFp').onclick = startFP;
 
 // ---------- click an exhibit: the camera steps up to it and its museum label opens beside it ----------
 for (const k in groups) groups[k].forEach(o => o.traverse(c => { c.userData.stop = +k; }));
-groups[5].filter(o => o.isGroup && Math.abs(o.position.y - 0.75) < 0.01).sort((a, b) => a.position.x - b.position.x)
-  .forEach((o, i) => o.userData.item = ['Power transformer', 'Medium-voltage switchgear', 'High-voltage circuit breaker'][i]);
+groups[5].filter(o => o.isGroup && o.userData.obj !== undefined)
+  .forEach(o => o.userData.item = ['Power transformer', 'Medium-voltage switchgear', 'High-voltage circuit breaker'][o.userData.obj]);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function pickAt(cx, cy) {
