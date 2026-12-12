@@ -145,7 +145,14 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 #journey{position:relative}
 #journey #room3d{position:sticky;top:0;height:100vh;height:100svh;border:0}
 #journey .r3modes button,#journey .r3z,#journey #r3list,#journey .r3hint,#journey #r3p{display:none}
-#journey .r3top{opacity:0;transition:opacity .6s}
+#journey .r3top{opacity:0;transition:opacity .6s;pointer-events:none}
+#journey.free .r3top{opacity:1;pointer-events:auto}
+#journey.free .r3modes button,#journey.free .r3z{display:revert}
+#journey.free .j3rail,#journey.free .j3hint,#journey.free .j3big{opacity:0!important;pointer-events:none}
+#explore{position:absolute;left:0;bottom:0;height:100vh;width:1px;pointer-events:none}
+.j3free{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;color:#d4dade;font:600 12px Inter,sans-serif;letter-spacing:.08em;padding:10px 18px;border-radius:999px;background:rgba(10,14,20,.72);border:1px solid #5aaeff33;backdrop-filter:blur(14px);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+#journey.free .j3free{opacity:1}
+@media(max-width:900px){#journey.free .r3top{display:flex!important;top:64px;left:12px;right:12px;flex-direction:column;gap:10px}#journey.free .r3top>div:first-child{display:none}#journey.free .r3modes{display:flex!important;flex-wrap:wrap;gap:6px}#journey.free .r3modes button{font-size:12px;padding:8px 12px}.j3free{font-size:10.5px;letter-spacing:.04em;padding:9px 14px;bottom:18px}}
 #journey #r3c{transition:filter 1s}
 .j3in,.j3out{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,#07090Caa,transparent)}
 .j3in h2,.j3out h2{font-size:clamp(46px,7vw,120px);font-weight:600;letter-spacing:-.045em;text-shadow:0 4px 40px #000}
@@ -227,7 +234,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </head>
 <body>
 <button id="snd" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span><span id="sndt">Sound on</span></button>
-<nav><b><i>Power</i> in Motion · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#journey">Journey in 3D</a><a href="#tech">Technology</a><a href="tour.html" style="color:var(--amb)">Full 3D tour ↗</a></div></nav>
+<nav><b><i>Power</i> in Motion · PSP</b><div class="lk"><a href="#client">Client</a><a href="#idea">Idea</a><a href="#why">Rationale</a><a href="#room">The room</a><a href="#tech">Technology</a><a href="#explore" style="color:var(--amb)">3D model ↓</a></div></nav>
 <div id="flash"></div><div id="glow"></div>
 
 <main>
@@ -322,14 +329,6 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  </div>
 </section>
 
-<section id="scenes" aria-label="The experience, scene by scene">
- <div class="scn"><img src="img/r_switch.jpg" alt="" loading="lazy" style="object-position:30% 50%"><div class="sh"></div><b class="n" aria-hidden="true">01</b><div class="tx"><p class="k">Generation</p><h2>Touch the switch. <em>Power begins.</em></h2><p class="d">At the door a white kiosk asks for one touch. The wall answers with a plant coming to life, and a digital engineer steps forward to say hello.</p></div><div class="dk"></div><i class="bar"></i></div>
- <div class="scn"><img src="img/r_grid.jpg" alt="" loading="lazy" style="object-position:50% 50%"><div class="sh"></div><b class="n" aria-hidden="true">02</b><div class="tx"><p class="k">Transmission</p><h2>Follow it <em>across the grid.</em></h2><p class="d">The interactive wall carries the power from generation to transmission to distribution. Each point lights up when a visitor touches it.</p></div><div class="dk"></div><i class="bar"></i></div>
- <div class="scn"><img src="img/r_bench.jpg" alt="" loading="lazy" style="object-position:62% 50%"><div class="sh"></div><b class="n" aria-hidden="true">03</b><div class="tx"><p class="k">The equipment</p><h2>See what <em>carries it.</em></h2><p class="d">A transformer, switchgear and a breaker under glass on a curved white bench, with their drawings behind and a tablet for each.</p></div><div class="dk"></div><i class="bar"></i></div>
- <div class="scn"><img src="img/r_wall.jpg" alt="" loading="lazy" style="object-position:35% 50%"><div class="sh"></div><b class="n" aria-hidden="true">04</b><div class="tx"><p class="k">The trail</p><h2>Walk <em>with the light.</em></h2><p class="d">A trail of blue light runs along the floor beside a panoramic wall, from the wind farms to the power lines, leading on to the model.</p></div><div class="dk"></div><i class="bar"></i></div>
- <div class="scn"><img src="img/r_model.jpg" alt="" loading="lazy" style="object-position:55% 50%"><div class="sh"></div><b class="n" aria-hidden="true">05</b><div class="tx"><p class="k">The projects</p><h2>Choose a project. <em>See it whole.</em></h2><p class="d">A round scale model holds a dam, a solar park and a wind farm. Pick one on the touchscreen and the screen behind shows it to the room.</p></div><div class="dk"></div><i class="bar"></i></div>
-</section>
-
 <section class="sec" id="room">
  <div class="w">
   <p class="k rv">The room</p>
@@ -342,33 +341,6 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
    </div>
   </div>
  </div>
-</section>
-
-<section id="dive" aria-label="Into the 3D model">
- <div class="st">
-  <div class="card"><img src="img/r_room.jpg" alt="The whole room, seen from above" loading="lazy"></div>
-  <div class="tx"><p class="k">The 3D model</p><h2>Now <em>step inside.</em></h2><p>Keep scrolling: the room is built in 3D, to scale.</p></div>
-  <div class="fade"></div>
- </div>
-</section>
-
-<section id="journey" aria-label="The journey through the room, in 3D">
-<div id="room3d" aria-label="Interactive 3D model of the room">
-<div id="r3c"></div>
-<div id="r3tags"></div>
-<div class="j3big" id="j3big" aria-hidden="true"></div>
-<div class="r3top"><div><p class="k">The journey · in 3D</p><h2>Walk the room.</h2></div>
-<div class="r3modes"><button id="bOv">Overview</button><button id="bTp">Top view</button><button id="bWk">Walk the room</button><button id="bRt">Route</button><a class="r3open" href="tour.html">Open the full 3D tour ↗</a></div></div>
-<div class="j3in" id="j3in"><div><p class="k">The journey · in 3D</p><h2 data-split>Now, <em>walk it.</em></h2><p>Keep scrolling and the camera walks the route, stop by stop.</p></div></div>
-<div class="j3out" id="j3out"><div><p class="k">The whole route</p><h2 data-split>One room. One route. <em>One switch.</em></h2><p>From the switch at the door to the project screen by the exit.</p></div></div>
-<div id="r3list"></div>
-<aside id="r3p" aria-live="polite"></aside>
-<div class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
-<p class="r3hint" id="r3hint"></p>
-<p class="j3hint" id="j3hint">Scroll to walk · drag to look around</p>
-<div class="j3rail" id="j3rail"></div>
-<div id="r3fail">3D needs WebGL, which this browser has turned off.</div>
-</div>
 </section>
 
 <section class="sec" id="why">
@@ -402,13 +374,42 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  </div>
 </section>
 
+<section id="dive" aria-label="Into the 3D model">
+ <div class="st">
+  <div class="card"><img src="img/r_room.jpg" alt="The whole room, seen from above" loading="lazy"></div>
+  <div class="tx"><p class="k">The 3D model</p><h2>Now <em>step inside.</em></h2><p>Keep scrolling: the room is built in 3D, to scale.</p></div>
+  <div class="fade"></div>
+ </div>
+</section>
+
+<section id="journey" aria-label="The journey through the room, in 3D">
+<div id="room3d" aria-label="Interactive 3D model of the room">
+<div id="r3c"></div>
+<div id="r3tags"></div>
+<div class="j3big" id="j3big" aria-hidden="true"></div>
+<div class="r3top"><div><p class="k">The 3D model</p><h2>Explore the room.</h2></div>
+<div class="r3modes"><button id="bOv">Overview</button><button id="bTp">Top view</button><button id="bWk">Walk the room</button><button id="bRt">Route</button></div></div>
+<div class="j3in" id="j3in"><div><p class="k">The journey · in 3D</p><h2 data-split>Now, <em>walk it.</em></h2><p>Keep scrolling and the camera walks the route, stop by stop.</p></div></div>
+<div class="j3out" id="j3out"><div><p class="k">The whole route</p><h2 data-split>One room. One route. <em>One switch.</em></h2><p>From the switch at the door to the project screen by the exit.</p></div></div>
+<div id="r3list"></div>
+<aside id="r3p" aria-live="polite"></aside>
+<div class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
+<p class="r3hint" id="r3hint"></p>
+<p class="j3free">Drag to look around · tap an exhibit</p>
+<p class="j3hint" id="j3hint">Scroll to walk · drag to look around</p>
+<div class="j3rail" id="j3rail"></div>
+<div id="r3fail">3D needs WebGL, which this browser has turned off.</div>
+</div>
+<i id="explore" aria-hidden="true"></i>
+</section>
+
 <section id="fin">
  <div class="bg" data-par="0.2"></div><div class="vg"></div>
  <div class="in">
   <h2 class="rv neon">Power in Motion</h2>
   <p data-split class="rv" style="font:500 clamp(22px,3vw,40px)/1.2 'Space Grotesk',sans-serif;margin-top:12px">Behind every light, there’s Elsewedy.</p>
   <p class="ar rv" style="font-size:clamp(26px,3.4vw,46px);color:var(--amb);margin-top:10px">ورا كل نور… فيه السويدي</p>
-  <a class="cta rv" href="tour.html">Explore the room in 3D ↗</a><br>
+  <a class="cta rv" href="#explore">Back to the 3D model ↑</a><br>
   <button id="off" class="rv">Switch off and start again</button>
  </div>
 </section>
@@ -569,13 +570,13 @@ addEventListener('pointermove', e => { G.tx = e.clientX; G.ty = e.clientY; }, { 
 
 // ---------------- journey: the 3D room, walked by scrolling ----------------
 const J = $('journey'), N = X.length, SEG = .9; // intro, nine stops, outro
-J.style.height = ((N + 2) * SEG + 1) * 100 + 'vh';
+J.style.height = ((N + 3.2) * SEG + 1) * 100 + 'vh'; // intro, nine stops, the whole route, then free exploring
 $('j3rail').innerHTML = X.map((x, i) => `<button data-j="${i}" aria-label="Stop ${i + 1}: ${x[1]}"><i><b></b></i>${String(i + 1).padStart(2, '0')} ${x[1]}</button>`).join('');
 const rail = [...$('j3rail').children];
 const stopY = i => J.getBoundingClientRect().top + scrollY + (i + 1) * SEG * innerHeight + 2;
 $('j3rail').onclick = e => { const b = e.target.closest('[data-j]'); if (b) { scrollToY(stopY(+b.dataset.j)); sfx.whoosh(); } };
 // a number tapped in the model, or Next/Previous on the sheet, scrolls to that stop so the page and the camera stay in step
-document.addEventListener('click', e => { const t = e.target.closest('#r3tags [data-e], #r3p [data-go]'); if (!t) return; e.preventDefault(); e.stopPropagation(); scrollToY(stopY((t.dataset.e || t.dataset.go) - 1)); }, true);
+document.addEventListener('click', e => { const t = e.target.closest('#r3tags [data-e], #r3p [data-go]'); if (!t || J.classList.contains('free')) return; e.preventDefault(); e.stopPropagation(); scrollToY(stopY((t.dataset.e || t.dataset.go) - 1)); }, true);
 window.PSP_panel = k => { const x = X[k - 1], d = (i, h) => `<div class="fx" style="--d:${i}">${h}</div>`;
   const title = [...x[1]].map((c, i) => c === ' ' ? ' ' : `<span class="ch" style="--i:${i}">${c}</span>`).join('');
   return `<p class="pn"><b>${String(k).padStart(2, '0')}</b>/ 09</p><p class="q fx" style="--d:0">${x[2]}</p><h3>${title}</h3>` + d(1, `<p class="t">${x[3]}</p>`) + d(2, `<ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol>`)
@@ -586,16 +587,18 @@ function journey(vh) {
   const r = J.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return;
   const pos = -r.top / vh / SEG - 1; // below 0: intro over the model, 0..8: the stops, from 9: the whole route
   $('j3in').style.opacity = 1 - ss(-.7, -.35, pos); $('j3in').classList.toggle('in', pos < -.4);
-  $('j3out').style.opacity = ss(N - .25, N + .05, pos); $('j3out').classList.toggle('in', pos > N - .2);
+  const free = pos > N + .7; J.classList.toggle('free', free);
+  $('j3out').style.opacity = ss(N - .25, N + .05, pos) * (1 - ss(N + .4, N + .7, pos)); $('j3out').classList.toggle('in', pos > N - .2);
   $('j3hint').style.opacity = pos > -.5 && pos < N - .5 ? 1 : 0;
   $('j3big').style.opacity = pos > -.5 && pos < N - .5 ? 1 : 0;
-  $('r3c').style.filter = pos < -.4 || pos > N - .2 ? 'brightness(.55)' : '';
+  $('r3c').style.filter = pos < -.4 || (pos > N - .2 && !free) ? 'brightness(.55)' : '';
   rail.forEach((b, k) => { b.firstChild.firstChild.style.width = clamp(pos - k + .5) * 100 + '%'; b.classList.toggle('on', Math.round(pos) === k); });
   const R = window.__r3; if (!R) return;
-  const st = pos < -.5 ? 'in' : pos > N - .5 ? 'out' : Math.round(clamp(pos, 0, N - 1));
+  const st = pos < -.5 ? 'in' : free ? 'free' : pos > N - .5 ? 'out' : Math.round(clamp(pos, 0, N - 1));
   if (st === jst) return; jst = st;
   if (st === 'in') $('bOv').click();
   else if (st === 'out') $('bTp').click();
+  else if (st === 'free') $('bOv').click();
   else { R.select(st + 1); sfx.relay(); $('j3big').innerHTML = `<span>${String(st + 1).padStart(2, '0')}</span>`; }
 }
 
