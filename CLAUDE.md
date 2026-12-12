@@ -29,7 +29,7 @@ No VR, no QR, no AR.
 - Keep the 3D code-built (do not import a GLB). Keep it accurate to the plan.
 - Camera per stop is in `VIEWS`, hotspots in `HOT`. Overview `OVER`, top view `TOP`. Plan measurements in `DIMS`.
 - Design option: the middle wall (and its 3 X-ray screens) can be removed with the tour's "Remove wall" button (`setMidWall`); the 2D plans in tour.html follow `wallOn`.
-- First-person walk collides with `SEGS` (walls) and `OBST` (pillar, tables, plinths, totem); update them if the layout changes.
+- First-person walk collides with `SEGS` (walls) and `OBST` (pillar, tables, plinths, totem); update them if the layout changes Visitors are added to `OBST` too, so keep the walk start (`startFP`) clear of them; a walker inside an obstacle may always move out. Arrow keys walk in Walk mode; in the tour, left/right arrows step through the stops otherwise.
 - When a stop is open, the subject stays centred between the list and the panel (camera.setViewOffset).
 - Test at 100% browser zoom on a ~1875 px wide screen. Things that look oversized are too big.
 - Run: `python3 -m http.server 8765` in this folder, open http://localhost:8765

@@ -659,7 +659,7 @@ function keepInside() {
 const fpDir = () => new THREE.Vector3(-Math.sin(fp.yaw) * Math.cos(fp.pitch), Math.sin(fp.pitch), -Math.cos(fp.yaw) * Math.cos(fp.pitch));
 function startFP() {
   stopWalk(); mode = 'fp'; setModeBtns(); controls.enabled = false; controls.autoRotate = false;
-  fp.yaw = Math.PI / 2; fp.pitch = -0.05; fp.pos.set(9.0, 1.62, 2.75); // just inside the entry, facing the POWER ON totem
+  fp.yaw = Math.PI / 2; fp.pitch = -0.05; fp.pos.set(9.0, 1.62, 3.15); // just inside the entry, clear of the visitor there, facing the power switch kiosk
   tweenTo(fp.pos.toArray(), fp.pos.clone().add(fpDir()).toArray(), 1.6, WALKFOV);
 }
 function fpStep(dt) {
@@ -667,13 +667,25 @@ function fpStep(dt) {
   const f = (K.f ? 1 : 0) - (K.b ? 1 : 0) + fp.push, s = (K.r ? 1 : 0) - (K.l ? 1 : 0); fp.push *= 0.85;
   const sp = (K.run ? 2.8 : 1.4) * dt, fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw);
   const dx = (fx * f - fz * s) * sp, dz = (fz * f + fx * s) * sp;
-  if (free(fp.pos.x + dx, fp.pos.z)) fp.pos.x += dx;
-  if (free(fp.pos.x, fp.pos.z + dz)) fp.pos.z += dz;
+  const stuck = !free(fp.pos.x, fp.pos.z); // started or ended up inside something: let the visitor walk out
+  if (stuck || free(fp.pos.x + dx, fp.pos.z)) fp.pos.x += dx;
+  if (stuck || free(fp.pos.x, fp.pos.z + dz)) fp.pos.z += dz;
   camera.position.copy(fp.pos); controls.target.copy(fp.pos).add(fpDir()); camera.lookAt(controls.target);
 }
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
-addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (mode !== 'fp' || !k || e.target.closest?.('input,textarea')) return; K[k] = true; e.preventDefault(); });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) K[k] = false; });
+const KDOWN = {}; // when each walk key went down, so a quick tap still moves for a few frames
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = KEYMAP[e.code];
+  if (mode === 'fp') { if (!k) return; if (!K[k]) KDOWN[k] = performance.now(); K[k] = true; e.preventDefault(); return; }
+  // outside the walk, left and right arrows step through the stops in the tour
+  if (TOUR && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')) {
+    const d = e.code === 'ArrowRight' ? 1 : -1; e.preventDefault();
+    select(sel ? ((sel - 1 + d + X.length) % X.length) + 1 : (d > 0 ? 1 : X.length));
+  }
+});
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (!k) return; const left = 140 - (performance.now() - (KDOWN[k] || 0)); if (left > 0) setTimeout(() => { K[k] = false; }, left); else K[k] = false; });
+addEventListener('blur', () => { for (const k in K) K[k] = false; });
 addEventListener('blur', () => Object.keys(K).forEach(k => K[k] = false));
 {
   const el = renderer.domElement; let drag = null;
