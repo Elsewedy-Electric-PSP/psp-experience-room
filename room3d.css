@@ -2,9 +2,9 @@
 #r3c{position:absolute;inset:0}
 #r3c canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #r3tags{position:absolute;inset:0;pointer-events:none}
-.t3{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:#0b1016d9;border:1px solid #f2b14b;color:var(--amb);font:700 14px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;transition:opacity .2s,background .2s;box-shadow:0 0 18px #f2b14b55}
-.t3.on,.t3:hover{background:var(--amb);color:#07090C}
-.lb3{position:absolute;left:0;top:0;margin:0;font:700 11px Inter;color:var(--amb);letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 6px #000}
+.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:rgba(14,12,11,.82);border:1px solid rgba(241,164,106,.75);color:#EEE9E2;font:600 12.5px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;transition:opacity .25s,background .2s,color .2s,box-shadow .2s;box-shadow:0 0 0 5px rgba(217,138,78,.12),0 6px 16px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.t3.on,.t3:hover{background:#D98A4E;color:#140d08;box-shadow:0 0 0 6px rgba(217,138,78,.22),0 0 22px rgba(217,138,78,.55)}
+.lb3{position:absolute;left:0;top:0;margin:0;font:600 10.5px Inter;color:#ABA398;letter-spacing:.14em;pointer-events:none;text-shadow:0 1px 6px #000}
 .r3top{position:absolute;top:78px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
 .r3top h2{font-size:clamp(28px,3vw,42px)}
 .r3top p{color:var(--dim);font-size:14px;margin-top:6px}

@@ -7,154 +7,171 @@
 <meta name="claude:search" content="An interactive architectural presentation of a 70 m² L-shaped exhibition room, built to scale in 3D from its floor plan. Viewers open a cover sheet, then orbit the model, switch between a lit view and a white architectural model, read a measured plan with scale bar and north arrow, take a guided tour along the visitor route or walk through in first person, with a live key plan and a detail sheet for each of nine installations. Like an architecture studio's online walkthrough or virtual showroom.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--paper:#F4F2ED;--paper2:#EAE7E0;--ink:#16181B;--mute:#6A6E74;--rule:#D9D5CC;--amb:#E19A2B;--ambL:#F2B14B;--blu:#2F7DB3;--sh:0 1px 2px #0000001a,0 10px 30px #00000026}
+:root{color-scheme:dark;
+ --bg:#0B0A09;--glass:rgba(19,17,15,.74);--glass-hi:rgba(28,25,22,.86);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);
+ --tx:#EEE9E2;--tx2:#ABA398;--tx3:#7C746A;--cu:#D98A4E;--cuL:#F1A46A;--cuD:#9E5A2C;--blu:#7DBCE8;
+ --r:18px;--ri:11px;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 18px 50px rgba(0,0,0,.45);--blur:saturate(140%) blur(18px);
+ --ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#05070A;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
 h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
 p,ol,dl,dd{margin:0}
 button{font:inherit;color:inherit}
-button:focus-visible,a:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
-.card{background:var(--paper);border-radius:14px;box-shadow:var(--sh)}
-.lbl{font-size:13px;color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset:2px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.lbl,.cap{font:600 10.5px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 
 /* stage */
 #room3d{position:fixed;inset:0;overflow:hidden}
 #r3c{position:absolute;inset:0}
 #r3c canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #r3c canvas:active{cursor:grabbing}
-#r3tags{position:absolute;inset:0;pointer-events:none}
-.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font:600 13px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 4px #f4f2ed33,0 4px 12px #0006;transition:opacity .2s,background .2s}
-.t3:hover,.t3.on{background:var(--ambL)}
-.lb3{position:absolute;left:0;top:0;font:600 12px Inter;color:#c9d0d6;pointer-events:none;text-shadow:0 1px 4px #000}
-.model .lb3{color:#3b3e42;text-shadow:none}
-.dm3{position:absolute;left:0;top:0;padding:2px 7px;border-radius:4px;background:var(--paper);color:var(--ink);font:600 12px "Space Grotesk",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #0003;transition:opacity .3s}
+#room3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+#r3tags{position:absolute;inset:0;pointer-events:none;z-index:1}
+.t3{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1px solid rgba(241,164,106,.75);background:rgba(14,12,11,.82);color:var(--tx);font:600 12.5px "Space Grotesk",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 5px rgba(217,138,78,.12),0 6px 16px rgba(0,0,0,.5);transition:opacity .25s,background .2s,color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
+.t3:hover,.t3.on{background:var(--cu);color:#140d08;border-color:var(--cuL);box-shadow:0 0 0 6px rgba(217,138,78,.22),0 0 22px rgba(217,138,78,.55)}
+.lb3{position:absolute;left:0;top:0;font:600 10.5px Inter;letter-spacing:.14em;color:var(--tx2);pointer-events:none;text-shadow:0 1px 6px #000}
+.model .lb3{color:#45413c;text-shadow:none}
+.dm3{position:absolute;left:0;top:0;padding:3px 8px;border-radius:6px;background:rgba(14,12,11,.85);border:1px solid var(--line2);color:var(--tx);font:600 12px "Space Grotesk",sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .3s}
 
-/* left column: title block, journey, key plan */
-#left{position:absolute;left:20px;top:20px;bottom:20px;width:318px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+/* left rail: title block, view switch, journey, key plan */
+#left{position:absolute;left:20px;top:20px;bottom:20px;width:320px;display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:2}
 #left>*{pointer-events:auto}
-.tb{padding:16px 18px 12px}
-.tb .co{font-size:13px;color:var(--mute)}
-.tb h1{font-size:30px;letter-spacing:-.03em;margin:6px 0 2px}
-.tb h1 i{font-style:normal;color:var(--amb)}
-.tb .sub{font:500 15px "Space Grotesk",sans-serif}
-.tb dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--rule)}
-.tb dl div{padding:9px 0 0}.tb dl div+div{padding-left:10px;border-left:1px solid var(--rule)}
-.tb dt{font-size:12px;color:var(--mute)}.tb dd{font:600 16px "Space Grotesk",sans-serif}
-.jr{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column;padding:12px 8px 8px}
-.jr h3,.kp h3{font-size:15px;padding:0 10px 8px;display:flex;justify-content:space-between;align-items:baseline}
-#r3list{overflow:auto;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin}
-#r3list button{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:5px 10px;border-radius:9px;cursor:pointer}
-#r3list button i{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #c8c3b8;font:600 12px/24px "Space Grotesk";text-align:center;font-style:normal}
-#r3list button b{display:block;font-weight:600;font-size:14px;line-height:1.25}
-#r3list button small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
-#r3list button:hover{background:var(--paper2)}
-#r3list button.on{background:var(--ink);color:var(--paper)}#r3list button.on small{color:#b9bcc0}
-#r3list button.on i{background:var(--ambL);border-color:var(--ambL);color:var(--ink)}
-.kp{flex:none;padding:12px 12px 10px}
+.tb{padding:18px 20px 16px}
+.tb .co{display:flex;justify-content:space-between}
+.tb h1{font-size:30px;letter-spacing:-.035em;margin:12px 0 3px;font-weight:700}
+.tb h1 i{font-style:normal;color:var(--cu)}
+.tb .sub{font:500 14px "Space Grotesk",sans-serif;color:var(--tx2)}
+.tb dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tb dl div+div{padding-left:12px;border-left:1px solid var(--line)}
+.tb dt{font:600 10px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}.tb dd{font:600 16px/1.3 "Space Grotesk",sans-serif;margin-top:3px}
+.views{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;gap:2px;border-radius:14px}
+.views button{border:0;background:none;height:34px;border-radius:10px;font:600 12.5px Inter;color:var(--tx2);cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+.views button:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.views button.on{background:var(--tx);color:#14110f}
+.jr{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column;padding:14px 8px 8px}
+.jr h3,.kp h3{display:flex;justify-content:space-between;align-items:center;padding:0 12px 8px;font:600 10.5px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.jr h3 span,.kp h3 span{letter-spacing:.04em;text-transform:none;font-weight:500;color:var(--tx3)}
+#r3list{position:relative;overflow:auto;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;padding-left:0}
+#r3list::before{content:"";position:absolute;left:26px;top:18px;bottom:18px;width:1px;background:linear-gradient(var(--cuD),rgba(217,138,78,.08))}
+#r3list button{position:relative;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:4px 12px;border-radius:12px;cursor:pointer;transition:background .2s}
+#r3list button i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:#16130f;font:600 12px/26px "Space Grotesk";text-align:center;font-style:normal;color:var(--tx2);transition:all .2s}
+#r3list button b{display:block;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--tx)}
+#r3list button small{display:block;font-size:12px;color:var(--tx3);line-height:1.35}
+#r3list button:hover{background:rgba(255,255,255,.045)}
+#r3list button:hover i{border-color:var(--cu);color:var(--tx)}
+#r3list button.on{background:linear-gradient(90deg,rgba(217,138,78,.20),rgba(217,138,78,.04))}
+#r3list button.on i{background:var(--cu);border-color:var(--cuL);color:#140d08;box-shadow:0 0 14px rgba(217,138,78,.55)}
+#r3list button.on small{color:var(--tx2)}
+.kp{flex:none;padding:14px 12px 10px}
 .kp svg{display:block;width:100%;height:auto}
-.kp .lbl{padding:4px 6px 0}
 
-/* toolbar */
-#bar{position:absolute;top:20px;left:358px;right:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;pointer-events:none}
-#bar>*{pointer-events:auto}
-.seg{display:flex;padding:4px;gap:2px;background:var(--paper);border-radius:999px;box-shadow:var(--sh)}
-.seg button,.chip{border:0;background:none;padding:0 15px;min-height:36px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
-.seg button:hover{background:var(--paper2)}
-.seg button.on{background:var(--ink);color:var(--paper)}
-.seg,.seg button,.chip{flex:none}
-.chip{background:var(--paper);box-shadow:var(--sh);min-height:44px;padding:0 18px}
-.chip.on{background:var(--ambL)}
-.chip:hover{background:var(--paper2)}.chip.on:hover{background:var(--ambL)}
+/* options, top right */
+#bar{position:absolute;top:20px;right:20px;display:flex;align-items:center;gap:8px;z-index:2;transition:right .45s var(--ease)}
+.seg{display:flex;padding:4px;gap:2px;border-radius:14px}
+.seg button,.opt{border:0;background:none;height:34px;padding:0 14px;border-radius:10px;font:600 12.5px Inter;color:var(--tx2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s;display:inline-flex;align-items:center;gap:8px}
+.seg button:hover,.opt:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.seg button.on{background:var(--tx);color:#14110f}
+.opt svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.opt.on{color:var(--cuL);background:rgba(217,138,78,.14)}
+.seg .sep{width:1px;margin:6px 4px;background:var(--line2)}
+.seg,.seg button,.opt,#bar>*{flex:none}
 
 /* stop sheet */
-#r3p{position:absolute;top:20px;right:20px;width:390px;max-height:calc(100% - 40px);overflow:auto;padding:20px 22px 18px;transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.7,.2,1);scrollbar-width:thin}
-#r3p.open{transform:none}
+#r3p{position:absolute;top:20px;right:20px;bottom:20px;width:400px;overflow:auto;padding:22px 24px 20px;transform:translateX(calc(100% + 40px));opacity:0;transition:transform .5s var(--ease),opacity .35s;scrollbar-width:thin;z-index:3;background:var(--glass-hi)}
+#r3p.open{transform:none;opacity:1}
 .ph{display:flex;justify-content:space-between;align-items:center}
-.no{font:600 30px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}.no small{font-size:15px;color:var(--mute);letter-spacing:0;margin-left:3px}
-.x3{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:none;font-size:20px;line-height:1;cursor:pointer}
-.x3:hover{background:var(--paper2)}
-#r3p .q{margin-top:16px;color:var(--amb);font-weight:600}
-#r3p h2{font-size:32px;margin:4px 0 10px}
-#r3p .d{color:#33363b}
-#r3p h4{font-size:14px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
-.steps{list-style:none;padding:0;display:grid;gap:8px;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:10px;font-size:14px}
-.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--paper2);font:600 12px/22px "Space Grotesk";text-align:center}
-.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
-.spec dt{font-weight:600}.spec dt.q5{color:var(--amb)}.spec dt.qq{color:var(--blu)}
-#r3p svg{display:block;width:100%;height:auto;background:var(--paper2);border-radius:10px}
-.nav3{display:flex;gap:8px;margin-top:16px}
-.nav3 button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--rule);background:none;font-weight:600;cursor:pointer}
-.nav3 button:last-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.nav3 button:hover{border-color:var(--ink)}
+.no{font:600 13px "Space Grotesk",sans-serif;letter-spacing:.08em;color:var(--cuL)}.no small{color:var(--tx3);font-size:13px;margin-left:4px}
+.x3{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--tx2);font-size:18px;line-height:1;cursor:pointer;transition:all .2s}
+.x3:hover{background:var(--tx);color:#14110f}
+#r3p h2{font-size:34px;letter-spacing:-.035em;margin:14px 0 6px;font-weight:700}
+#r3p .q{font:500 15px "Space Grotesk",sans-serif;color:var(--tx2)}
+#r3p .d{color:#d6d0c7;margin-top:14px;font-size:14.5px;line-height:1.6}
+#r3p h4{font:600 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;font-size:14px;color:#ddd7ce;align-items:flex-start}
+.steps li::before{content:counter(s,decimal-leading-zero);flex:none;font:600 12px/20px "Space Grotesk";color:var(--cuL);width:22px}
+.spec{display:grid;gap:10px}
+.spec div{display:grid;grid-template-columns:118px 1fr;gap:12px;font-size:13.5px;color:#ddd7ce}
+.spec dt{font:600 12px/1.5 Inter;color:var(--tx2)}.spec dt b{display:block;font-weight:600;color:var(--cuL)}.spec dt.qq b{color:var(--blu)}
+#r3p svg{display:block;width:100%;height:auto;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:var(--ri)}
+.nav3{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:20px;position:sticky;bottom:-20px;padding:14px 0 20px;background:linear-gradient(transparent,var(--glass-hi) 30%)}
+.nav3 button{height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:600 13px Inter;color:var(--tx);cursor:pointer;transition:all .2s}
+.nav3 button:hover{border-color:var(--tx2)}
+.nav3 button:last-child{background:var(--cu);border-color:var(--cu);color:#140d08}
+.nav3 button:last-child:hover{background:var(--cuL)}
 
-/* status bar: hint, scale bar, tour progress */
-#status{position:absolute;left:358px;right:20px;bottom:20px;display:flex;justify-content:center;pointer-events:none}
-#status .in{display:flex;align-items:center;gap:16px;padding:9px 16px;background:#0b0e12cc;color:#e5e8eb;border-radius:999px;backdrop-filter:blur(8px);font-size:13.5px;pointer-events:auto;max-width:100%}
-.model #status .in{background:#f4f2edee;color:var(--ink);box-shadow:var(--sh)}
-#scale,#prog{display:none;align-items:center;gap:10px}
+/* status: hint, scale bar, tour progress */
+#status{position:absolute;left:360px;right:20px;bottom:20px;display:flex;justify-content:center;pointer-events:none;z-index:2;transition:right .45s var(--ease)}
+#status .in{display:flex;align-items:center;gap:16px;padding:9px 18px;border-radius:999px;font-size:12.5px;color:var(--tx2);pointer-events:auto;max-width:100%}
+#scale,#prog{display:none;align-items:center;gap:12px;color:var(--tx)}
 body.m-top #scale,body.m-walk #prog{display:flex}
-#sbar{display:flex;height:8px;border:1px solid currentColor}
+#sbar{display:flex;height:7px;border:1px solid currentColor}
 #sbar i{display:block;height:100%}#sbar i:nth-child(odd){background:currentColor}
-#slab{display:flex;justify-content:space-between;font:600 11px "Space Grotesk";margin-top:2px}
-#north{width:26px;height:26px;transition:transform .2s}
-#track{position:relative;width:min(360px,30vw);height:4px;border-radius:2px;background:#ffffff33}
-.model #track{background:#16181b26}
-#track b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ambL)}
-#track i{position:absolute;top:-4px;width:2px;height:12px;background:currentColor;opacity:.6}
-#zoom{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px}
-#zoom button{width:44px;height:44px;border-radius:12px;border:0;background:var(--paper);box-shadow:var(--sh);font-size:20px;cursor:pointer}
+#slab{display:flex;justify-content:space-between;font:600 10.5px "Space Grotesk";margin-top:3px}
+#north{width:24px;height:24px;transition:transform .2s}
+#track{position:relative;width:min(360px,30vw);height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+#track b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--cu);box-shadow:0 0 10px var(--cu)}
+#track i{position:absolute;top:-4px;width:1px;height:11px;background:var(--tx2);opacity:.6}
+#zoom{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;padding:4px;gap:2px;border-radius:14px;z-index:2}
+#zoom button{width:36px;height:36px;border-radius:10px;border:0;background:none;color:var(--tx2);font-size:18px;cursor:pointer}
+#zoom button:hover{background:rgba(255,255,255,.06);color:var(--tx)}
 body.panel #zoom{display:none}
 body.m-walk #r3hint,body.m-top #r3hint{display:none}
-@media(min-width:901px){#bar,#status{transition:right .45s cubic-bezier(.2,.7,.2,1)}body.panel #bar,body.panel #status{right:430px}}
+@media(min-width:901px){body.panel #bar{right:440px}body.panel #status{right:440px}}
 
 /* walk pad */
-.r3pad{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}
+.r3pad{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;z-index:2}
 .r3pad.on{display:grid}
-.r3pad button{border:0;background:var(--paper);border-radius:12px;font:600 18px Inter;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--sh)}
-.r3pad button.on{background:var(--ambL)}
+.r3pad button{border:1px solid var(--line2);background:var(--glass);backdrop-filter:var(--blur);color:var(--tx);border-radius:12px;font:600 17px Inter;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.r3pad button.on{background:var(--cu);color:#140d08}
 .r3pad [data-k=f]{grid-column:2}.r3pad [data-k=tl]{grid-column:1;grid-row:2}.r3pad [data-k=b]{grid-column:2;grid-row:2}.r3pad [data-k=tr]{grid-column:3;grid-row:2}
 
 /* cover sheet */
 #cover{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
 body.intro #cover{display:block}
 body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro #r3tags{visibility:hidden}
-#sheet{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(760px,48vw);background:var(--paper);overflow:auto;display:flex;flex-direction:column;padding:40px 52px 30px;box-shadow:20px 0 60px #0007}
-#sheet .top{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--rule)}
-#sheet h1{font-size:clamp(52px,5.6vw,96px);font-weight:700;letter-spacing:-.045em;line-height:.92;margin-top:clamp(22px,4vh,48px)}
-#sheet h1 i{font-style:normal;color:var(--amb)}
-#sheet .h2{font:500 clamp(20px,1.7vw,26px)/1.2 "Space Grotesk",sans-serif;margin-top:10px}
-#sheet .lead{margin-top:16px;font-size:16px;color:#33363b;max-width:58ch}
-#sheet .dia{margin:22px 0 4px;flex:1 1 auto;min-height:200px;display:flex}
+#sheet{pointer-events:auto;position:absolute;left:0;top:0;bottom:0;width:min(780px,50vw);overflow:auto;display:flex;flex-direction:column;padding:44px 56px 32px;background:linear-gradient(90deg,rgba(11,10,9,.97) 0%,rgba(11,10,9,.93) 78%,rgba(11,10,9,.0) 100%);padding-right:96px}
+#sheet .top{display:flex;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#sheet h1{font-size:clamp(56px,6vw,108px);font-weight:700;letter-spacing:-.05em;line-height:.88;margin-top:clamp(26px,5vh,56px)}
+#sheet h1 i{font-style:normal;color:var(--cu);text-shadow:0 0 40px rgba(217,138,78,.35)}
+#sheet .h2{font:500 clamp(18px,1.5vw,24px)/1.2 "Space Grotesk",sans-serif;margin-top:14px;color:var(--tx)}
+#sheet .lead{margin-top:14px;font-size:15.5px;line-height:1.65;color:var(--tx2);max-width:56ch}
+#sheet .dia{margin:24px 0 6px;flex:1 1 auto;min-height:200px;display:flex}
 #sheet .dia svg{width:100%;height:100%;max-height:380px}
-#sheet .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);margin-top:8px}
-#sheet .facts div{padding:12px 0 0}#sheet .facts div+div{padding-left:14px;border-left:1px solid var(--rule)}
-#sheet .facts b{display:block;font:600 clamp(24px,2vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
-#sheet .facts span{font-size:13px;color:var(--mute)}
-.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.go button{min-height:50px;padding:0 24px;border-radius:999px;border:1px solid var(--ink);background:none;font-weight:600;font-size:15px;cursor:pointer}
-.go button:first-child{background:var(--ink);color:var(--paper)}
-.go button:hover{background:var(--ambL);border-color:var(--ambL);color:var(--ink)}
-#sheet .foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;font-size:12.5px;color:var(--mute)}
-#r3fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#c9d0d6;z-index:9}
+#sheet .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:8px}
+#sheet .facts div{padding:14px 0 0}#sheet .facts div+div{padding-left:16px;border-left:1px solid var(--line)}
+#sheet .facts b{display:block;font:600 clamp(24px,2vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+#sheet .facts span{display:block;margin-top:6px;font:600 10.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.go button{height:50px;padding:0 24px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:600 14px Inter;color:var(--tx);cursor:pointer;transition:all .2s}
+.go button:hover{border-color:var(--tx2);background:rgba(255,255,255,.07)}
+.go button:first-child{background:var(--cu);border-color:var(--cu);color:#140d08}
+.go button:first-child:hover{background:var(--cuL)}
+#sheet .foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--tx3)}
+#r3fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--tx2);z-index:9}
 
+/* laptops */
+@media(max-height:860px) and (min-width:901px){.tb dl{display:none}.tb{padding:16px 18px 14px}.tb h1{font-size:26px;margin-top:10px}#r3list button small{display:none}#r3list button{padding:5px 12px}#r3list::before{top:14px;bottom:14px}}
 /* phones and narrow windows */
 @media(max-width:900px){
  #left{left:10px;right:10px;top:10px;bottom:auto;width:auto;gap:8px}
- .tb{padding:10px 14px}.tb .co,.tb dl,.tb .sub{display:none}.tb h1{font-size:20px;margin:0}
+ .tb{padding:12px 16px}.tb .co,.tb dl,.tb .sub{display:none}.tb h1{font-size:20px;margin:0}
+ .views{position:fixed;left:10px;right:10px;top:64px}
  .jr{position:fixed;left:10px;right:10px;bottom:10px;min-height:0;padding:6px}.jr h3{display:none}
- #r3list{flex-direction:row;overflow-x:auto;gap:4px}#r3list button{flex:none;padding:6px 8px}#r3list button small{display:none}#r3list button b{font-size:13px;white-space:nowrap}
+ #r3list{flex-direction:row;overflow-x:auto;gap:4px}#r3list::before{display:none}#r3list button{flex:none;padding:6px 10px 6px 6px}#r3list button small{display:none}#r3list button b{font-size:13px;white-space:nowrap}
  .kp{display:none}
- #bar{top:62px;left:10px;right:10px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
- .seg,.chip{flex:none}
- #r3p{top:auto;bottom:0;right:0;left:0;width:auto;max-height:60%;border-radius:16px 16px 0 0;transform:translateY(105%)}
- #status{left:10px;right:10px;bottom:72px}#status #r3hint{display:none}
+ #bar{top:116px;left:10px;right:10px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .opt span{display:none}.opt{padding:0 11px}
+ #r3p{top:auto;bottom:0;right:0;left:0;width:auto;max-height:62%;border-radius:20px 20px 0 0;transform:translateY(105%)}
+ #status{left:10px;right:10px;bottom:76px}#status #r3hint{display:none}
  #status .in{display:none}
  body.m-top #status .in,body.m-walk #status .in{display:flex}
  #zoom{display:none}
  .r3pad{bottom:140px;left:auto;right:10px;transform:none}
- #sheet{width:100%;padding:24px 20px}
+ #sheet{width:100%;padding:24px 20px;background:rgba(11,10,9,.96)}
  #sheet .facts{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet .facts div:nth-child(3){padding-left:0;border-left:0}
  #sheet .dia{min-height:220px}
 }
@@ -169,37 +186,40 @@ body.intro #left,body.intro #bar,body.intro #status,body.intro #zoom,body.intro 
 
 <div id="left" data-r3left>
  <div class="card tb">
-  <p class="co">Elsewedy Electric PSP · Building 19</p>
-  <h1><i>POWER ON</i></h1>
-  <p class="sub">The PSP Experience Room</p>
+  <p class="co"><span class="cap">Elsewedy Electric PSP</span><span class="cap">Building 19</span></p>
+  <h1><i>POWER</i> ON</h1>
+  <p class="sub">The PSP Experience Room · concept</p>
   <dl><div><dt>Floor</dt><dd>70 m²</dd></div><div><dt>Ceiling</dt><dd>3.2 m</dd></div><div><dt>Stops</dt><dd>9</dd></div><div><dt>Stage</dt><dd>Concept</dd></div></dl>
  </div>
- <div class="card jr"><h3>Visitor journey <span class="lbl">entry → exit</span></h3><div id="r3list"></div></div>
- <div class="card kp"><h3>Key plan <span class="lbl" id="kpm">Overview</span></h3><div id="kpw"></div></div>
+ <div class="card views" role="group" aria-label="View"><button id="bOv">Overview</button><button id="bTp">Plan</button><button id="bWk">Tour</button><button id="bFp">Walk</button></div>
+ <div class="card jr"><h3>Visitor journey <span>entry → exit</span></h3><div id="r3list"></div></div>
+ <div class="card kp"><h3>Key plan <span id="kpm">Overview</span></h3><div id="kpw"></div></div>
 </div>
 
 <div id="bar">
- <div class="seg" role="group" aria-label="View"><button id="bOv">Overview</button><button id="bTp">Plan</button><button id="bWk">Guided tour</button><button id="bFp">Walk through</button></div>
- <div class="seg" role="group" aria-label="Render style"><button id="sLit" class="on">Lit room</button><button id="sMod">White model</button></div>
- <button id="bWall" class="chip" aria-pressed="false">Remove wall</button>
- <button id="bRt" class="chip">Route</button>
- <button id="bAb" class="chip">Cover</button>
+ <div class="card seg" role="group" aria-label="Render style"><button id="sLit" class="on">Lit room</button><button id="sMod">White model</button></div>
+ <div class="card seg">
+  <button id="bWall" class="opt" aria-pressed="false" title="Design option: remove the middle wall"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M8 3v10"/></svg><span>Remove wall</span></button>
+  <button id="bRt" class="opt" title="Show the visitor route"><svg viewBox="0 0 16 16"><path d="M3 13c0-4 10-2 10-7"/><circle cx="3" cy="13" r="1.4"/><circle cx="13" cy="4" r="1.4"/></svg><span>Route</span></button>
+  <span class="sep"></span>
+  <button id="bAb" class="opt" title="Back to the cover sheet"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 6h4M6 9h4"/></svg><span>Cover</span></button>
+ </div>
 </div>
 
 <aside id="r3p" class="card" aria-live="polite"></aside>
 
-<div id="status"><div class="in">
+<div id="status"><div class="in card">
  <span id="r3hint"></span>
  <div id="scale"><div><div id="sbar"><i></i><i></i><i></i></div><div id="slab"><span>0</span><span>1</span><span>2</span><span>3 m</span></div></div>
   <svg id="north" viewBox="-13 -13 26 26" aria-label="North"><circle r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0-9 4 5 0 2-4 5Z" fill="currentColor"/></svg><b style="font:600 12px 'Space Grotesk'">N</b></div>
  <div id="prog"><span id="pst">Stop 1 of 9</span><div id="track"><b id="tfill"></b></div></div>
 </div></div>
-<div id="zoom" class="r3z"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
+<div id="zoom" class="r3z card"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
 <div class="r3pad" id="r3pad" aria-label="Walk controls"><button data-k="f" aria-label="Walk forward">↑</button><button data-k="tl" aria-label="Turn left">↶</button><button data-k="b" aria-label="Walk back">↓</button><button data-k="tr" aria-label="Turn right">↷</button></div>
 
 <div id="cover">
  <div id="sheet">
-  <div class="top"><span>Elsewedy Electric PSP · Building 19</span><span>Concept design · December 2026</span></div>
+  <div class="top"><span class="cap">Elsewedy Electric PSP · Building 19</span><span class="cap">Concept design · December 2026</span></div>
   <h1><i>POWER</i><br>ON</h1>
   <p class="h2">The PSP Experience Room</p>
   <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, pull the POWER ON lever and follow a line of light in the floor through nine experiences, until a whole city lights up beside the exit.</p>
@@ -229,21 +249,23 @@ function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = fals
   const x0 = -P, z0 = -1.25 - P * 0.4, w = 10.45 + 2 * P + 0.6, h = 7.35 + 1.25 + P * 1.4;
   const L = (a) => a.map(([x, z]) => `${x},${z}`).join(' ');
   let s = `<svg viewBox="${x0} ${z0} ${w} ${h}" role="img" aria-label="Floor plan of the room">`;
-  s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#a9a49a" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
-  s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".55"/>`;
+  s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#5f584f" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
+  s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".035"/>`;
   // exhibits: screens (blue), furniture (grey)
-  s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45]].concat(wallOn ? [[4.1,3.73,2.5,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#2F7DB3"/>`).join('');
-  s += [[1.4,.9,2.5,1.4],[4.4,1.03,1.4,.85],[3.91,3.81,.62,.62],[4.91,3.81,.62,.62],[5.91,3.81,.62,.62],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#d7d2c8" stroke="#8d887e" stroke-width=".025"/>`).join('');
-  s += `<rect x="2.2" y="3.0" width="1.3" height=".85" fill="#E19A2B" fill-opacity=".85"/>`;
+  s += [[1.4,0,2.6,.12],[4.3,0,2.6,.12],[.6,7.23,9.6,.12],[10.33,2.28,.12,1.15],[7,2.1,.12,1.45]].concat(wallOn ? [[4.1,3.73,2.5,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#7DBCE8"/>`).join('');
+  s += [[1.4,.9,2.5,1.4],[4.0,1.98,.32,.32],[4.4,1.03,1.4,.85],[3.85,3.86,2.75,.62],[7.55,3.0,.4,.3]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx=".04" fill="#2b2723" stroke="#8a8178" stroke-width=".025"/>`).join('');
+  s += [4.22,5.22,6.22].map(x => `<rect x="${x-.28}" y="3.92" width=".56" height=".5" fill="none" stroke="#8a8178" stroke-width=".02"/>`).join('');
+  s += `<rect x="2.2" y="3.0" width="1.3" height=".85" fill="#D98A4E" fill-opacity=".9"/>`;
+  s += `<rect x=".05" y=".15" width=".2" height="7.05" fill="#D98A4E" fill-opacity=".35"/>`;
   // walls (poche) and glazing
-  s += WALLS.filter(w => wallOn || w[1] !== 3.65 || w[3] !== 3.65).map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16181B" stroke-width=".16" stroke-linecap="square"/>`).join('');
-  s += [[.4,3.0],[3.9,6.9]].map(([a,b]) => `<rect x="-.07" y="${a}" width=".14" height="${b-a}" fill="#F4F2ED" stroke="#16181B" stroke-width=".02"/><line x1="0" y1="${a}" x2="0" y2="${b}" stroke="#16181B" stroke-width=".02"/>`).join('');
-  if (route) s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#E19A2B" stroke-width=".07" stroke-dasharray=".22 .14" stroke-linejoin="round"/><path d="M8.6 .9 8.25 .72 8.25 1.08Z" fill="#E19A2B"/>`;
-  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".34" fill="#6A6E74"><text x="8.72" y="-.42">Lobby</text><text x="8.35" y="2.55" fill="#16181B" font-weight="600">Entry</text><text x="7.25" y=".62" fill="#16181B" font-weight="600">Exit</text><text x=".35" y="-.25">Glazing</text></g>`;
+  s += WALLS.filter(w => wallOn || w[1] !== 3.65 || w[3] !== 3.65).map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#EEE9E2" stroke-width=".15" stroke-linecap="square"/>`).join('');
+  s += [[.4,3.0],[3.9,6.9]].map(([a,b]) => `<rect x="-.07" y="${a}" width=".14" height="${b-a}" fill="#0B0A09" stroke="#EEE9E2" stroke-width=".02"/><line x1="0" y1="${a}" x2="0" y2="${b}" stroke="#EEE9E2" stroke-width=".02"/>`).join('');
+  if (route) s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#D98A4E" stroke-width=".06" stroke-dasharray=".22 .14" stroke-linejoin="round"/><path d="M8.6 .9 8.25 .72 8.25 1.08Z" fill="#D98A4E"/>`;
+  if (labels) s += `<g font-family="Inter,sans-serif" font-size=".3" fill="#7C746A" letter-spacing=".04"><text x="8.72" y="-.42">LOBBY</text><text x="8.3" y="2.55" fill="#EEE9E2" font-weight="600">ENTRY</text><text x="7.22" y=".62" fill="#EEE9E2" font-weight="600">EXIT</text><text x=".35" y="-.25">COPPER WAVE WALL · GLAZING</text></g>`;
   if (nums) for (const k in HOT) { const [x, z] = HOT[k], on = +k === hi;
-    s += `<g data-e="${k}" style="cursor:pointer"><circle cx="${x}" cy="${z}" r="${on ? .36 : .3}" fill="${on ? '#F2B14B' : '#16181B'}"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".32" fill="${on ? '#16181B' : '#F4F2ED'}">${k}</text></g>`; }
-  if (cam) s += `<g id="kcam" style="display:none"><path d="M0 0-1.1-2 1.1-2Z" fill="#E19A2B" fill-opacity=".28"/><circle r=".22" fill="#E19A2B" stroke="#fff" stroke-width=".06"/></g>`;
-  s += `<g transform="translate(${10.45 + P * .25} ${-0.95})" font-family="Space Grotesk,sans-serif"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#16181B"/><text y=".55" text-anchor="middle" font-size=".3" font-weight="600" fill="#16181B">N</text></g>`;
+    s += `<g data-e="${k}" style="cursor:pointer"><circle cx="${x}" cy="${z}" r="${on ? .36 : .3}" fill="${on ? '#D98A4E' : '#16130f'}" stroke="${on ? '#F1A46A' : '#ABA398'}" stroke-width=".03"/><text x="${x}" y="${z + .11}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size=".3" fill="${on ? '#140d08' : '#EEE9E2'}">${k}</text></g>`; }
+  if (cam) s += `<g id="kcam" style="display:none"><path d="M0 0-1.1-2 1.1-2Z" fill="#D98A4E" fill-opacity=".3"/><circle r=".2" fill="#D98A4E" stroke="#EEE9E2" stroke-width=".05"/></g>`;
+  s += `<g transform="translate(${10.45 + P * .25} ${-0.95})" font-family="Space Grotesk,sans-serif"><path d="M0-.45.18.12 0 0-.18.12Z" fill="#EEE9E2"/><text y=".55" text-anchor="middle" font-size=".28" font-weight="600" fill="#ABA398">N</text></g>`;
   return s + '</svg>';
 }
 $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 });
@@ -251,10 +273,10 @@ $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 });
 
 // ---------- stop sheet ----------
 window.PSP_panel = k => { const x = X[k - 1];
-  return `<div class="ph"><span class="no">${pad(k)}<small>/ ${pad(X.length)}</small></span><button class="x3" id="r3close" aria-label="Close">×</button></div>
-  <p class="q">${x[2]}</p><h2>${x[1]}</h2><p class="d">${x[3]}</p>
+  return `<div class="ph"><span class="no">STOP ${pad(k)}<small>/ ${pad(X.length)}</small></span><button class="x3" id="r3close" aria-label="Close">×</button></div>
+  <h2>${x[1]}</h2><p class="q">${x[2]}</p><p class="d">${x[3]}</p>
   <h4>The visitor moment</h4><ol class="steps">${x[4].map(s => `<li>${s}</li>`).join('')}</ol>
-  <h4>Who delivers it</h4><dl class="spec"><dt class="q5">Content · 5D</dt><dd>${x[5]}</dd><dt class="qq">Hardware · Quality</dt><dd>${x[6]}</dd></dl>
+  <h4>Who delivers it</h4><dl class="spec"><div><dt class="q5"><b>5D</b>Content</dt><dd>${x[5]}</dd></div><div><dt class="qq"><b>Quality</b>Hardware</dt><dd>${x[6]}</dd></div></dl>
   <h4>Where in the room</h4>${planSVG({ route: true, hi: k, pad: 0.35 })}
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
@@ -269,7 +291,7 @@ import('./room3d.js').then(() => {
   $('dia').addEventListener('click', e => { if (e.target.closest('[data-e]')) close(); });
   $('bWall').onclick = () => { wallOn = !R.midWall(); R.setMidWall(wallOn); };
   host.addEventListener('r3', e => { if (e.detail.type !== 'wall') return;
-    const b = $('bWall'); b.textContent = wallOn ? 'Remove wall' : 'Show wall'; b.classList.toggle('on', !wallOn); b.setAttribute('aria-pressed', String(!wallOn));
+    const b = $('bWall'); b.querySelector('span').textContent = wallOn ? 'Remove wall' : 'Show wall'; b.classList.toggle('on', !wallOn); b.setAttribute('aria-pressed', String(!wallOn));
     $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 }); $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 }); kc = $('kcam');
     const st = R.st(); if ($('r3p').classList.contains('open') && st.sel) R.select(st.sel, false); });
   $('sLit').onclick = () => R.setStyle('lit'); $('sMod').onclick = () => R.setStyle('model');
@@ -278,7 +300,7 @@ import('./room3d.js').then(() => {
     $('sLit').classList.toggle('on', st.style === 'lit'); $('sMod').classList.toggle('on', st.style === 'model');
     ['over', 'top', 'walk', 'fp', 'focus'].forEach(m => body.classList.toggle('m-' + m, st.mode === m));
     $('kpm').textContent = { over: 'Overview', top: 'Plan', walk: 'Guided tour', fp: 'Walk through', focus: 'Stop ' + st.sel }[st.mode] || '';
-    document.querySelectorAll('#kpw [data-e]').forEach(g => g.querySelector('circle').setAttribute('fill', +g.dataset.e === st.sel && st.mode !== 'over' && st.mode !== 'top' ? '#E19A2B' : '#16181B')); };
+    document.querySelectorAll('#kpw [data-e]').forEach(g => g.querySelector('circle').setAttribute('fill', +g.dataset.e === st.sel && st.mode !== 'over' && st.mode !== 'top' ? '#D98A4E' : '#16130f')); };
   host.addEventListener('r3', sync); sync();
   // progress ticks
   $('track').insertAdjacentHTML('beforeend', Object.values(R.STOPT).map(t => `<i style="left:${t * 100}%"></i>`).join(''));
