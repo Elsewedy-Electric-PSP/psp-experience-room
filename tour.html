@@ -241,6 +241,18 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
 
 .r3pad{left:auto!important;right:24px!important;bottom:100px!important;transform:none!important;z-index:6}
 @media(max-width:900px){.x3modes{left:10px;right:10px;bottom:76px;transform:none;justify-content:space-between}.x3modes button{flex:1;text-align:center;padding:9px 6px;font-size:13px}.x3tip{bottom:128px!important}.r3pad{right:10px!important;bottom:136px!important}}
+
+#r3p .x3need{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:10px}
+#r3p .x3need div{display:grid;grid-template-columns:82px 1fr;gap:10px;font-size:13.5px;line-height:1.5;color:#c7d0d9}
+#r3p .x3need dt{font:600 11px/1.9 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8CC8FF}#r3p .x3need dd{margin:0}
+#r3p .x3items{margin:16px 0 0;padding:14px;border-radius:14px;background:rgba(62,155,255,.08);border:1px solid rgba(140,200,255,.18)}
+#r3p .x3items .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+#r3p .x3items .tabs button{all:unset;cursor:pointer;padding:6px 10px;border-radius:8px;font:600 12.5px Inter,sans-serif;color:#aab7c4;background:rgba(255,255,255,.05)}
+#r3p .x3items .tabs button.on{background:#3E9BFF;color:#04101f}#r3p .x3items .tabs button:hover{color:#fff}
+#r3p .x3items .lbl{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#r3p .x3items .lbl i{width:7px;height:7px;border-radius:50%;background:#3E9BFF;box-shadow:0 0 10px #3E9BFF;animation:x3p 1.4s ease-in-out infinite}
+@keyframes x3p{50%{opacity:.3}}
+#r3p .x3items h5{font:600 17px "Space Grotesk",sans-serif;margin:0 0 4px;color:#fff}#r3p .x3items p.e{font-size:14px;line-height:1.55;color:#d4dade;margin:0}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
 </head>
@@ -307,13 +319,13 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
   <div class="dia" id="dia"></div>
   <div class="facts"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
   <div class="go"><button id="gTour">▶ Start the tour</button><button id="gLook">Look around</button></div>
-  <div class="foot"><span>Experience concept and content: 5D · Hardware and installation: Quality</span><span>Drawings indicative, not for construction</span></div>
+  <div class="foot"><span>Elsewedy Electric PSP · Building 19</span><span>Drawings indicative, not for construction</span></div>
  </div>
 </div>
 <div id="r3fail">3D needs WebGL, which this browser has turned off. Try a recent Chrome, Edge or Safari.</div>
 </section>
 
-<script src="data.js?v=16"></script>
+<script src="data.js?v=18"></script>
 <script type="module">
 {
 const $ = id => document.getElementById(id);
@@ -355,16 +367,20 @@ $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 });
 $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 });
 
 // ---------- stop sheet ----------
+// stop 5: the bench presents one product at a time; the card follows it, and a tab picks one
+function itemsHTML(k, i) { const L = (window.PSP_ITEMS || {})[k]; if (!L) return ''; const it = L[Math.max(0, i)];
+  return `<p class="lbl"><i></i>Now presenting</p><div class="tabs">${L.map((t, j) => `<button data-it="${j}" class="${j === i ? 'on' : ''}">${t[0].split(' ').slice(-1)[0].replace(/^./, c => c.toUpperCase())}</button>`).join('')}</div><h5>${it[0]}</h5><p class="e">${it[1]}</p>`; }
+
 window.PSP_panel = k => { const x = X[k - 1];
   return `<div class="ph"><span class="no">STOP ${pad(k)}<small>/ ${pad(X.length)}</small></span><button class="x3" id="r3close" aria-label="Close">×</button></div>
-  <h2>${x[1]}</h2><p class="q">${x[2]}</p><p class="d">${x[3]}</p>
+  <h2>${x[1]}</h2><p class="q">${x[2]}</p><p class="d">${x[3]}</p>${(window.PSP_ITEMS || {})[k] ? `<div class="x3items" id="r3items">${itemsHTML(k, window.__r3 ? __r3.item5() : 0)}</div>` : ''}
   <h4>The visitor moment</h4><ol class="steps">${x[4].map(s => `<li>${s}</li>`).join('')}</ol>
-  <h4>Who delivers it</h4><dl class="spec"><div><dt class="q5"><b>5D</b>Content</dt><dd>${x[5]}</dd></div><div><dt class="qq"><b>Quality</b>Hardware</dt><dd>${x[6]}</dd></div></dl>
+  <h4>What it needs</h4><dl class="spec"><div><dt class="q5"><b>Software</b>and content</dt><dd>${x[5]}</dd></div><div><dt class="qq"><b>Hardware</b>on site</dt><dd>${x[6]}</dd></div></dl>
   <h4>Where in the room</h4>${planSVG({ route: true, hi: k, pad: 0.35 })}
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
 const close = () => body.classList.remove('intro');
-import('./room3d.js?v=16').then(() => {
+import('./room3d.js?v=18').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };
@@ -377,6 +393,8 @@ import('./room3d.js?v=16').then(() => {
     $('dia').innerHTML = planSVG({ labels: true, pad: 0.6 }); $('kpw').innerHTML = planSVG({ cam: true, pad: 0.5 }); kc = $('kcam');
     const st = R.st(); if ($('r3p').classList.contains('open') && st.sel) R.select(st.sel, false); });
   $('sLit').onclick = () => R.setStyle('lit'); $('sMod').onclick = () => R.setStyle('model');
+  host.addEventListener('r3', e => { const d = e.detail; if (d.type === 'item' && $('r3items')) $('r3items').innerHTML = itemsHTML(d.k, d.i); });
+  $('r3p').addEventListener('click', e => { const b = e.target.closest('[data-it]'); if (b) R.show5(+b.dataset.it); });
   // ---------- the simple controls ----------
   const N = X.length; let cur = 0;
   $('x3dots').innerHTML = X.map((x, i) => `<button data-k="${i + 1}" aria-label="Stop ${i + 1}: ${x[1]}"></button>`).join('');

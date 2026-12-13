@@ -178,6 +178,18 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .x3card ol li{margin-bottom:6px}.x3card ol li::marker{color:#8CC8FF;font-weight:700}
 .x3card .x{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#c7d0d9;font-size:18px}
 .x3card .x:hover{background:rgba(255,255,255,.18)}
+.x3need{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:10px}
+.x3need div{display:grid;grid-template-columns:82px 1fr;gap:10px;font-size:13.5px;line-height:1.5;color:#c7d0d9}
+.x3need dt{font:600 11px/1.9 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8CC8FF}.x3need dd{margin:0}
+.x3items{margin:16px 0 0;padding:14px;border-radius:14px;background:rgba(62,155,255,.08);border:1px solid rgba(140,200,255,.18)}
+.x3items .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.x3items .tabs button{all:unset;cursor:pointer;padding:6px 10px;border-radius:8px;font:600 12.5px Inter,sans-serif;color:#aab7c4;background:rgba(255,255,255,.05)}
+.x3items .tabs button.on{background:#3E9BFF;color:#04101f}.x3items .tabs button:hover{color:#fff}
+.x3items .lbl{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.x3items .lbl i{width:7px;height:7px;border-radius:50%;background:#3E9BFF;box-shadow:0 0 10px #3E9BFF;animation:x3p 1.4s ease-in-out infinite}
+@keyframes x3p{50%{opacity:.3}}
+.x3items h5{font:600 17px "Space Grotesk",sans-serif;margin:0 0 4px;color:#fff}.x3items p.e{font-size:14px;line-height:1.55;color:#d4dade;margin:0}
+
 .x3tip{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:3;color:#9fb1c3;font:500 13px Inter,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;white-space:nowrap;transition:opacity .4s}
 @media(max-width:900px){
  .x3head{top:68px;left:16px;right:16px}.x3head h2{font-size:26px}.x3head .sub{font-size:14px}
@@ -243,7 +255,7 @@ th{text-align:left;font:500 13px Inter;color:var(--dim);padding:12px 14px;border
 td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;color:#c7cfd6}
 td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
 .scroll{overflow-x:auto}
-@media(max-width:700px){.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll thead{display:none}.scroll table{margin-top:40px}.scroll tr{padding:18px 0;border-bottom:1px solid var(--line)}.scroll td{border:0;padding:3px 0;font-size:14.5px}.scroll td:first-child{font:600 17px "Space Grotesk",sans-serif;color:#fff;margin-bottom:6px}.scroll td:nth-child(2)::before{content:"5D builds · ";color:var(--amb);font-weight:600}.scroll td:nth-child(3)::before{content:"Quality installs · ";color:var(--amb);font-weight:600}}
+@media(max-width:700px){.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll thead{display:none}.scroll table{margin-top:40px}.scroll tr{padding:18px 0;border-bottom:1px solid var(--line)}.scroll td{border:0;padding:3px 0;font-size:14.5px}.scroll td:first-child{font:600 17px "Space Grotesk",sans-serif;color:#fff;margin-bottom:6px}.scroll td:nth-child(2)::before{content:"Software · ";color:var(--amb);font-weight:600}.scroll td:nth-child(3)::before{content:"Hardware · ";color:var(--amb);font-weight:600}}
 @media(max-width:900px){.flow{grid-template-columns:1fr}}
 .cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--amb);color:#07090C;font-weight:600;text-decoration:none;margin-top:30px}
 .cta:hover{background:#8cc8ff}
@@ -392,13 +404,13 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  <div class="w">
   <p class="k rv">Technology</p>
   <h2 data-split class="big rv" style="margin-top:18px;max-width:18ch">One system. One switch.</h2>
-  <p class="lead rv" style="margin-top:22px">5D designs the content and software, Quality supplies and installs the hardware, and one show-control system ties every screen, light and sensor together, so the power switch really sets the room in motion.</p>
+  <p class="lead rv" style="margin-top:22px">Every exhibit pairs software with hardware, and one show-control system ties every screen, light and sensor together, so the power switch really sets the room in motion.</p>
   <div class="flow rv">
-   <div class="col"><p class="k">5D · Content &amp; software</p><h3>What the visitor sees</h3><ul><li>Creative concept and visitor journey</li><li>Films, 3D and anamorphic content</li><li>AI host and knowledge base</li><li>Interactive apps: switch, wall, project picker</li><li>Unified CMS for PSP’s team</li></ul></div>
-   <div class="col mid"><p class="k">Together · Integration</p><h3>How it runs as one</h3><ul><li>Show control: one timeline for the room</li><li>Sensor triggers and sync</li><li>OSC / MQTT between apps and devices</li><li>Modes: VIP, presentation, event, unattended</li><li>Remote monitoring and maintenance</li></ul></div>
-   <div class="col"><p class="k">Quality · Hardware</p><h3>What makes it real</h3><ul><li>Fine-pitch LED walls and the turbine display</li><li>Touchscreens, tablets and the touch console</li><li>Projectors for the scale model and the light trail</li><li>Presence sensors and floor LED line</li><li>Audio, lighting and media servers</li></ul></div>
+   <div class="col"><p class="k">Software &amp; content</p><h3>What the visitor sees</h3><ul><li>Creative concept and visitor journey</li><li>Films, 3D and anamorphic content</li><li>AI host and knowledge base</li><li>Interactive apps: switch, wall, project picker</li><li>Unified CMS for PSP’s team</li></ul></div>
+   <div class="col mid"><p class="k">Integration</p><h3>How it runs as one</h3><ul><li>Show control: one timeline for the room</li><li>Sensor triggers and sync</li><li>OSC / MQTT between apps and devices</li><li>Modes: VIP, presentation, event, unattended</li><li>Remote monitoring and maintenance</li></ul></div>
+   <div class="col"><p class="k">Hardware</p><h3>What makes it real</h3><ul><li>Fine-pitch LED walls and the anamorphic turbine screen</li><li>Touchscreens, tablets and the touch console</li><li>Projectors for the scale model and the light trail</li><li>Presence sensors and floor LED line</li><li>Audio, lighting and media servers</li></ul></div>
   </div>
-  <div class="scroll rv"><table><thead><tr><th>Experience</th><th>5D builds</th><th>Quality installs</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="scroll rv"><table><thead><tr><th>Experience</th><th>Software needed</th><th>Hardware needed</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
 </section>
 
@@ -446,9 +458,9 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
  </div>
 </section>
 </main>
-<footer><span>Experience concept by 5D for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
+<footer><span>Experience concept for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
 
-<script src="data.js?v=16"></script>
+<script src="data.js?v=18"></script>
 <script>
 {
 const X = window.PSP_X, $ = id => document.getElementById(id), body = document.body;
@@ -612,8 +624,13 @@ function show(k) { // update the bar and the card for stop k (0 = the whole room
   $('x3card').hidden = !on;
   if (!on) return;
   $('x3n').textContent = `Stop ${k} of ${N}`; $('x3t').textContent = x[1];
-  $('x3card').innerHTML = `<button class="x" aria-label="Close">×</button><p class="n">Stop ${String(k).padStart(2, '0')} / ${String(N).padStart(2, '0')}</p><h3>${x[1]}</h3><p class="q">${x[2]}</p><p class="d">${x[3]}</p><ol>${x[4].map(t => `<li>${t}</li>`).join('')}</ol>`;
+  $('x3card').innerHTML = `<button class="x" aria-label="Close">×</button><p class="n">Stop ${String(k).padStart(2, '0')} / ${String(N).padStart(2, '0')}</p><h3>${x[1]}</h3><p class="q">${x[2]}</p><p class="d">${x[3]}</p>${(window.PSP_ITEMS || {})[k] ? `<div class="x3items" id="x3items">${itemsHTML(k, window.__r3 ? __r3.item5() : 0)}</div>` : ''}<ol>${x[4].map(t => `<li>${t}</li>`).join('')}</ol><dl class="x3need"><div><dt>Software</dt><dd>${x[5]}</dd></div><div><dt>Hardware</dt><dd>${x[6]}</dd></div></dl>`;
 }
+// stop 5: the bench presents one product at a time; the card follows it, and a tab picks one
+function itemsHTML(k, i) { const L = (window.PSP_ITEMS || {})[k]; if (!L) return ''; const it = L[Math.max(0, i)];
+  return `<p class="lbl"><i></i>Now presenting</p><div class="tabs">${L.map((t, j) => `<button data-it="${j}" class="${j === i ? 'on' : ''}">${t[0].split(' ').slice(-1)[0].replace(/^./, c => c.toUpperCase())}</button>`).join('')}</div><h5>${it[0]}</h5><p class="e">${it[1]}</p>`; }
+$('room3d').addEventListener('r3', e => { const d = e.detail; if (d.type === 'item' && cur === d.k && $('x3items')) $('x3items').innerHTML = itemsHTML(d.k, d.i); });
+$('x3card').addEventListener('click', e => { const b = e.target.closest('[data-it]'); if (b && window.__r3) __r3.show5(+b.dataset.it); });
 function go(k) { const R = window.__r3; if (!R) return; if (k <= 0) { $('bOv').click(); show(0); } else { R.select(k); show(k); sfx.relay(); } }
 $('x3start').onclick = () => go(1);
 $('x3next').onclick = () => go(Math.min(N, cur + 1));
@@ -704,7 +721,7 @@ function frame() {
 if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', frame, { passive: true }); frame(); }
 }
 </script>
-<script type="module">import("./lever3d.js?v=16").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=16").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
+<script type="module">import("./room3d.js?v=18").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>

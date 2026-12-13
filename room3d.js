@@ -262,7 +262,8 @@ const iwMat = new THREE.MeshBasicMaterial({ map: iwTex, toneMapped: false, trans
 screen(3, 5.2, 7.35, 0, -1, 10.2, 0.2, 2.95, iwMat); iwMat.userData.p.userData.item = 'The interactive wall (3a)';
 // west wall (3b): one panoramic LED film, wind to power lines, the full length of the wall
 { const m = screenMat('p_pano', [0, 0, 1, 1], 1.05); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
-const midScreens = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, 's05', c, 1.1).userData.g); // X-ray screens on the middle wall
+const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, 's05', c, 1.1)); // X-ray screens on the middle wall, one behind each product
+const midScreens = midMats.map(m => m.userData.g);
 // north wall: the project screen behind the scale model, showing the project chosen on the touchscreen
 const PROJ = ['hydro', 'solar', 'wind'], PROJT = PROJ.map(n => tex('p_' + n, [0, 0, 1, 1]));
 const cityScreen = screen(9, 4.1, 0, 0, 1, 5.6, 0.45, 2.85, new THREE.MeshBasicMaterial({ map: PROJT[0], toneMapped: false, transparent: true }));
@@ -356,7 +357,16 @@ lambda(() => { // circuit breaker
   for (let i = -1; i <= 1; i++) { const b = new THREE.Group(); b.position.set(i * 0.13, 0.2, 0); g.add(b); for (let k = 0; k < 7; k++) cyl(0.036, 0.036, 0.016, M.porcelain, 0, k * 0.045, 0, b, 16); cyl(0.018, 0.018, 0.33, M.porcelain, 0, 0.14, 0, b, 12); cyl(0.022, 0.022, 0.05, M.steel, 0, 0.33, 0, b, 12); }
 });
 
-// ---------- Stop 6: the turbine display, a tall LED box wrapped round the column ----------
+// the bench presents one product at a time: a spotlight and a glow under its case, its drawing bright, the others dimmed.
+// It moves on every 6 s; a click on a product (or show5 from the page) holds that one for 12 s. Pages hear it as an r3 'item' event.
+const demo5 = { i: -1, lock: 0 }, halo5 = P5.map(([x]) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.44), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 0.85, 1.9), toneMapped: false, transparent: true, opacity: 0, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, P5Y + 0.004, P5Z); m.userData.noPick = true; scene.add(m); return m; });
+const spot5 = new THREE.SpotLight('#d8ecff', 0, 3.6, 0.3, 0.5, 1.2); spot5.position.set(P5[0][0], 2.9, 5.05); scene.add(spot5, spot5.target);
+function set5(i) { if (i === demo5.i) return; demo5.i = i; host.dispatchEvent(new CustomEvent('r3', { detail: { type: 'item', k: 5, i, mode } })); }
+function show5(i, hold = 12) { demo5.lock = performance.now() / 1000 + hold; set5(i); }
+
+// ---------- Stop 6: the turbine display, a tall anamorphic LED screen wrapped round the column ----------
 lambda(() => {
   const pS = screenMat('s06', [.44, .06, .24, .7], 1.15), pE = screenMat('s06', [.66, .06, .12, .7], 0.9), pO = screenMat('s06', [.4, .06, .12, .7], 0.7);
   const W6 = 1.46, D6 = 0.91, X6 = 2.75, Z6 = 3.425, H6 = H - 0.12;
@@ -607,7 +617,7 @@ function select(k, fly = true) {
   sel = k; const x = X[k - 1];
   document.querySelectorAll('#r3list button').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
   document.querySelectorAll('.t3').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
-  panel.innerHTML = window.PSP_panel ? window.PSP_panel(k) : `<button class="x3" id="r3close" aria-label="Close">×</button>${TOUR ? '' : `<img src="img/${x[0]}.jpg" alt="${x[1]}">`}<p class="k" style="margin-top:${TOUR ? 4 : 12}px">Stop ${k} of ${X.length} · ${x[2]}</p><h3>${x[1]}</h3><p class="t">${x[3]}</p><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol><p class="bx"><b style="color:var(--amb)">5D</b> ${x[5]}<br><b style="color:var(--blu)">Quality</b> ${x[6]}</p><div class="nav3"><button data-step="-1">‹ Previous</button><button data-step="1">Next ›</button></div>`;
+  panel.innerHTML = window.PSP_panel ? window.PSP_panel(k) : `<button class="x3" id="r3close" aria-label="Close">×</button>${TOUR ? '' : `<img src="img/${x[0]}.jpg" alt="${x[1]}">`}<p class="k" style="margin-top:${TOUR ? 4 : 12}px">Stop ${k} of ${X.length} · ${x[2]}</p><h3>${x[1]}</h3><p class="t">${x[3]}</p><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol><p class="bx"><b style="color:var(--amb)">Software</b> ${x[5]}<br><b style="color:var(--blu)">Hardware</b> ${x[6]}</p><div class="nav3"><button data-step="-1">‹ Previous</button><button data-step="1">Next ›</button></div>`;
   panel.classList.add('open');
   if (fly) { stopWalk(); controls.enabled = true; mode = 'focus'; setModeBtns(); tweenTo(VIEWS[k][0], VIEWS[k][1], 2.4, WIDE); }
   $('r3list').classList.add('mini'); plateOff = false; anchorK = 0; emit('select', k);
@@ -766,6 +776,7 @@ function approach(k, hit) {
   }
   const face = hit && hit.root && hit.root.userData.face, dir = face ? new THREE.Vector3(...face).normalize() : c.clone().sub(new THREE.Vector3(...VIEWS[k][1])).normalize();
   let p = t.clone().addScaledVector(dir, d); p.y = Math.max(t.y + 0.25, Math.min(1.9, p.y));
+  if (hit && hit.root && k === 5 && hit.root.userData.obj !== undefined) show5(hit.root.userData.obj);
   p = furthestFree(c, p); anchor = t.clone(); anchorK = k; anchorItem = hit && hit.root ? hit.root.userData.item || '' : ''; tweenTo(p.toArray(), t.toArray(), 1.5, 50);
 }
 {
@@ -805,7 +816,7 @@ document.head.appendChild(plStyle);
 function fillPlate(k) {
   const x = X[k - 1], a = (i, h) => h.replace(/^<(\w+)(?: class="([^"]*)")?/, (m, t, c) => `<${t} class="a${c ? ' ' + c : ''}" style="--d:${i}"`);
   plate.innerHTML = `<button class="x" aria-label="Close the label">×</button>` + a(0, `<p class="n">No. ${String(k).padStart(2, '0')} / 09 · Power in Motion</p>`) + a(1, `<h4>${x[1]}</h4>`) + (anchorK === k && anchorItem ? a(2, `<p class="it">Here · <b>${anchorItem}</b></p>`) : '') + a(2, `<p class="q">${x[2]}</p>`) + a(3, `<p class="t">${x[3]}</p>`)
-    + a(4, `<dl><dt>The visitor moment</dt><dd><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol></dd><dt>Content · 5D</dt><dd>${x[5]}</dd><dt>Hardware · Quality</dt><dd>${x[6]}</dd></dl>`)
+    + a(4, `<dl><dt>The visitor moment</dt><dd><ol>${x[4].map(s => `<li>${s}</li>`).join('')}</ol></dd><dt>Software</dt><dd>${x[5]}</dd><dt>Hardware</dt><dd>${x[6]}</dd></dl>`)
     + a(5, `<p class="f"><span>Stop ${k} of ${X.length}</span><button data-near="${k}">Step closer ›</button></p>`);
 }
 plate.addEventListener('click', e => {
@@ -913,6 +924,13 @@ function frame() {
   M.city.emissiveIntensity = 0.35 + 0.2 * Math.sin(ts * 2);
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
   if (now - (frame.iw || 0) > 100) { frame.iw = now; drawIW(Math.floor(ts / 5) % 3, ts); }
+  { // stop 5: the bench presents one product at a time
+    if (now / 1000 > demo5.lock) set5(Math.floor(ts / 6) % 3);
+    const lit = style !== 'model';
+    halo5.forEach((h, j) => { const a = lit && j === demo5.i ? 0.5 + 0.2 * Math.sin(ts * 3) : 0; h.material.opacity += (a - h.material.opacity) * 0.1; });
+    midMats.forEach((m, j) => { const tgt = j === demo5.i ? 1.4 : 0.42; m.userData.k5 = (m.userData.k5 ?? 1.1) + (tgt - (m.userData.k5 ?? 1.1)) * 0.08; m.color.setScalar(m.userData.k5); });
+    const px = P5[Math.max(0, demo5.i)][0]; spot5.position.x += (px - spot5.position.x) * 0.1; spot5.target.position.set(spot5.position.x, P5Y + 0.3, P5Z); spot5.intensity = lit ? 10 : 0;
+  }
 
   // keep the subject centred in the space left free between the list and the panel
   const Wf = wrap.clientWidth, Hf = wrap.clientHeight;
@@ -920,6 +938,7 @@ function frame() {
   if (Wf > 900) { // UI on the left (list, or the cover sheet while it is open) and the stop panel on the right
     const L = (document.body.classList.contains('intro') && $('sheet')) || document.querySelector('[data-r3left]') || $('r3list');
     pr = panel.classList.contains('open') && panel.offsetParent ? Wf - panel.getBoundingClientRect().left + 8 : 0; lr = L.offsetParent ? L.getBoundingClientRect().right - wrap.getBoundingClientRect().left + 8 : 0;
+    const card = $('x3card'); if (!pr && card && !card.hidden && card.offsetParent) pr = Wf - card.getBoundingClientRect().left + 8; // the website's stop card
     want = (pr - lr) / 2;
   }
   offX += (want - offX) * 0.08;
@@ -944,7 +963,7 @@ function screenOf(x, y, z) { v2.set(x, y, z).project(camera); return [(v2.x + 1)
 window.__r3 = {
   pickAt, // for testing clicks: the screen point of the centre of every exhibit part
   centres: () => Object.fromEntries(Object.keys(groups).map(k => [k, groups[k].map(o => { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height, Math.abs(c.x) < 1 && Math.abs(c.y) < 1]; })])),
-  select, glide, glideOff, startWalk, startFP, free, cam: () => [camera, controls], tween: (p, t, d, f) => tweenTo(p, t, d, f), setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
+  select, glide, glideOff, startWalk, startFP, free, show5, item5: () => demo5.i, cam: () => [camera, controls], tween: (p, t, d, f) => tweenTo(p, t, d, f), setStyle, setMidWall, midWall: () => midWall, PLAN, X, WALLS, HOT, RT, STOPT, OBST,
   st: () => ({ running, intro, mode, style, walking, walkT, sel, pos: camera.position.toArray().map(v => +v.toFixed(2)) }),
   view: () => { camera.getWorldDirection(v2); const yaw = Math.atan2(v2.x, -v2.z); return { x: camera.position.x, z: camera.position.z, yaw, mode, walkT, walking }; },
   // pixels per metre on the floor at the view centre, and the screen angle of north (-z)
