@@ -10,11 +10,13 @@ const AMB = '#F2B14B', BLU = '#4CB3E6';
 const IM = {};
 const img = n => { if (!IM[n]) { IM[n] = new Image(); IM[n].src = 'img/' + n + '.jpg'; } return IM[n]; };
 const VID = {};
+let vidsOn = false; // the screen videos only play while the 3D room is on screen
 export function vid(n) {
-  if (!VID[n]) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto', crossOrigin: 'anonymous' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'vid/' + n + '.mp4'; v.play().catch(() => {}); VID[n] = v; }
+  if (!VID[n]) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'vid/' + n + '.mp4'; if (vidsOn) v.play().catch(() => {}); VID[n] = v; }
   return VID[n];
 }
-export function playAll() { for (const k in VID) if (VID[k].paused) VID[k].play().catch(() => {}); }
+export function playAll() { vidsOn = true; for (const k in VID) if (VID[k].paused) VID[k].play().catch(() => {}); }
+export function pauseAll() { vidsOn = false; for (const k in VID) if (!VID[k].paused) VID[k].pause(); }
 const isV = i => i instanceof HTMLVideoElement;
 const ok = i => isV(i) ? i.readyState >= 2 : i.complete && i.naturalWidth > 0;
 const dims = i => isV(i) ? [i.videoWidth, i.videoHeight] : [i.naturalWidth, i.naturalHeight];

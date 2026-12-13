@@ -36,6 +36,7 @@ No VR, no QR, no AR.
 - First-person walk collides with `SEGS` (walls) and `OBST` (pillar, tables, plinths, totem); update them if the layout changes Visitors are added to `OBST` too, so keep the walk start (`startFP`) clear of them; a walker inside an obstacle may always move out. Arrow keys walk in Walk mode; in the tour, left/right arrows step through the stops otherwise.
 - Inside the room (a stop, the auto tour or the walk) an Exit room button (`.r3exit`, injected by room3d.js, top centre at `--r3exit-top`) and the Esc key go back to the whole room (`exitRoom`).
 - When a stop is open, the subject stays centred between the list and the panel (camera.setViewOffset).
+- Speed: index.html imports room3d.js only when the visitor nears #dive (or opens #journey). room3d.js renders and plays its screen videos only while it is on screen and the tab is open (`onScreen`, `playAll`/`pauseAll`), redraws shadows every third frame, and steps quality down by itself on slow machines (`adapt`: pixel ratio, floor reflection every other frame, then no shadows). Keep images as ~75% quality progressive JPEGs.
 - Test at 100% browser zoom on a ~1875 px wide screen. Things that look oversized are too big.
 - Bump the `?v=` on the room3d.js, lever3d.js and data.js imports in index.html and tour.html when they change, so browsers drop their cached copy.
 - Run: `python3 -m http.server 8765` in this folder, open http://localhost:8765

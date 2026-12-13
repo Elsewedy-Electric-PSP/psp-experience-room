@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, liveTex, PROG, PRJS, updateLive, playAll } from './content.js?v=24';
+import { S, liveTex, PROG, PRJS, updateLive, playAll, pauseAll } from './content.js?v=25';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -19,11 +19,11 @@ const TOUR = host.dataset.tour === '1'; // full-screen tour page: wheel zoom, pa
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; // the shadows are redrawn every few frames (frame())
 wrap.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#05070A');
@@ -1110,6 +1110,23 @@ function glideOff() { if (!glideOn) return; glideOn = false; controls.enabled = 
 
 // ---------- loop ----------
 const clock = new THREE.Clock(); const tmp = new THREE.Vector3(); let running = false;
+// Quality steps down by itself on a slow machine (never back up, so it does not flicker between levels):
+// 1 sharper pixels off, 2 the floor reflection every other frame and fewer pixels, 3 no shadows.
+const Q = { f: 0, t: 0, last: 0, sum: 0, n: 0, wait: 0 };
+const PR = [Math.min(devicePixelRatio || 1, 1.25), 1, 0.85, 0.75];
+function adapt() {
+  const now = performance.now(), d = Q.last ? now - Q.last : 0; Q.last = now;
+  if (!d || d > 250) { Q.sum = Q.n = 0; return; } // first frame back, or the tab was away
+  if (Q.wait > 0) { Q.wait--; return; }           // let a step settle (shaders compile) before judging again
+  Q.sum += d; Q.n++;
+  if (Q.n < 90) return;
+  const avg = Q.sum / Q.n; Q.sum = Q.n = 0;
+  if (avg < 25 || Q.t >= 3) return; // ~40 fps or better: keep the look
+  Q.t++; Q.wait = 60;
+  if (PR[Q.t] < renderer.getPixelRatio()) { renderer.setPixelRatio(PR[Q.t]); composer.setPixelRatio(PR[Q.t]); resize(); }
+  if (Q.t >= 3) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+}
+{ const rb = mirror.onBeforeRender; mirror.onBeforeRender = function (...a) { if (Q.t >= 2 && Q.f % 2) return; rb.apply(this, a); }; }
 function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(Math.round(w / 2), Math.round(h / 2)); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(wrap); resize();
 const MU = THREE.MathUtils;
@@ -1233,11 +1250,16 @@ function frame() {
   place($('lbE'), 9, 0.1, 1.55, pinsOn); place($('lbX'), 7.6, 0.1, 1.0, pinsOn); place($('lbL'), 9, 0.1, 0.2, pinsOn);
   { const v = !PW.on && PW.tgt === 0 && mode !== 'top' && !tw; place(PW.label, 7.75, 2.7, 3.15, v); PW.label.style.pointerEvents = v ? '' : 'none'; }
   updateLive(now);
+  if (++Q.f % 3 === 1) renderer.shadowMap.needsUpdate = true; // shadows: visitors move slowly, so every third frame is enough
   composer.render();
+  adapt();
   placePlate(Wf, Hf, lr, pr);
 }
 host.addEventListener('pointerdown', playAll); // starts the screen videos if autoplay was blocked
-new IntersectionObserver(es => es.forEach(e => { running = e.isIntersecting; if (running) { clock.getDelta(); frame(); } }), { threshold: 0.05 }).observe(host);
+const onScreen = () => { const v = vis3 && !document.hidden; if (v === running) return; running = v; if (running) { clock.getDelta(); playAll(); frame(); } else pauseAll(); };
+let vis3 = false; // render, and play the screen videos, only while the room is on screen and the tab is open
+new IntersectionObserver(es => es.forEach(e => { vis3 = e.isIntersecting; onScreen(); }), { threshold: 0.05 }).observe(host);
+document.addEventListener('visibilitychange', onScreen);
 let intro = false;
 new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !intro) { intro = true; if (mode === 'over') tweenTo(...overView(), 2.6); } }), { threshold: 0.4 }).observe(host);
 setModeBtns(); prepClay();

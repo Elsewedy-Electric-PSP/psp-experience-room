@@ -616,7 +616,8 @@ function scramble(el) { const fin = el.textContent; if (!/^[\x20-\x7e·’&;]+$/
 new MutationObserver(ms => ms.forEach(m => { const el = m.target; if (el.classList.contains('k') && el.classList.contains('in') && !el.dataset.done) { el.dataset.done = 1; scramble(el); } })).observe(document.body, { subtree: true, attributeFilter: ['class'] });
 // marquee bands: drift on their own, push harder with the scroll, lean with its speed
 const BAND = `<span>Power in Motion</span><i>✦</i><span class="o">Behind every light</span><i>✦</i><span class="ar">ورا كل نور</span><i>✦</i><span class="o">there’s Elsewedy</span><i>✦</i>`;
-const bands = ['trk1', 'trk2'].map((id, k) => { const t = $(id); t.innerHTML = BAND.repeat(4); return { t, dir: k ? 1 : -1, x: 0 }; });
+const bands = ['trk1', 'trk2'].map((id, k) => { const t = $(id); t.innerHTML = BAND.repeat(4); return { t, dir: k ? 1 : -1, x: 0, on: true }; });
+{ const bo = new IntersectionObserver(es => es.forEach(e => bands.find(b => b.t === e.target).on = e.isIntersecting)); bands.forEach(b => bo.observe(b.t)); } // marquees move only when seen
 let vel = 0, prevY = scrollY;
 // soft light that follows the cursor
 const G = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2 };
@@ -712,11 +713,13 @@ const par = [...document.querySelectorAll('[data-par]')];
 let lastY = -1;
 function frame() {
   if (!reduce) requestAnimationFrame(frame);
-  if (S.drive) { S.y += (S.t - S.y) * .1; if (Math.abs(S.t - S.y) < .5) { S.y = S.t; S.drive = false; } scrollTo(0, S.y); }
+  const fn = performance.now(), fdt = Math.min(.05, (fn - (frame.t || fn)) / 1000) || 1 / 60; frame.t = fn;
+  // wheel smooth-scroll: the same feel at any frame rate, a little quicker than before
+  if (S.drive) { S.y += (S.t - S.y) * (1 - Math.exp(-fdt * 11)); if (Math.abs(S.t - S.y) < .5) { S.y = S.t; S.drive = false; } scrollTo(0, S.y); }
   const y = scrollY, vh = innerHeight;
   drawSparks();
   vel += ((y - prevY) - vel) * .12; prevY = y;
-  if (!reduce) for (const b of bands) { const w = b.t.scrollWidth / 4; b.x = (b.x + b.dir * (.6 + Math.abs(vel) * .35)) % w; b.t.style.transform = `translateX(${(b.dir < 0 ? b.x : b.x - w).toFixed(1)}px) skewX(${clamp(-vel * .25, -12, 12).toFixed(2)}deg)`; }
+  if (!reduce) for (const b of bands) { if (!b.on) continue; const w = b.t.scrollWidth / 4; b.x = (b.x + b.dir * (.6 + Math.abs(vel) * .35)) % w; b.t.style.transform = `translateX(${(b.dir < 0 ? b.x : b.x - w).toFixed(1)}px) skewX(${clamp(-vel * .25, -12, 12).toFixed(2)}deg)`; }
   G.x += (G.tx - G.x) * .08; G.y += (G.ty - G.y) * .08; $('glow').style.transform = `translate(${G.x.toFixed(0)}px,${G.y.toFixed(0)}px)`;
   if (y === lastY && lever.shown === lever.p) return; lastY = y;
   { const r = $('lit').getBoundingClientRect(), k = clamp((vh * .8 - r.top) / (vh * .55)); litW.forEach((w, i) => w.classList.toggle('lit', i < k * litW.length)); }
@@ -736,7 +739,12 @@ function frame() {
 if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', frame, { passive: true }); frame(); }
 }
 </script>
-<script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=29").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./lever3d.js?v=19").catch(e => console.error(e));</script>
+<script type="module">
+// The 3D room (and its videos and textures) loads only when the visitor gets near it, so the top of the page stays light.
+const load3d = () => { if (load3d.done) return; load3d.done = true; import("./room3d.js?v=30").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); }); };
+if (location.hash === '#journey' || location.hash === '#dive') load3d();
+else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load3d(); } }, { rootMargin: '250% 0px' }).observe(document.getElementById('dive'));
+</script>
 </body>
 </html>

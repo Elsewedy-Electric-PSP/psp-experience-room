@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const host = document.getElementById('lever');
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.3; r.outputColorSpace = THREE.SRGBColorSpace;
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 r.domElement.className = 'lv3'; host.prepend(r.domElement); host.classList.add('gl');

@@ -382,7 +382,7 @@ window.PSP_panel = k => { const x = X[k - 1];
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
 const close = () => body.classList.remove('intro');
-import('./room3d.js?v=29').then(() => {
+import('./room3d.js?v=30').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };
