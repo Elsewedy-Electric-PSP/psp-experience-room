@@ -209,6 +209,26 @@ P.wall = (c, W, H) => {
   txt(c, '58 projects · 16 countries', W * 0.96, H * 0.93, H * 0.038, '#d5dde3', 500, 'right');
 };
 
+// 10 · AI photobooth: live view → 3-2-1 → flash → AI places you in a PSP project → printing (a 12 s cycle)
+P.booth = (c, W, H) => {
+  const T = 12, t = S.t % T, ph = 'c_booth_photo';
+  c.fillStyle = '#05080d'; c.fillRect(0, 0, W, H);
+  if (t < 7) { // live camera view (mirrored)
+    c.save(); c.translate(W, 0); c.scale(-1, 1); cover(c, ph, [.03, .02, .94, .86], 0, 0, W, H, 1.0 + 0.01 * Math.sin(S.t * 2)); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; const m = W * 0.08, L = W * 0.1;
+    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, sx, sy]) => { c.beginPath(); c.moveTo(x, y + sy * L); c.lineTo(x, y); c.lineTo(x + sx * L, y); c.stroke(); });
+    if (t < 4) { c.fillStyle = 'rgba(5,8,13,.65)'; c.fillRect(0, H * 0.84, W, H * 0.16); txt(c, 'Strike a pose', W / 2, H * 0.905, W * 0.08, '#fff', 700, 'center'); txt(c, 'stand on the light', W / 2, H * 0.95, W * 0.05, AMB, 500, 'center'); }
+    else { const n = 3 - Math.floor(t - 4); txt(c, String(n), W / 2, H * 0.6, W * 0.42, `rgba(242,177,75,${1 - (t - 4) % 1 * 0.6})`, 700, 'center'); }
+    txt(c, '● LIVE', W * 0.1, W * 0.17, W * 0.05, '#ff5a4e', 700);
+  } else { // the AI result in its gold frame
+    cover(c, ph, [0, 0, 1, 1], 0, 0, W, H);
+    txt(c, 'Behind every light,', W / 2, H * 0.925, W * 0.062, '#fff', 600, 'center');
+    txt(c, "there's Elsewedy", W / 2, H * 0.965, W * 0.068, AMB, 700, 'center');
+    if (t > 9) { c.fillStyle = 'rgba(5,8,13,.75)'; rr(c, W * 0.2, H * 0.04, W * 0.6, W * 0.09, 10); c.fill(); txt(c, 'Printing your photo…', W / 2, H * 0.04 + W * 0.062, W * 0.045, '#cfe6ff', 500, 'center'); }
+    const fl = 1 - seg(t, 7, 7.6); if (fl > 0) { c.fillStyle = `rgba(255,255,255,${fl})`; c.fillRect(0, 0, W, H); }
+  }
+};
+
 // ---------- factory ----------
 const live = [];
 export function liveTex(draw, wpx, hpx) {

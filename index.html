@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power in Motion — PSP Experience Room</title>
-<meta name="claude:search" content="A cinematic scroll-story website for an exhibition room concept for an energy engineering company. It opens on a dark wall with a silver power switch; scrolling pulls the switch, with sound, and the whole site lights up. It then tells the client, the insight, the idea and the rationale, shows the room plan, walks through nine experiences with parallax renders, the technology split and an interactive 3D model. Dark, warm amber light and brass, like a premium brand story or architecture studio site.">
+<meta name="claude:search" content="A cinematic scroll-story website for an exhibition room concept for an energy engineering company. It opens on a dark wall with a silver power switch; scrolling pulls the switch, with sound, and the whole site lights up. It then tells the client, the insight, the idea and the rationale, shows the room plan, walks through ten experiences with parallax renders, the technology split and an interactive 3D model. Dark, warm amber light and brass, like a premium brand story or architecture studio site.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07090C;--ink:#F1F3F5;--dim:#8D98A3;--line:#1C242D;--amb:#5AAEFF;--blu:#4CB3E6}
@@ -172,6 +172,7 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 .x3bar .all:hover{background:rgba(255,255,255,.08)}
 .x3card{position:absolute;right:max(24px,calc(50% - 640px));top:84px;max-height:calc(100% - 200px);z-index:3;width:min(380px,calc(100vw - 48px));overflow:auto;padding:26px 26px 22px;border-radius:20px;background:rgba(9,13,19,.86);border:1px solid rgba(140,200,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 70px #000a;transition:opacity .4s,transform .4s}
 .x3card[hidden]{display:block;opacity:0;transform:translateY(12px);pointer-events:none}
+.x3card .sv{display:block;width:100%;max-height:34vh;object-fit:cover;border-radius:12px;margin:10px 0 4px;background:#05080d}
 .x3card .n{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8CC8FF}
 .x3card h3{font-size:clamp(26px,2.2vw,34px);margin:10px 0 6px;line-height:1.05}
 .x3card .q{color:#9fb1c3;font-size:15px;margin-bottom:14px}
@@ -380,11 +381,11 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 <section class="sec" id="room">
  <div class="w">
   <p class="k rv">The room</p>
-  <h2 data-split class="big rv" style="margin-top:18px;max-width:16ch">One room. One route. Nine moments.</h2>
+  <h2 data-split class="big rv" style="margin-top:18px;max-width:16ch">One room. One route. Ten moments.</h2>
   <div class="room">
    <div class="plan rv" id="bigplan"></div>
    <div>
-    <p class="lead rv">An L-shaped room of about 70 m² in Building 19, lined with LED along its west side. Visitors come in from the lobby, follow the trail of light through nine experiences, and leave from Room B, beside the project screen, back into the lobby.</p>
+    <p class="lead rv">An L-shaped room of about 70 m² in Building 19, lined with LED along its west side. Visitors come in from the lobby, follow the trail of light through ten experiences, and leave from Room B, beside the project screen, back into the lobby.</p>
     <div class="facts rv"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
    </div>
   </div>
@@ -469,7 +470,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </main>
 <footer><span>Experience concept for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
 
-<script src="data.js?v=19"></script>
+<script src="data.js?v=20"></script>
 <script>
 {
 const X = window.PSP_X, $ = id => document.getElementById(id), body = document.body;
@@ -554,7 +555,7 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
 // ---------------- plan drawing (same plan as the 3D model; metres, x east, z south) ----------------
 const WALLS = [[0,0,0,7.35],[0,0,7,0],[7,0,7,0.2],[7,2,8.2,2],[9.8,2,10.45,2],[10.45,2,10.45,7.35],[0,7.35,10.45,7.35],[3.3,3.65,7,3.65],[7,1.8,7,3.65]];
-const HOT = [[7.75,3.15],[10.1,2.85],[5.4,6.95],[4.4,6.0],[5.2,4.1],[2.75,3.43],[2.8,1.38],[5.2,1.44],[4.1,0.4]];
+const HOT = [[7.75,3.15],[10.1,2.85],[5.4,6.95],[4.4,6.0],[5.2,4.1],[2.75,3.43],[2.8,1.38],[5.2,1.44],[4.1,0.4],[6.15,2.75]];
 const ROUTE = [[9,-.6],[9,2.6],[9,4.8],[8,5.6],[1.3,5.6],[1.3,2.8],[6.0,2.8],[6.3,1.0],[7.6,1.0],[8.6,0.9]];
 function planSVG({ labels = false, P = 0.7 } = {}) {
   const L = a => a.map(([x, z]) => `${x},${z}`).join(' ');
@@ -562,7 +563,7 @@ function planSVG({ labels = false, P = 0.7 } = {}) {
   s += `<rect x="7" y="-1.1" width="3.45" height="3.1" fill="none" stroke="#a9a49a" stroke-width=".03" stroke-dasharray=".12 .1"/>`;
   s += `<polygon points="${L([[0,0],[7,0],[7,2],[10.45,2],[10.45,7.35],[0,7.35]])}" fill="#fff" fill-opacity=".6"/>`;
   s += [[1.3,0,5.6,.12],[.1,7.23,10.2,.12],[10.33,2.28,.12,1.2],[7,2.1,.12,1.45],[0,.16,.12,7.0],[3.85,3.73,2.7,.1]].map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#2F7DB3"/>`).join('');
-  s += [[3.7,3.76,3.01,.7,.32],[3.7,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".025"/>`).join('');
+  s += [[3.7,3.76,3.01,.7,.32],[3.7,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04],[6.44,2.38,.36,.74,.05]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".025"/>`).join('');
   s += `<circle cx="2.8" cy="1.38" r=".82" fill="#e8ecf1" stroke="#8d96a3" stroke-width=".03"/><rect x="2.02" y="2.97" width="1.46" height=".91" rx=".06" fill="#2F7DB3" fill-opacity=".85"/>`;
   s += WALLS.map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#16181B" stroke-width=".16" stroke-linecap="square"/>`).join('');
   s += `<polyline points="${L(ROUTE)}" fill="none" stroke="#3E9BFF" stroke-width=".08" stroke-dasharray=".22 .14" stroke-linejoin="round"/>`;
@@ -633,7 +634,7 @@ function show(k) { // update the bar and the card for stop k (0 = the whole room
   $('x3card').hidden = !on;
   if (!on) return;
   $('x3n').textContent = `Stop ${k} of ${N}`; $('x3t').textContent = x[1];
-  $('x3card').innerHTML = `<button class="x" aria-label="Close">×</button><p class="n">Stop ${String(k).padStart(2, '0')} / ${String(N).padStart(2, '0')}</p><h3>${x[1]}</h3><p class="q">${x[2]}</p><p class="d">${x[3]}</p>${(window.PSP_ITEMS || {})[k] ? `<div class="x3items" id="x3items">${itemsHTML(k, window.__r3 ? __r3.item5() : 0)}</div>` : ''}<ol>${x[4].map(t => `<li>${t}</li>`).join('')}</ol><dl class="x3need"><div><dt>Software</dt><dd>${x[5]}</dd></div><div><dt>Hardware</dt><dd>${x[6]}</dd></div></dl>`;
+  $('x3card').innerHTML = `<button class="x" aria-label="Close">×</button><p class="n">Stop ${String(k).padStart(2, '0')} / ${String(N).padStart(2, '0')}</p><h3>${x[1]}</h3>${x[10] ? `<video class="sv" src="vid/${x[10]}.mp4" poster="img/${x[0]}.jpg" autoplay muted loop playsinline></video>` : ''}<p class="q">${x[2]}</p><p class="d">${x[3]}</p>${(window.PSP_ITEMS || {})[k] ? `<div class="x3items" id="x3items">${itemsHTML(k, window.__r3 ? __r3.item5() : 0)}</div>` : ''}<ol>${x[4].map(t => `<li>${t}</li>`).join('')}</ol><dl class="x3need"><div><dt>Software</dt><dd>${x[5]}</dd></div><div><dt>Hardware</dt><dd>${x[6]}</dd></div></dl>`;
 }
 // stop 5: the bench presents one product at a time; the card follows it, and a tab picks one
 function itemsHTML(k, i) { const L = (window.PSP_ITEMS || {})[k]; if (!L) return ''; const it = L[Math.max(0, i)];
@@ -736,6 +737,6 @@ if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', fra
 }
 </script>
 <script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=27").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./room3d.js?v=28").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, liveTex, PROG, PRJS, updateLive, playAll } from './content.js?v=23';
+import { S, liveTex, PROG, PRJS, updateLive, playAll } from './content.js?v=24';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -443,6 +443,35 @@ lambda(() => {
   const pm = new THREE.Mesh(new THREE.CircleGeometry(0.92, 96), pmM); pm.rotation.x = -Math.PI / 2; pm.position.y = Y + 0.009; pm.userData.noPick = true; LG.add(pm);
 });
 
+// ---------- Stop 10: the AI photobooth, on the x=7 wall beside the exit, next to the project screen ----------
+// A slim black totem: ring light and camera, a portrait screen (live view → 3-2-1 → flash → the AI photo), a lit printer
+// slot that prints the photo. The visitor stands on a soft ring of light on the floor in front of it.
+const booth = { card: null, ring: null };
+lambda(() => {
+  const g = new THREE.Group(); g.position.set(6.62, 0, 2.75); g.rotation.y = -Math.PI / 2; scene.add(g); addTo(10, g); // faces west, into the room
+  const body = new THREE.MeshStandardMaterial({ color: '#0b0d10', roughness: 0.35, metalness: 0.5 });
+  const edge = new THREE.MeshBasicMaterial({ color: col(1.05, 0.74, 0.36), toneMapped: false });
+  box(0.74, 0.07, 0.36, M.bezel, 0, 0.035, 0, g); // base
+  const sh = new THREE.Shape(), w = 0.31, h = 2.0, rr = 0.06; // the rounded totem
+  sh.moveTo(-w, 0); sh.lineTo(w, 0); sh.lineTo(w, h - rr); sh.quadraticCurveTo(w, h, w - rr, h); sh.lineTo(-w + rr, h); sh.quadraticCurveTo(-w, h, -w, h - rr); sh.lineTo(-w, 0);
+  const tot = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }), body); tot.position.set(0, 0.07, -0.12); g.add(tot);
+  [-0.314, 0.314].forEach(x => box(0.006, 1.9, 0.006, edge, x, 1.02, 0.087, g)); // warm edge lines, just proud of the face
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 12, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.15, 1.1), toneMapped: false })); ring.position.set(0, 1.83, 0.085); g.add(ring); booth.ring = ring; // ring light
+  const lens = cyl(0.05, 0.05, 0.03, M.bezel, 0, 1.83, 0.085, g, 24); lens.rotation.x = Math.PI / 2;
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.032, 24), new THREE.MeshStandardMaterial({ color: '#0a2a44', roughness: 0.05, metalness: 0.9 })); glass.position.set(0, 1.83, 0.101); g.add(glass);
+  box(0.5, 0.86, 0.01, M.bezel, 0, 1.24, 0.082, g); // the portrait screen
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.47, 0.83), powered(new THREE.MeshBasicMaterial({ map: liveTex(PROG.booth, 360, 640), toneMapped: false, color: new THREE.Color(0.92, 0.92, 0.92) }), 0.92)); s.position.set(0, 1.24, 0.088); g.add(s);
+  box(0.24, 0.03, 0.03, M.led, 0, 0.72, 0.09, g); // the printer slot, lit blue
+  const pt = loader.load('img/c_booth_photo.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.repeat.set(1, 0.88); pt.offset.set(0, 0.12);
+  const card = new THREE.Group(); card.position.set(0, 0.71, 0.1); g.add(card); // the printed photo slides out
+  box(0.17, 0.2, 0.003, new THREE.MeshStandardMaterial({ color: '#f2f2f0', roughness: 0.6 }), 0, -0.1, 0, card);
+  const cp = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.16), new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, color: new THREE.Color(0.85, 0.85, 0.85) })); cp.position.set(0, -0.09, 0.002); card.add(cp);
+  booth.card = card;
+  // where the visitor stands: a thin, soft ring of warm light, kept subtle
+  const mark = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.432, 72), new THREE.MeshBasicMaterial({ color: new THREE.Color('#F2B14B'), transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false }));
+  mark.rotation.x = -Math.PI / 2; mark.position.set(5.75, 0.006, 2.75); mark.userData.noPick = true; scene.add(mark); booth.mark = mark;
+});
+
 // ---------- Stop 8: the project touchscreen, a curved white console beside the model ----------
 // A visitor's tap every 9 s (or a click on the console in the 3D) chooses the project; the wall screen (stop 9) plays it.
 const pick8 = { lock: 0, auto: -1 };
@@ -537,7 +566,7 @@ const spots = [], SPOT = 1.4; // weak, small, soft pools: the screens stay the b
 const hemi = new THREE.HemisphereLight('#d9e6ff', '#0b1324', 0.8); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#e8f0ff', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
-[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.38], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
+[[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.38], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4], [6.05, 2.75]].forEach(([x, z]) => {
   const s = new THREE.SpotLight('#eef4ff', SPOT, 4.2, 0.3, 0.9, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
@@ -663,8 +692,9 @@ const VIEWS = {
   7: [[4.55, 2.4, 3.05], [2.8, 0.95, 1.38]], // looking down onto the projection-mapped landscape
   8: [[6.3, 1.9, 3.15], [5.1, 0.85, 1.25]],
   9: [[4.1, 1.7, 3.35], [4.1, 1.65, 0]],
+  10: [[3.85, 1.6, 2.65], [6.6, 1.15, 2.75]],
 };
-const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.38], 8: [5.2, 1.4, 1.44], 9: [4.1, 3.05, 0.1] };
+const HOT = { 1: [7.75, 2.0, 3.15], 2: [10.3, 2.95, 2.85], 3: [5.4, 3.05, 7.2], 4: [4.4, 0.15, 6.0], 5: [5.2, 1.75, 4.1], 6: [2.75, 3.4, 3.43], 7: [2.8, 1.35, 1.38], 8: [5.2, 1.4, 1.44], 9: [4.1, 3.05, 0.1], 10: [6.6, 2.3, 2.75] };
 const OVER = [[14, 11.5, 14.5], [5.6, 0, 3.9]], narrowK = () => camera.aspect < 1.2 ? Math.min(2.4, 1.02 / camera.aspect) : 1,
   overView = () => [new THREE.Vector3(...OVER[0]).sub(C).multiplyScalar(narrowK()).add(C).toArray(), OVER[1]], // pull back on tall phone screens
   TOP = [[5.2, 56, 3.45], [5.2, 0, 3.4], 1.8, 14]; // plan: long lens from high up reads as an orthographic drawing
@@ -741,7 +771,7 @@ function zoom(f) {
 // ---------- walk ----------
 const WP = [[9, -.4], [9, 2.4], [8.9, 4.5], [7.8, 5.35], [5.5, 5.45], [3.2, 5.45], [1.35, 5.2], [1.25, 3.4], [1.5, 2.75], [3.9, 2.75], [5.9, 2.6], [6.35, 1.3], [7.9, 1.0]].map(([x, z]) => new THREE.Vector3(x, 1.62, z));
 const curve = new THREE.CatmullRomCurve3(WP, false, 'centripetal', 0.5); curve.arcLengthDivisions = 2400; // fine steps: even speed round tight corners
-const STOPT = { 1: 0.1, 2: 0.13, 3: 0.33, 4: 0.42, 5: 0.27, 6: 0.55, 7: 0.7, 8: 0.8, 9: 0.9 };
+const STOPT = { 1: 0.1, 2: 0.13, 3: 0.33, 4: 0.42, 5: 0.27, 6: 0.55, 7: 0.7, 8: 0.8, 9: 0.87, 10: 0.94 };
 function stopDist(t) { let best = 1, bd = 1; for (const k in STOPT) { const d = Math.abs(STOPT[k] - t); if (d < bd) { bd = d; best = +k; } } return [best, bd]; }
 function startWalk() {
   const resume = mode === 'walk' && walkT > 0.001 && walkT < 1;
@@ -755,7 +785,7 @@ const WKLABEL = $('bWk').textContent;
 const K = { f: false, b: false, l: false, r: false, tl: false, tr: false, run: false };
 const fp = { yaw: Math.PI / 2, pitch: -0.05, yawT: Math.PI / 2, pitchT: -0.05, pos: new THREE.Vector3(), v: new THREE.Vector3(), turn: 0, bob: 0, push: 0, goal: null, face: null };
 const SEGS = WALLS.map(w => w.slice(0, 4)).concat([[7, -1, 10.45, -1], [10.45, -1, 10.45, 2], [7, -1, 7, 0]]); // walls + lobby edge
-const OBST = [[1.97, 2.92, 3.53, 3.93], [4.58, 1.12, 5.82, 1.76], [3.65, 3.72, 6.76, 4.5], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
+const OBST = [[1.97, 2.92, 3.53, 3.93], [4.58, 1.12, 5.82, 1.76], [3.65, 3.72, 6.76, 4.5], [7.5, 2.95, 8.0, 3.35], [6.4, 2.36, 6.9, 3.14]]; // … and the photobooth // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
 PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
 // design option: the middle wall (z 3.65, x 3.3-7) behind the smart objects can be taken out, with its X-ray screens
 let midWall = true;
@@ -1168,6 +1198,10 @@ function frame() {
   });
   M.city.emissiveIntensity = (0.05 + 0.6 * PM.city) * PW.k; // the model town lights up when the projection show brings it power
   beams7.forEach(b => { b.visible = mode !== 'top' && PW.k > 0.05; b.material.opacity = 0.025 * PW.k; });
+  { const bt = ts % 12; // stop 10: the booth's 12 s cycle (content.js P.booth): pose, 3-2-1, flash, the photo prints
+    if (booth.card) { const k = bt < 9 ? 0 : Math.min(1, (bt - 9) / 1.5); booth.card.scale.y = Math.max(0.01, k); booth.card.visible = bt > 9 && PW.k > 0.5; }
+    if (booth.ring) booth.ring.material.color.setScalar((bt > 7 && bt < 7.4 ? 4 : bt > 4 && bt < 7 ? 1.4 : 1.05) * (0.05 + 0.95 * PW.k));
+    if (booth.mark) booth.mark.material.opacity = 0.45 * PW.k; }
   { const a = Math.floor(ts / 9) % PRJS.length; if (a !== pick8.auto) { pick8.auto = a; if (performance.now() / 1000 > pick8.lock) choose8(a); } } // stop 8 → 9
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
   { // stop 5: the bench presents one product at a time

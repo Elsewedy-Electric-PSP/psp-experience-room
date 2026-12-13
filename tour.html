@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power in Motion — PSP Experience Room</title>
-<meta name="claude:search" content="An interactive architectural presentation of a 70 m² L-shaped exhibition room, built to scale in 3D from its floor plan. Viewers open a cover sheet, then orbit the model, switch between a lit view and a white architectural model, read a measured plan with scale bar and north arrow, take a guided tour along the visitor route or walk through in first person, with a live key plan and a detail sheet for each of nine installations. Like an architecture studio's online walkthrough or virtual showroom.">
+<meta name="claude:search" content="An interactive architectural presentation of a 70 m² L-shaped exhibition room, built to scale in 3D from its floor plan. Viewers open a cover sheet, then orbit the model, switch between a lit view and a white architectural model, read a measured plan with scale bar and north arrow, take a guided tour along the visitor route or walk through in first person, with a live key plan and a detail sheet for each of ten installations. Like an architecture studio's online walkthrough or virtual showroom.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;
@@ -80,6 +80,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cuL);outline-offset
 .seg,.seg button,.opt,#bar>*{flex:none}
 
 /* stop sheet */
+#r3p .sv{display:block;width:100%;border-radius:12px;margin:6px 0 14px;background:#05080d}
 #r3p{position:absolute;top:20px;right:20px;bottom:20px;width:400px;overflow:auto;padding:22px 24px 20px;transform:translateX(calc(100% + 40px));opacity:0;transition:transform .5s var(--ease),opacity .35s;scrollbar-width:thin;z-index:3;background:var(--glass-hi)}
 #r3p.open{transform:none;opacity:1}
 .ph{display:flex;justify-content:space-between;align-items:center}
@@ -290,7 +291,7 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
  <span id="r3hint"></span>
  <div id="scale"><div><div id="sbar"><i></i><i></i><i></i></div><div id="slab"><span>0</span><span>1</span><span>2</span><span>3 m</span></div></div>
   <svg id="north" viewBox="-13 -13 26 26" aria-label="North"><circle r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0-9 4 5 0 2-4 5Z" fill="currentColor"/></svg><b style="font:600 12px 'Space Grotesk'">N</b></div>
- <div id="prog"><span id="pst">Stop 1 of 9</span><div id="track"><b id="tfill"></b></div></div>
+ <div id="prog"><span id="pst">Stop 1 of 10</span><div id="track"><b id="tfill"></b></div></div>
 </div></div>
 <div id="zoom" class="r3z card"><button id="bZi" aria-label="Zoom in">+</button><button id="bZo" aria-label="Zoom out">−</button></div>
 <div class="r3pad" id="r3pad" aria-label="Walk controls"><button data-k="f" aria-label="Walk forward">↑</button><button data-k="tl" aria-label="Turn left">↶</button><button data-k="b" aria-label="Walk back">↓</button><button data-k="tr" aria-label="Turn right">↷</button></div>
@@ -316,7 +317,7 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
   <div class="top"><span class="cap">Elsewedy Electric PSP · Building 19</span><span class="cap">Concept design · December 2026</span></div>
   <h1><i>Power</i><br>in Motion</h1>
   <p class="h2">The PSP Experience Room</p>
-  <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, touch the power switch and follow a trail of blue light through nine experiences, to a round scale model where they choose a project and see it on the screen behind.</p>
+  <p class="lead">One L-shaped room of 70 m², modelled to scale from the architect’s plan. Visitors enter from the lobby, touch the power switch and follow a trail of blue light through ten experiences, past a round scale model and a touchscreen that sends their chosen project to the screen on the wall, to an AI photobooth by the exit.</p>
   <div class="dia" id="dia"></div>
   <div class="facts"><div><b>70 m²</b><span>L-shaped floor</span></div><div><b>3.2 m</b><span>clear height</span></div><div><b>9</b><span>experiences</span></div><div><b>1</b><span>route, entry to exit</span></div></div>
   <div class="go"><button id="gTour">▶ Start the tour</button><button id="gLook">Look around</button></div>
@@ -326,7 +327,7 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
 <div id="r3fail">3D needs WebGL, which this browser has turned off. Try a recent Chrome, Edge or Safari.</div>
 </section>
 
-<script src="data.js?v=19"></script>
+<script src="data.js?v=20"></script>
 <script type="module">
 {
 const $ = id => document.getElementById(id);
@@ -336,7 +337,7 @@ const pad = n => String(n).padStart(2, '0');
 // ---------- plan drawing (SVG), shared by the cover, the key plan and the stop sheet ----------
 // metres; x = east, z = south. Drawn from the same plan data as the 3D model.
 const WALLS = [[0,0,0,7.35],[0,0,7,0],[7,0,7,0.2],[7,2,8.2,2],[9.8,2,10.45,2],[10.45,2,10.45,7.35],[0,7.35,10.45,7.35],[3.3,3.65,7,3.65],[7,1.8,7,3.65]];
-const HOT = {1:[7.75,3.15],2:[10.1,2.85],3:[5.4,6.95],4:[4.4,6.0],5:[5.22,4.12],6:[2.85,3.42],7:[2.65,1.6],8:[5.2,2.15],9:[5.6,0.4]};
+const HOT = {1:[7.75,3.15],2:[10.1,2.85],3:[5.4,6.95],4:[4.4,6.0],5:[5.22,4.12],6:[2.85,3.42],7:[2.65,1.6],8:[5.2,2.15],9:[5.6,0.4],10:[6.15,2.75]};
 let wallOn = true; // design option: middle wall behind the smart objects
 const ROUTE = [[9,-.6],[9,2.6],[9,4.8],[8,5.6],[1.3,5.6],[1.3,2.8],[6.0,2.8],[6.3,1.0],[7.6,1.0],[8.6,0.9]];
 function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = false, pad: P = 0.9 } = {}) {
@@ -348,8 +349,8 @@ function planSVG({ route = true, nums = true, hi = 0, labels = false, cam = fals
   // exhibits: screens (blue), furniture (grey)
   // LED walls and screens: project screen, wall opposite the entrance, host, kiosk screen, left-wall panorama, drawings on the divider
   s += [[1.3,0,5.6,.12],[.1,7.23,10.2,.12],[10.33,2.28,.12,1.2],[7,2.1,.12,1.45],[0,.16,.12,7.0]].concat(wallOn ? [[3.85,3.73,2.7,.1]] : []).map(([x,z,a,b]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" fill="#7DBCE8"/>`).join('');
-  // furniture: product bench, touchscreen console, kiosk
-  s += [[3.7,3.76,3.01,.7,.32],[4.6,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#1b2433" stroke="#9fb3cc" stroke-width=".025"/>`).join('');
+  // furniture: product bench, touchscreen console, kiosk, photobooth
+  s += [[3.7,3.76,3.01,.7,.32],[4.6,1.14,1.2,.6,.26],[7.55,3.0,.4,.3,.04],[6.44,2.38,.36,.74,.05]].map(([x,z,a,b,r]) => `<rect x="${x}" y="${z}" width="${a}" height="${b}" rx="${r}" fill="#1b2433" stroke="#9fb3cc" stroke-width=".025"/>`).join('');
   s += [4.19,5.2,6.22].map(x => `<rect x="${x-.25}" y="3.85" width=".5" height=".44" fill="none" stroke="#9fb3cc" stroke-width=".02"/>`).join('');
   // the circular scale model, the turbine display round the column, the light-trail ring
   s += `<circle cx="2.8" cy="1.38" r=".82" fill="#1b2433" stroke="#9fb3cc" stroke-width=".03"/><circle cx="2.8" cy="1.38" r=".71" fill="none" stroke="#3E9BFF" stroke-width=".02" stroke-opacity=".7"/>`;
@@ -375,13 +376,13 @@ function itemsHTML(k, i) { const L = (window.PSP_ITEMS || {})[k]; if (!L) return
 window.PSP_panel = k => { const x = X[k - 1];
   return `<div class="ph"><span class="no">STOP ${pad(k)}<small>/ ${pad(X.length)}</small></span><button class="x3" id="r3close" aria-label="Close">×</button></div>
   <h2>${x[1]}</h2><p class="q">${x[2]}</p><p class="d">${x[3]}</p>${(window.PSP_ITEMS || {})[k] ? `<div class="x3items" id="r3items">${itemsHTML(k, window.__r3 ? __r3.item5() : 0)}</div>` : ''}
-  <h4>The visitor moment</h4><ol class="steps">${x[4].map(s => `<li>${s}</li>`).join('')}</ol>
+  ${x[10] ? `<video class="sv" src="vid/${x[10]}.mp4" poster="img/${x[0]}.jpg" autoplay muted loop playsinline></video>` : ''}<h4>The visitor moment</h4><ol class="steps">${x[4].map(s => `<li>${s}</li>`).join('')}</ol>
   <h4>What it needs</h4><dl class="spec"><div><dt class="q5"><b>Software</b>and content</dt><dd>${x[5]}</dd></div><div><dt class="qq"><b>Hardware</b>on site</dt><dd>${x[6]}</dd></div></dl>
   <h4>Where in the room</h4>${planSVG({ route: true, hi: k, pad: 0.35 })}
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
 const close = () => body.classList.remove('intro');
-import('./room3d.js?v=27').then(() => {
+import('./room3d.js?v=28').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };
@@ -462,7 +463,7 @@ import('./room3d.js?v=27').then(() => {
     kc.style.display = inside ? '' : 'none';
     if (inside) kc.setAttribute('transform', `translate(${v.x.toFixed(2)} ${v.z.toFixed(2)}) rotate(${(v.yaw * 180 / Math.PI).toFixed(1)})`);
     if (v.mode === 'top') { const d = R.drawing(); $('sbar').style.width = (d.ppm * 3).toFixed(0) + 'px'; $('north').style.transform = `rotate(${d.north}rad)`; }
-    if (v.mode === 'walk') { $('tfill').style.width = (v.walkT * 100).toFixed(1) + '%'; $('pst').textContent = st.sel ? `Stop ${st.sel} of 9 · ${X[st.sel - 1][1]}` : 'Entering from the lobby'; }
+    if (v.mode === 'walk') { $('tfill').style.width = (v.walkT * 100).toFixed(1) + '%'; $('pst').textContent = st.sel ? `Stop ${st.sel} of ${X.length} · ${X[st.sel - 1][1]}` : 'Entering from the lobby'; }
   })();
 }).catch(e => { $('r3fail').style.display = 'grid'; close(); console.error(e); });
 }
