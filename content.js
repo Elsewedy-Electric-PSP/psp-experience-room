@@ -154,30 +154,59 @@ P.map = (c, W, H) => {
   const r = H * (0.12 - 0.04 * ease(Math.min(1, p * 2))); c.strokeStyle = `rgba(242,177,75,${0.8 * a})`; c.lineWidth = 2; c.beginPath(); c.arc(W * 0.62, H * 0.5, r, 0, 7); c.stroke();
 };
 
-// 8 · Project table / touchscreen: the project map; its marker follows the map wall's project
+// 8 → 9 · The project touchscreen and the project screen on the wall are one experience: the project tapped on the
+// touchscreen plays on the wall. S.pj is the chosen project, S.pjAt when it was chosen (room3d.js picks it).
+export const PRJS = [
+  { k: 'POWER', n: 'Power plants', v: 'p1', im: 'c_plant', no: 7, at: [0.3, 0.42] },
+  { k: 'WATER', n: 'Dams and water', v: 'p2', im: 'c_dam', no: 19, at: [0.56, 0.6] },
+  { k: 'GRID', n: 'Transmission lines', v: 'p3', im: 'c_towers', no: 33, at: [0.7, 0.34] },
+  { k: 'CITY', n: 'City networks', v: 'city', im: 'c_city', no: 52, at: [0.44, 0.72] },
+];
+S.pj = 0; S.pjPrev = 0; S.pjAt = -9;
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 P.table = (c, W, H) => {
-  const T = 5, i = Math.floor(S.t / T), p = (S.t % T) / T, n = 1 + (i * 7) % 58;
+  const since = S.t - S.pjAt, cur = PRJS[S.pj];
   c.fillStyle = '#04080d'; c.fillRect(0, 0, W, H);
-  cover(c, 'c_map', [0, 0, 1, 1], 0, 0, W, H, 1.04 + 0.04 * Math.sin(S.t * 0.2));
-  vignette(c, W, H, 0.6);
-  const mx = W * (0.2 + 0.6 * ((i * 0.37) % 1)), my = H * (0.3 + 0.45 * ((i * 0.61) % 1));
-  const r = H * (0.16 - 0.08 * ease(Math.min(1, p * 2))), a = Math.min(1, p * 6, (1 - p) * 6);
-  c.strokeStyle = `rgba(242,177,75,${0.9 * a})`; c.lineWidth = 3; c.beginPath(); c.arc(mx, my, r, 0, 7); c.stroke();
-  c.fillStyle = AMB; c.beginPath(); c.arc(mx, my, 6, 0, 7); c.fill();
-  c.fillStyle = 'rgba(4,8,13,.7)'; c.fillRect(0, 0, W, H * 0.16);
-  txt(c, 'Choose a project', W * 0.04, H * 0.11, H * 0.07, '#e6f2ff', 600);
-  txt(c, `PROJECT ${String(n).padStart(2, '0')} / 58`, W * 0.96, H * 0.11, H * 0.06, AMB, 600, 'right');
+  c.globalAlpha = 0.55; cover(c, 'c_map', [0, 0, 1, 1], 0, 0, W, H * 0.62, 1.04 + 0.04 * Math.sin(S.t * 0.2)); c.globalAlpha = 1;
+  vignette(c, W, H * 0.62, 0.5);
+  // the map pins: the chosen one pulses
+  PRJS.forEach((q, i) => { const x = W * q.at[0], y = H * 0.62 * q.at[1], on = i === S.pj;
+    c.fillStyle = on ? AMB : 'rgba(140,200,255,.7)'; c.beginPath(); c.arc(x, y, on ? 7 : 5, 0, 7); c.fill();
+    if (on) { const r = 10 + ((S.t * 1.2) % 1) * 26; c.strokeStyle = `rgba(242,177,75,${1 - ((S.t * 1.2) % 1)})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } });
+  c.fillStyle = 'rgba(4,8,13,.72)'; c.fillRect(0, 0, W, H * 0.15);
+  txt(c, 'Choose a project', W * 0.03, H * 0.105, H * 0.065, '#e6f2ff', 600);
+  txt(c, 'Plays on the wall screen ▸', W * 0.97, H * 0.1, H * 0.045, '#8CC8FF', 600, 'right');
+  // the four project tiles
+  const n = PRJS.length, g = W * 0.016, tw = (W - g * (n + 1)) / n, ty = H * 0.64, th = H * 0.33;
+  PRJS.forEach((q, i) => { const x = g + i * (tw + g), on = i === S.pj, lift = on ? -H * 0.02 * Math.min(1, since * 4) : 0;
+    c.save(); rr(c, x, ty + lift, tw, th, 10); c.clip(); cover(c, q.im, [0, 0, 1, 1], x, ty + lift, tw, th); c.fillStyle = on ? 'rgba(4,8,13,.25)' : 'rgba(4,8,13,.6)'; c.fillRect(x, ty + lift, tw, th);
+    const gr = c.createLinearGradient(0, ty + th * 0.45, 0, ty + th); gr.addColorStop(0, 'rgba(4,8,13,0)'); gr.addColorStop(1, 'rgba(4,8,13,.9)'); c.fillStyle = gr; c.fillRect(x, ty + lift, tw, th); c.restore();
+    txt(c, q.k, x + 14, ty + lift + th - 44, H * 0.04, on ? AMB : '#8CC8FF', 700); txt(c, q.n, x + 14, ty + lift + th - 14, H * 0.045, '#fff', 600);
+    c.strokeStyle = on ? AMB : 'rgba(140,200,255,.25)'; c.lineWidth = on ? 4 : 1.5; rr(c, x, ty + lift, tw, th, 10); c.stroke();
+    if (on && since < 0.9) { const k = since / 0.9; c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 4; c.beginPath(); c.arc(x + tw / 2, ty + th / 2, 12 + k * 70, 0, 7); c.stroke(); c.fillStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; c.beginPath(); c.arc(x + tw / 2, ty + th / 2, 12, 0, 7); c.fill(); } // the tap
+  });
+  // "sent to the wall" toast
+  const ta = Math.min(1, since * 3, (3 - since) * 2); if (ta > 0) { c.globalAlpha = ta; c.fillStyle = 'rgba(9,20,34,.92)'; rr(c, W * 0.3, H * 0.2, W * 0.4, H * 0.12, 10); c.fill(); c.strokeStyle = 'rgba(140,200,255,.5)'; c.lineWidth = 1.5; c.stroke();
+    txt(c, `${cur.n} → now on the wall screen`, W / 2, H * 0.278, H * 0.045, '#e6f2ff', 600, 'center'); c.globalAlpha = 1; }
 };
 
-// 9 · City wall: dark city, districts switch on when the Living Grid reaches the model city
-P.city = (c, W, H) => {
-  const v = vid('city');
+// 9 · Project screen on the wall: plays the project chosen on the touchscreen, with a crossfade when it changes
+P.wall = (c, W, H) => {
+  const since = S.t - S.pjAt, cur = PRJS[S.pj], prev = PRJS[S.pjPrev], e = ease(clamp(since / 0.9));
   c.fillStyle = '#02040a'; c.fillRect(0, 0, W, H);
-  if (ok(v) && v.duration) { S.cityT = v.currentTime / v.duration; cover(c, v, [0, 0, 1, 1], 0, 0, W, H); }
-  const e = seg(S.cityT || 0, 0.78, 0.9);
-  if (e > 0) { vignette(c, W, H, 0.7 * e); c.globalAlpha = e;
-    txt(c, 'Behind every light,', W / 2, H * 0.8, H * 0.06, '#fff', 600, 'center');
-    txt(c, "there's Elsewedy", W / 2, H * 0.88, H * 0.07, AMB, 700, 'center'); c.globalAlpha = 1; }
+  if (e < 1) cover(c, vid(prev.v), [0, 0, 1, 1], 0, 0, W, H);
+  c.globalAlpha = e; cover(c, vid(cur.v), [0, 0, 1, 1], 0, 0, W, H, 1.06 - 0.06 * e); c.globalAlpha = 1;
+  if (e < 1) { const x = W * e; const g = c.createLinearGradient(x - W * 0.08, 0, x + W * 0.02, 0); g.addColorStop(0, 'rgba(140,200,255,0)'); g.addColorStop(1, 'rgba(140,200,255,.35)'); c.fillStyle = g; c.fillRect(x - W * 0.08, 0, W * 0.1, H); } // a light sweep as the new film comes in
+  vignette(c, W, H, 0.75);
+  const a = clamp((since - 0.4) * 2.5);
+  c.globalAlpha = a;
+  txt(c, `PROJECT ${String(cur.no).padStart(2, '0')} / 58 · ${cur.k}`, W * 0.04, H * 0.11, H * 0.045, AMB, 600);
+  txt(c, cur.n, W * 0.04, H * 0.2, H * 0.085, '#fff', 600);
+  c.globalAlpha = 1;
+  c.fillStyle = 'rgba(9,20,34,.8)'; rr(c, W * 0.74, H * 0.055, W * 0.225, H * 0.075, H * 0.037); c.fill();
+  c.fillStyle = `rgba(140,200,255,${0.55 + 0.45 * Math.sin(S.t * 4)})`; c.beginPath(); c.arc(W * 0.758, H * 0.0925, H * 0.012, 0, 7); c.fill();
+  txt(c, 'Chosen on the touchscreen', W * 0.772, H * 0.106, H * 0.035, '#cfe6ff', 600);
+  txt(c, '58 projects · 16 countries', W * 0.96, H * 0.93, H * 0.038, '#d5dde3', 500, 'right');
 };
 
 // ---------- factory ----------

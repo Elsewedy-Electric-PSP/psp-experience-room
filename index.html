@@ -143,6 +143,8 @@ body.on .post{opacity:1;transform:none;pointer-events:auto}
 
 /* ---------- the 3D room: one screen, one control bar, one info card ---------- */
 #journey{position:relative;height:100vh;height:100svh}
+#room3d{--r3exit-top:96px}
+@media(max-width:900px){#room3d{--r3exit-top:118px}#room3d.r3in .x3wall{display:none}}
 #journey #room3d{position:absolute;inset:0;height:auto;border:0}
 #journey .r3top,#journey .r3z,#journey #r3list,#journey .r3hint,#journey #r3p,#journey #r3plate{display:none!important}
 .x3head{position:absolute;left:max(24px,calc(50% - 640px));top:84px;z-index:3;pointer-events:none;max-width:440px}
@@ -399,7 +401,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
    <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M4 40h14l8-26 8 26h16"/><circle cx="26" cy="14" r="3" fill="#5AAEFF"/></svg>
     <h3>Let the power tell the story.</h3><p>One trail of light runs across the floor from the switch to the project screen. Following it is the route, and every stop is a place the power passes through.</p></div>
    <div><svg class="ic" viewBox="0 0 54 54" fill="none" stroke="#5AAEFF" stroke-width="2"><path d="M6 46V30h8v16M18 46V20h8v26M30 46V26h8v20M42 46V14h6v32"/><path d="M4 46h46"/></svg>
-    <h3>One model, every project.</h3><p>The route ends at a round scale model. Visitors choose a hydro dam, a solar park or a wind farm, and the screen behind shows it to the whole group.</p></div>
+    <h3>One model, every project.</h3><p>The route ends at a round scale model brought to life by projection mapping. Beside it, a touchscreen sends the project a visitor picks to the big screen on the wall, for the whole group.</p></div>
   </div>
  </div>
 </section>
@@ -467,7 +469,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </main>
 <footer><span>Experience concept for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
 
-<script src="data.js?v=18"></script>
+<script src="data.js?v=19"></script>
 <script>
 {
 const X = window.PSP_X, $ = id => document.getElementById(id), body = document.body;
@@ -650,7 +652,7 @@ $('room3d').addEventListener('r3', e => { const d = e.detail; if (d.type === 'se
 addEventListener('keydown', e => { // arrow keys while the room is on screen
   const r = J.getBoundingClientRect(); if (r.top > innerHeight * .5 || r.bottom < innerHeight * .5 || e.target.closest('input,textarea')) return;
   if (window.__r3 && __r3.st().mode === 'fp') { if (/^Arrow| /.test(e.key)) e.preventDefault(); return; } // walking: the keys move the walker, not the page
-  if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(N, cur + 1)); } else if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); go(Math.max(1, cur - 1)); } else if (e.key === 'Escape' && cur) go(0);
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(N, cur + 1)); } else if (e.key === 'ArrowLeft' && cur > 0) { e.preventDefault(); go(Math.max(1, cur - 1)); }
 });
   // ---------- three ways to explore: stop by stop, an automatic tour, or walking freely ----------
 const MS = $('x3modes'), TIP = matchMedia('(pointer:coarse)').matches ? 'Tap a number to open it · swipe to keep scrolling' : $('x3tip').textContent;
@@ -734,6 +736,6 @@ if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', fra
 }
 </script>
 <script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=26").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./room3d.js?v=27").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>

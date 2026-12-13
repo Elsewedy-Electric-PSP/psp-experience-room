@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=22';
+import { S, liveTex, PROG, PRJS, updateLive, playAll } from './content.js?v=23';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -226,8 +226,7 @@ const XR = { 4.22: ['x1', 'TRANSFORMER'], 5.22: ['x2', 'SWITCHGEAR'], 6.22: ['x3
 const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, liveMat(PROG.xray(...XR[x]), 0.7, 1.6, 1.1))); // X-ray screens on the middle wall, one behind each product
 const midScreens = midMats.map(m => m.userData.g);
 // north wall: the project screen behind the scale model, showing the project chosen on the touchscreen
-const PROJ = ['hydro', 'solar', 'wind'];
-screen(9, 4.1, 0, 0, 1, 5.6, 0.45, 2.85, liveMat(PROG.city, 5.6, 2.4, 0.92)); // the city film; its time drives the model city's lights
+screen(9, 4.1, 0, 0, 1, 5.6, 0.45, 2.85, liveMat(PROG.wall, 5.6, 2.4, 0.92)); // plays the project chosen on the touchscreen (stop 8)
 
 // doors: glass sliders with lit frames
 function door(x, z, rotY, mat) {
@@ -343,11 +342,64 @@ lambda(() => {
   strip(X6, Z6, W6 + 0.12, D6 + 0.12); // 2 cm LED strip round the foot
 });
 // ---------- Stop 7: the circular scale model: one model, several projects ----------
+// Its own experience: projection mapping plays a 30 s show on the landscape (a scan, then water, sun, wind, and the
+// power reaching the town). It is not tied to the touchscreen, which drives the project screen on the wall.
+const LINES7 = [[[-0.45, 0.05], [-0.32, -0.12], [-0.12, -0.28], [0.2, 0.0], [0.55, 0.35]], [[0.05, 0.25], [0.3, 0.3], [0.55, 0.35]], [[0.42, -0.3], [0.1, -0.4], [0.2, 0.0], [0.55, 0.3]]];
+const PM = { city: 0 };
+function map7(c, W, H) {
+  const P = (u, v) => [W / 2 + u / 0.92 * W / 2, H / 2 + v / 0.92 * H / 2], t = (performance.now() / 1000) % 30, cl = v => Math.max(0, Math.min(1, v));
+  const fio = (a, b) => cl(Math.min((t - a) / 0.8, (b - t) / 0.8)), lab = (s, u, v, a) => { if (a <= 0) return; const [x, y] = P(u, v); c.globalAlpha = a; c.font = '700 30px "Space Grotesk","Segoe UI",sans-serif'; c.textAlign = 'center'; c.shadowColor = '#3E9BFF'; c.shadowBlur = 18; c.fillStyle = '#e6f4ff'; c.fillText(s, x, y); c.shadowBlur = 0; c.globalAlpha = 1; };
+  c.clearRect(0, 0, W, H); c.lineCap = 'round';
+  c.strokeStyle = 'rgba(80,160,255,.35)'; c.lineWidth = 6; c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 6, 0, 7); c.stroke(); // the projected rim
+  // 1 · scan: a ring of light runs out from the centre and leaves contour lines behind
+  { const a = fio(0, 5.5), k = cl(t / 3.2); if (a > 0) {
+    c.globalAlpha = a * 0.35; c.strokeStyle = '#6fc0ff'; c.lineWidth = 2;
+    for (let i = 1; i < 12; i++) { const r = i / 12 * W * 0.49; if (r > k * W * 0.5) break; c.beginPath(); for (let j = 0; j <= 64; j++) { const q = j / 64 * 6.2832, w = r + Math.sin(q * 3 + i) * 9 + Math.sin(q * 5 - i * 2) * 5; c.lineTo(W / 2 + Math.cos(q) * w, H / 2 + Math.sin(q) * w); } c.stroke(); }
+    if (k < 1) { c.globalAlpha = a * (1 - k); c.strokeStyle = '#bfe6ff'; c.lineWidth = 16; c.beginPath(); c.arc(W / 2, H / 2, k * W * 0.49, 0, 7); c.stroke(); }
+    c.globalAlpha = 1; lab('ONE LANDSCAPE · EVERY PROJECT', 0, 0.62, a * cl((t - 1.5) * 2)); } }
+  // 2 · water: the river flows, the reservoir ripples, the dam lights up
+  { const a = fio(5, 12); if (a > 0) {
+    c.globalAlpha = a; c.strokeStyle = '#59b8ff'; c.lineWidth = 12; c.setLineDash([26, 30]); c.lineDashOffset = -t * 90;
+    c.beginPath(); c.moveTo(...P(-0.92, -0.2)); c.quadraticCurveTo(...P(-0.7, 0.0), ...P(-0.52, 0.06)); c.quadraticCurveTo(...P(-0.35, 0.5), ...P(-0.1, 0.92)); c.stroke(); c.setLineDash([]);
+    const [rx, ry] = P(-0.72, -0.2); for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; c.globalAlpha = a * (1 - k) * 0.8; c.lineWidth = 4; c.beginPath(); c.ellipse(rx, ry, 20 + k * 110, 28 + k * 160, 0.3, 0, 7); c.stroke(); }
+    const [dx, dy] = P(...SITES.hydro), g = c.createRadialGradient(dx, dy, 0, dx, dy, 120); g.addColorStop(0, `rgba(120,200,255,${0.7 * a * (0.75 + 0.25 * Math.sin(t * 5))})`); g.addColorStop(1, 'rgba(120,200,255,0)'); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(dx - 120, dy - 120, 240, 240);
+    lab('HYDRO', SITES.hydro[0], SITES.hydro[1] + 0.25, a); } }
+  // 3 · sun: a warm light sweeps the solar park, the panel rows glint
+  { const a = fio(11.5, 19); if (a > 0) {
+    const [sx, sy] = P(...SITES.solar), k = cl((t - 11.5) / 7), x = sx - 170 + k * 340;
+    const g = c.createRadialGradient(x, sy, 0, x, sy, 150); g.addColorStop(0, `rgba(255,190,90,${0.75 * a})`); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(x - 150, sy - 150, 300, 300);
+    c.globalAlpha = a * 0.6; c.strokeStyle = '#ffd38a'; c.lineWidth = 2; for (let i = 0; i < 7; i++) { const yy = sy - 60 + i * 20; c.beginPath(); c.moveTo(sx - 110, yy); c.lineTo(sx + 110, yy); c.stroke(); }
+    c.globalAlpha = 1; lab('SOLAR', SITES.solar[0], SITES.solar[1] + 0.27, a); } }
+  // 4 · wind: streams of air cross the hills
+  { const a = fio(18.5, 25); if (a > 0) {
+    c.strokeStyle = '#d9efff'; c.lineWidth = 3;
+    for (let i = 0; i < 16; i++) { const y0 = P(0, -0.62 + i * 0.045)[1], ph = (t * 0.35 + i * 0.137) % 1, x0 = W * (0.3 + ph * 0.7);
+      c.globalAlpha = a * 0.7 * Math.sin(ph * Math.PI); c.beginPath(); for (let j = 0; j <= 20; j++) { const x = x0 - 160 + j * 8; c.lineTo(x, y0 + Math.sin(x * 0.02 + i) * 10); } c.stroke(); }
+    c.globalAlpha = 1; lab('WIND', SITES.wind[0], SITES.wind[1] - 0.2, a); } }
+  // 5 · the grid: power runs from every site to the town, and the town lights up
+  { const a = fio(24.5, 30.2) + (t < 0.4 ? cl((0.4 - t) / 0.4) : 0); PM.city = a; if (a > 0) {
+    LINES7.forEach((l, i) => { c.globalAlpha = a; c.strokeStyle = '#7cc6ff'; c.lineWidth = 7; c.beginPath(); l.forEach(([u, v], j) => j ? c.lineTo(...P(u, v)) : c.moveTo(...P(u, v))); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.setLineDash([14, 60]); c.lineDashOffset = -t * 160 - i * 25; c.stroke(); c.setLineDash([]); });
+    const [tx, ty] = P(0.55, 0.38), g = c.createRadialGradient(tx, ty, 0, tx, ty, 140); g.addColorStop(0, `rgba(255,215,140,${0.8 * a})`); g.addColorStop(1, 'rgba(255,215,140,0)'); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(tx - 140, ty - 140, 280, 280);
+    lab('POWER REACHES THE TOWN', 0.1, 0.72, a); } }
+  c.globalAlpha = 1;
+}
+// two compact projectors on the ceiling, either side of the light disc, each with a faint beam onto the model
+const beams7 = [];
+lambda(() => {
+  const bm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.75, 1.0), transparent: true, opacity: 0.025, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  [-1, 1].forEach(sx => {
+    const px = 2.8 + sx * 1.55, py = H - 0.2, pz = 1.38, g = new THREE.Group(); g.position.set(px, py, pz); scene.add(g); addTo(7, g);
+    box(0.3, 0.12, 0.34, M.bezel, 0, 0, 0, g); cyl(0.012, 0.012, 0.14, M.steel, 0, 0.13, 0, g, 8);
+    const from = new THREE.Vector3(px - sx * 0.15, py - 0.04, pz), to = new THREE.Vector3(2.8, 0.88, 1.38), d = from.clone().sub(to), L = d.length();
+    const lens = cyl(0.045, 0.045, 0.05, M.glass, 0, 0, 0, scene, 20); lens.position.copy(from); lens.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); lens.userData.noPick = true;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.62, L, 48, 1, true), bm); b.position.copy(from).add(to).multiplyScalar(0.5); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); b.userData.noPick = true; scene.add(b); beams7.push(b);
+  });
+});
 const LG = new THREE.Group(); LG.position.set(2.8, 0, 1.38); LG.scale.set(0.85, 1, 0.85); scene.add(LG); addTo(7, LG); // r 0.82: leaves a walkway between the model and the turbine display
 const glow = [];
 const cityBlocks = [];
 const SITES = { hydro: [-0.5, 0.05], solar: [0.05, 0.25], wind: [0.42, -0.3] };
-let goldRing = null;
 lambda(() => {
   const V = (a, b) => new THREE.Vector2(a, b), Y = 0.86;
   const bowl = new THREE.Mesh(new THREE.LatheGeometry([V(0, 0.07), V(0.62, 0.07), V(0.7, 0.1), V(0.8, 0.36), V(0.9, 0.7), V(0.95, 0.82), V(0.96, Y), V(0.9, Y), V(0, Y)], 96), M.counter); LG.add(bowl);
@@ -382,15 +434,19 @@ lambda(() => {
   for (let i = 0; i < 110; i++) { const a = Math.random() * 6.283, r = 0.15 + Math.random() * 0.72, u = Math.cos(a) * r, v = Math.sin(a) * r; if (Object.values(SITES).some(([su, sv]) => Math.hypot(u - su, v - sv) < 0.2) || (u > 0.4 && v > 0.3)) continue; const hh = 0.025 + Math.random() * 0.03; const t = new THREE.Mesh(new THREE.ConeGeometry(0.012, hh, 7), leaf); t.position.set(u, Y + hh / 2, v); LG.add(t); }
   // energy lines from every site to the town, with pulses running along them
   const v3 = (u, v, y = Y + 0.012) => new THREE.Vector3(u, y, v);
-  [[v3(-0.45, 0.05), v3(-0.32, -0.12), v3(-0.12, -0.28), v3(0.2, 0.0), v3(0.55, 0.35)], [v3(0.05, 0.25), v3(0.3, 0.3), v3(0.55, 0.35)], [v3(0.42, -0.3), v3(0.1, -0.4), v3(0.2, 0.0), v3(0.55, 0.3)]].forEach((pts, i) => {
+  LINES7.map(l => l.map(([u, v]) => v3(u, v))).forEach((pts, i) => {
     const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.3); LG.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.004, 6, false), M.amber));
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 12), new THREE.MeshBasicMaterial({ color: col(1.8, 2.6, 3.2), toneMapped: false })); LG.add(dot); glow.push({ curve, dot, ph: i / 3 });
   });
-  goldRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.008, 8, 72), M.gold); goldRing.rotation.x = Math.PI / 2; goldRing.position.set(SITES.hydro[0], Y + 0.03, SITES.hydro[1]); LG.add(goldRing);
+  // projection mapping: the show painted onto the landscape from the two ceiling projectors
+  const pmM = powered(new THREE.MeshBasicMaterial({ map: liveTex(map7, 1024, 1024), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const pm = new THREE.Mesh(new THREE.CircleGeometry(0.92, 96), pmM); pm.rotation.x = -Math.PI / 2; pm.position.y = Y + 0.009; pm.userData.noPick = true; LG.add(pm);
 });
 
 // ---------- Stop 8: the project touchscreen, a curved white console beside the model ----------
-let projOn = 0;
+// A visitor's tap every 9 s (or a click on the console in the 3D) chooses the project; the wall screen (stop 9) plays it.
+const pick8 = { lock: 0, auto: -1 };
+function choose8(i, hold = 0) { if (hold) pick8.lock = performance.now() / 1000 + hold; if (i === S.pj) return; S.pjPrev = S.pj; S.pj = i; S.pjAt = S.t; host.dispatchEvent(new CustomEvent('r3', { detail: { type: 'project', k: 8, i, name: PRJS[i].n } })); }
 lambda(() => {
   const g = new THREE.Group(); g.position.set(5.2, 0, 1.44); scene.add(g); addTo(8, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.26), 0, 0.08, M.bezel, g); slab(rrect(-0.62, -0.32, 0.62, 0.32, 0.28), 0.0, 0.015, M.led, g);
@@ -604,7 +660,7 @@ const VIEWS = {
   4: [[9.8, 3.0, 6.9], [3.6, 0, 4.6]],
   5: [[5.2, 1.85, 6.9], [5.2, 1.0, 4.1]],
   6: [[5.2, 1.7, 6.7], [2.75, 1.55, 3.43]],
-  7: [[4.9, 1.45, 3.4], [2.8, 1.85, 1.3]],
+  7: [[4.55, 2.4, 3.05], [2.8, 0.95, 1.38]], // looking down onto the projection-mapped landscape
   8: [[6.3, 1.9, 3.15], [5.1, 0.85, 1.25]],
   9: [[4.1, 1.7, 3.35], [4.1, 1.65, 0]],
 };
@@ -848,8 +904,33 @@ function fpClick(cx, cy) {
 }
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
 const KDOWN = {}; // when each walk key went down, so a quick tap still moves for a few frames
+// ---------- leave the room: an Exit button (shown while inside: a stop, the tour or the walk) and the Esc key ----------
+const exitB = document.createElement('button'); exitB.type = 'button'; exitB.className = 'r3exit'; exitB.hidden = true;
+exitB.innerHTML = '<span class="x" aria-hidden="true">✕</span><span>Exit room</span><kbd>Esc</kbd>'; exitB.setAttribute('aria-label', 'Exit the room view (Esc)'); host.appendChild(exitB);
+document.head.insertAdjacentHTML('beforeend', `<style>
+.r3exit{all:unset;position:absolute;left:50%;top:var(--r3exit-top,20px);transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:999px;cursor:pointer;
+ background:rgba(9,13,19,.88);border:1px solid rgba(140,200,255,.28);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px Inter,"Segoe UI",sans-serif;color:#eaf3ff;transition:background .2s,border-color .2s,opacity .3s}
+.r3exit[hidden]{display:none}
+.r3exit .x{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e8eef4;color:#07101c;font-size:14px;line-height:1}
+.r3exit kbd{font:600 11px Inter,"Segoe UI",sans-serif;color:#8CC8FF;border:1px solid rgba(140,200,255,.35);border-radius:6px;padding:2px 6px}
+.r3exit:hover{background:rgba(20,32,48,.95);border-color:#8CC8FF}.r3exit:focus-visible{outline:2px solid #8CC8FF;outline-offset:3px}
+@media(pointer:coarse){.r3exit kbd{display:none}}
+</style>`);
+const insideNow = () => walking || mode === 'walk' || mode === 'focus' || mode === 'fp';
+function exitRoom() {
+  if (!insideNow()) return false;
+  stopWalk(); fp.goal = null; for (const k in K) K[k] = false; plateOff = true; plate.classList.remove('on');
+  $('bOv').click(); host.dispatchEvent(new CustomEvent('r3', { detail: { type: 'select', k: 0, mode: 'over' } })); host.dispatchEvent(new CustomEvent('r3', { detail: { type: 'mode', mode: 'over' } }));
+  return true;
+}
+exitB.onclick = exitRoom;
+setInterval(() => { const on = insideNow(); if (exitB.hidden === on) exitB.hidden = !on; host.classList.toggle('r3in', on); }, 150);
 addEventListener('keydown', e => {
   if (e.target.closest?.('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { // Esc leaves the room view, if the room is on screen (and the tour's cover is not up)
+    if (document.body.classList.contains('intro')) return; const r = host.getBoundingClientRect(); if (r.bottom < innerHeight * 0.3 || r.top > innerHeight * 0.7) return;
+    if (exitRoom()) e.preventDefault(); return;
+  }
   const k = KEYMAP[e.code];
   if (mode === 'fp') { if (!k) return; if (!K[k]) KDOWN[k] = performance.now(); K[k] = true; e.preventDefault(); return; }
   // outside the walk, left and right arrows step through the stops in the tour
@@ -910,6 +991,7 @@ function approach(k, hit) {
   const face = hit && hit.root && hit.root.userData.face, dir = face ? new THREE.Vector3(...face).normalize() : c.clone().sub(new THREE.Vector3(...VIEWS[k][1])).normalize();
   let p = t.clone().addScaledVector(dir, d); p.y = Math.max(t.y + 0.25, Math.min(1.9, p.y));
   if (hit && hit.root && k === 5 && hit.root.userData.obj !== undefined) show5(hit.root.userData.obj);
+  if (hit && hit.root && k === 8 && sel === 8) choose8((S.pj + 1) % PRJS.length, 15); // tapping the console picks the next project
   p = furthestFree(c, p); anchor = t.clone(); anchorK = k; anchorItem = hit && hit.root ? hit.root.userData.item || '' : ''; tweenTo(p.toArray(), t.toArray(), 1.5, 50);
 }
 {
@@ -1078,16 +1160,15 @@ function frame() {
   // floor pulse
   pulse.position.copy(trail.getPointAt((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.position.y = 0.012; { const q = trail.getTangentAt(((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.rotation.y = Math.atan2(-q.z, q.x); } // leaves the totem when the room powers on
 
-  // the scale model: rotors turn, pulses run to the town; every 6 s the next project is chosen on the touchscreen
+  // the scale model: rotors turn, pulses run to the town
   glow.forEach(o => {
     if (o.rotor) o.rotor.rotation.z += dt * 1.6 * PW.k;
     if (o.dot) o.dot.visible = PW.k > 0.6;
     if (o.curve) o.dot.position.copy(o.curve.getPointAt((ts * 0.25 + o.ph) % 1));
   });
-  const pj = Math.floor(ts / 6) % 3;
-  if (pj !== projOn) { projOn = pj; const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
-  goldRing.scale.setScalar(1 + 0.08 * Math.sin(ts * 3));
-  { const g9 = S.cityT ?? (ts % 12) / 12; S.city = Math.max(0, Math.min(1, (g9 - 0.2) / 0.55)); M.city.emissiveIntensity = (0.05 + 0.55 * S.city) * PW.k; } // the model city lights up with the city film
+  M.city.emissiveIntensity = (0.05 + 0.6 * PM.city) * PW.k; // the model town lights up when the projection show brings it power
+  beams7.forEach(b => { b.visible = mode !== 'top' && PW.k > 0.05; b.material.opacity = 0.025 * PW.k; });
+  { const a = Math.floor(ts / 9) % PRJS.length; if (a !== pick8.auto) { pick8.auto = a; if (performance.now() / 1000 > pick8.lock) choose8(a); } } // stop 8 → 9
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
   { // stop 5: the bench presents one product at a time
     if (now / 1000 > demo5.lock) set5(Math.floor(ts / 6) % 3);
