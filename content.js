@@ -154,6 +154,21 @@ P.map = (c, W, H) => {
   const r = H * (0.12 - 0.04 * ease(Math.min(1, p * 2))); c.strokeStyle = `rgba(242,177,75,${0.8 * a})`; c.lineWidth = 2; c.beginPath(); c.arc(W * 0.62, H * 0.5, r, 0, 7); c.stroke();
 };
 
+// 8 · Project table / touchscreen: the project map; its marker follows the map wall's project
+P.table = (c, W, H) => {
+  const T = 5, i = Math.floor(S.t / T), p = (S.t % T) / T, n = 1 + (i * 7) % 58;
+  c.fillStyle = '#04080d'; c.fillRect(0, 0, W, H);
+  cover(c, 'c_map', [0, 0, 1, 1], 0, 0, W, H, 1.04 + 0.04 * Math.sin(S.t * 0.2));
+  vignette(c, W, H, 0.6);
+  const mx = W * (0.2 + 0.6 * ((i * 0.37) % 1)), my = H * (0.3 + 0.45 * ((i * 0.61) % 1));
+  const r = H * (0.16 - 0.08 * ease(Math.min(1, p * 2))), a = Math.min(1, p * 6, (1 - p) * 6);
+  c.strokeStyle = `rgba(242,177,75,${0.9 * a})`; c.lineWidth = 3; c.beginPath(); c.arc(mx, my, r, 0, 7); c.stroke();
+  c.fillStyle = AMB; c.beginPath(); c.arc(mx, my, 6, 0, 7); c.fill();
+  c.fillStyle = 'rgba(4,8,13,.7)'; c.fillRect(0, 0, W, H * 0.16);
+  txt(c, 'Choose a project', W * 0.04, H * 0.11, H * 0.07, '#e6f2ff', 600);
+  txt(c, `PROJECT ${String(n).padStart(2, '0')} / 58`, W * 0.96, H * 0.11, H * 0.06, AMB, 600, 'right');
+};
+
 // 9 · City wall: dark city, districts switch on when the Living Grid reaches the model city
 P.city = (c, W, H) => {
   const v = vid('city');

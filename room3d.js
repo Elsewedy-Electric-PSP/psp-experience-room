@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=21';
+import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=22';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -217,54 +217,11 @@ screen(2, 10.45, 2.88, -1, 0, 1.2, 0.2, 2.75, liveMat(PROG.host, 1.2, 2.55, 0.95
   [[0, 1.35, 1.42, 0.09], [0, -1.35, 1.42, 0.09], [-0.67, 0, 0.09, 2.79], [0.67, 0, 0.09, 2.79]].forEach(([x, y, w, h]) => box(w, h, 0.07, M.copperMetal, x, y, 0, g));
   [[0, 1.3, 1.26, 0.012], [0, -1.3, 1.26, 0.012], [-0.62, 0, 0.012, 2.6], [0.62, 0, 0.012, 2.6]].forEach(([x, y, w, h]) => box(w, h, 0.075, M.amber, x, y, 0, g));
 }
-// south wall (3a): the interactive wall, drawn live: generation, transmission, distribution
-const IW = document.createElement('canvas'); IW.width = 3072; IW.height = 800; const iwx = IW.getContext('2d');
-const iwTex = new THREE.CanvasTexture(IW); iwTex.colorSpace = THREE.SRGBColorSpace; iwTex.anisotropy = 8;
-const iwStatic = (() => { // sky, hills with wind turbines, a power plant, towers and the city, over water
-  const c = document.createElement('canvas'); c.width = 3072; c.height = 800; const x = c.getContext('2d'), Wd = 3072, Hd = 800, rnd = (a, b) => a + Math.random() * (b - a);
-  const sky = x.createLinearGradient(0, 0, 0, Hd); sky.addColorStop(0, '#04102a'); sky.addColorStop(0.55, '#0d2f6e'); sky.addColorStop(0.62, '#123c86'); sky.addColorStop(1, '#030a1c'); x.fillStyle = sky; x.fillRect(0, 0, Wd, Hd);
-  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(200,225,255,${rnd(0.15, 0.7)})`; x.fillRect(rnd(0, Wd), rnd(0, Hd * 0.45), 2, 2); }
-  for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(120,160,230,${rnd(0.04, 0.09)})`; x.beginPath(); x.ellipse(rnd(0, Wd), rnd(60, 300), rnd(200, 500), rnd(20, 50), 0, 0, 7); x.fill(); }
-  const hz = 500; x.fillStyle = '#0b2147'; x.beginPath(); x.moveTo(0, hz); for (let u = 0; u <= 900; u += 20) x.lineTo(u, hz - 110 + Math.sin(u / 140) * 50 + u * 0.08); x.lineTo(900, hz); x.fill();
-  x.fillStyle = '#0f3a2c'; x.beginPath(); x.moveTo(0, hz); for (let u = 0; u <= 800; u += 20) x.lineTo(u, hz - 50 + Math.sin(u / 90) * 22 + u * 0.05); x.lineTo(800, hz); x.fill();
-  const turb = (tx, ty, s) => { x.strokeStyle = '#dfe9f7'; x.lineWidth = 5 * s; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, ty - 190 * s); x.stroke(); x.lineWidth = 4 * s; for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.4; x.beginPath(); x.moveTo(tx, ty - 190 * s); x.lineTo(tx + Math.cos(a) * 95 * s, ty - 190 * s + Math.sin(a) * 95 * s); x.stroke(); } };
-  [[120, 470, 1], [300, 455, 0.75], [450, 465, 0.6], [580, 470, 0.5], [690, 472, 0.42]].forEach(t => turb(...t));
-  x.fillStyle = '#1c2c48'; [[860, 400, 260, 100], [940, 340, 90, 60]].forEach(r => x.fillRect(...r)); // power plant
-  [[1010, 170], [1070, 190]].forEach(([u, top]) => { x.fillStyle = '#d9dde4'; x.fillRect(u, top, 30, 400 - top); x.fillStyle = '#c0392b'; for (let y = top + 30; y < 380; y += 70) x.fillRect(u, y, 30, 22); });
-  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,${rnd(200, 240)},150,${rnd(0.5, 1)})`; x.fillRect(rnd(860, 1120), rnd(400, 495), 4, 4); }
-  const tower = (u, s) => { x.strokeStyle = '#9fb3cc'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(u - 26 * s, hz); x.lineTo(u, hz - 210 * s); x.lineTo(u + 26 * s, hz); for (let k = 1; k < 6; k++) { const y = hz - k * 34 * s, w = 26 * s * (1 - k / 6.2); x.moveTo(u - w, y); x.lineTo(u + w, y - 30 * s); x.moveTo(u + w, y); x.lineTo(u - w, y - 30 * s); } x.moveTo(u - 46 * s, hz - 170 * s); x.lineTo(u + 46 * s, hz - 170 * s); x.stroke(); };
-  [[1320, 1], [1580, 0.9], [1820, 0.82]].forEach(t => tower(...t));
-  for (let i = 0; i < 70; i++) { const u = 2040 + i * 14 + rnd(0, 8), h = rnd(40, 260) * (1 - Math.abs(i - 35) / 50); x.fillStyle = `hsl(220,40%,${rnd(10, 18)}%)`; x.fillRect(u, hz - h, 12, h); for (let k = 0; k < h / 14; k++) if (Math.random() < 0.55) { x.fillStyle = `rgba(255,${rnd(200, 235)},${rnd(140, 200)},${rnd(0.5, 1)})`; x.fillRect(u + 3, hz - h + 6 + k * 14, 3, 4); } }
-  const wa = x.createLinearGradient(0, hz, 0, Hd); wa.addColorStop(0, '#0a2a66'); wa.addColorStop(1, '#020812'); x.fillStyle = wa; x.fillRect(0, hz, Wd, Hd - hz);
-  x.save(); x.globalAlpha = 0.28; x.translate(0, 2 * hz); x.scale(1, -1); x.drawImage(c, 0, hz * 0.45, Wd, hz * 0.55, 0, hz * 0.45, Wd, hz * 0.55); x.restore();
-  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(120,190,255,${rnd(0.05, 0.22)})`; x.fillRect(rnd(0, Wd), rnd(hz + 10, Hd), rnd(30, 160), 2); }
-  return c;
-})();
-const IWN = [[0.3, 'Generation'], [0.52, 'Transmission'], [0.74, 'Distribution']];
-function drawIW(on, t) { // the wave of light and the three points; the one in use glows and shows its drawing
-  const x = iwx, Wd = 3072, yy = u => 430 + Math.sin(u / Wd * Math.PI * 5 + 0.8) * 38;
-  x.drawImage(iwStatic, 0, 0);
-  for (let k = 0; k < 3; k++) { x.beginPath(); for (let u = 0; u <= Wd; u += 8) { const y = yy(u) + (k - 1) * 9; u ? x.lineTo(u, y) : x.moveTo(u, y); } x.strokeStyle = ['rgba(90,170,255,.18)', 'rgba(140,210,255,.95)', 'rgba(90,170,255,.18)'][k]; x.lineWidth = [18, 4, 18][k]; x.stroke(); }
-  x.textAlign = 'center';
-  IWN.forEach(([f, name], i) => { const u = f * Wd, y = yy(u), a = i === on;
-    if (a) { const g = x.createRadialGradient(u, y, 4, u, y, 90); g.addColorStop(0, 'rgba(170,225,255,.95)'); g.addColorStop(1, 'rgba(60,150,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(u, y, 90, 0, 7); x.fill(); }
-    x.strokeStyle = a ? '#e8f6ff' : 'rgba(200,230,255,.85)'; x.lineWidth = a ? 6 : 4; x.beginPath(); x.arc(u, y, a ? 30 : 22, 0, 7); x.stroke();
-    x.fillStyle = '#e9f3ff'; x.font = '600 46px Inter, sans-serif'; x.fillText(name, u, 292);
-    if (a) { x.strokeStyle = 'rgba(160,215,255,.9)'; x.lineWidth = 3; x.beginPath(); x.arc(u, 150, 92, 0, 7); x.stroke(); x.beginPath(); x.moveTo(u, 242); x.lineTo(u, y - 32); x.stroke();
-      x.lineWidth = 3.5; x.beginPath(); // a line drawing of the stage inside the circle
-      if (i === 0) { x.rect(u - 55, 128, 80, 50); x.moveTo(u + 66, 153); x.arc(u + 40, 153, 26, 0, 7); x.moveTo(u - 40, 128); x.lineTo(u - 40, 100); x.moveTo(u - 15, 128); x.lineTo(u - 15, 108); }
-      else if (i === 1) { x.moveTo(u - 34, 222); x.lineTo(u, 80); x.lineTo(u + 34, 222); x.moveTo(u - 52, 112); x.lineTo(u + 52, 112); x.moveTo(u - 40, 140); x.lineTo(u + 40, 140); x.moveTo(u - 20, 180); x.lineTo(u + 20, 150); x.moveTo(u + 20, 180); x.lineTo(u - 20, 150); }
-      else { x.rect(u - 60, 150, 44, 50); x.moveTo(u - 5, 200); x.lineTo(u - 5, 160); x.lineTo(u + 25, 138); x.lineTo(u + 55, 160); x.lineTo(u + 55, 200); x.moveTo(u - 70, 120); x.lineTo(u + 60, 120); x.moveTo(u - 38, 150); x.lineTo(u - 38, 120); }
-      x.stroke(); }
-  });
-  const pu = ((t * 0.12) % 1) * Wd; const g = x.createRadialGradient(pu, yy(pu), 2, pu, yy(pu), 40); g.addColorStop(0, 'rgba(230,248,255,1)'); g.addColorStop(1, 'rgba(90,170,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(pu, yy(pu), 40, 0, 7); x.fill();
-  iwTex.needsUpdate = true;
-}
-drawIW(0, 0);
+// south wall (3a): the journey film (content.js)
 const iwMat = liveMat(PROG.journey, 10.2, 2.75, 0.9); // the journey film now plays on the south wall
 screen(3, 5.2, 7.35, 0, -1, 10.2, 0.2, 2.95, iwMat); iwMat.userData.p.userData.item = 'The interactive wall (3a)';
-// west wall (3b): one panoramic LED film, wind to power lines, the full length of the wall
-{ const m = powered(screenMat('p_pano', [0, 0, 1, 1], 1.05)); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
+// west wall (3b): the aerial project film, flying from one project to the next (content.js)
+{ const m = liveMat(PROG.map, 7.0, 2.88, 1.0); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
 const XR = { 4.22: ['x1', 'TRANSFORMER'], 5.22: ['x2', 'SWITCHGEAR'], 6.22: ['x3', 'BREAKER'] };
 const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, liveMat(PROG.xray(...XR[x]), 0.7, 1.6, 1.1))); // X-ray screens on the middle wall, one behind each product
 const midScreens = midMats.map(m => m.userData.g);
@@ -432,27 +389,14 @@ lambda(() => {
 });
 
 // ---------- Stop 8: the project touchscreen, a curved white console beside the model ----------
-const ksc = document.createElement('canvas'); ksc.width = 1024; ksc.height = 440; const ksx = ksc.getContext('2d');
-const ksTex = new THREE.CanvasTexture(ksc); ksTex.colorSpace = THREE.SRGBColorSpace;
 let projOn = 0;
-const KIMG = PROJ.map(n => { const im = new Image(); im.onload = () => drawPick(projOn); im.src = 'img/p_' + n + '.jpg'; return im; });
-function drawPick(on) {
-  const x = ksx; const g = x.createLinearGradient(0, 0, 0, 440); g.addColorStop(0, '#071a3d'); g.addColorStop(1, '#0d2c66'); x.fillStyle = g; x.fillRect(0, 0, 1024, 440);
-  x.fillStyle = '#cfe6ff'; x.font = '600 30px Inter, sans-serif'; x.textAlign = 'left'; x.fillText('Choose a project', 40, 58);
-  ['Hydro', 'Solar', 'Wind'].forEach((n, i) => { const u = 40 + i * 322, w = 300, h = 300, y = 90;
-    if (KIMG[i].complete && KIMG[i].naturalWidth) x.drawImage(KIMG[i], 240, 0, 760, 380, u, y, w, h - 60); else { x.fillStyle = '#183c7a'; x.fillRect(u, y, w, h - 60); }
-    x.fillStyle = '#0a1f47'; x.fillRect(u, y + h - 60, w, 60); x.fillStyle = '#e9f4ff'; x.font = '600 30px Inter, sans-serif'; x.fillText(n, u + 18, y + h - 20);
-    x.strokeStyle = i === on ? '#f6c453' : 'rgba(150,200,255,.35)'; x.lineWidth = i === on ? 8 : 2; x.strokeRect(u, y, w, h); });
-  ksTex.needsUpdate = true;
-}
-drawPick(0);
 lambda(() => {
   const g = new THREE.Group(); g.position.set(5.2, 0, 1.44); scene.add(g); addTo(8, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.26), 0, 0.08, M.bezel, g); slab(rrect(-0.62, -0.32, 0.62, 0.32, 0.28), 0.05, 0.012, M.amber, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.28), 0.08, 0.74, M.counter, g);
   const h = new THREE.Group(); h.position.set(0, 0.86, 0.02); h.rotation.x = -0.78; g.add(h); // the angled screen faces the visitor
   box(1.14, 0.5, 0.05, M.counter, 0, 0, -0.03, h);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), powered(new THREE.MeshBasicMaterial({ map: liveTex(PROG.map, 1024, 432), toneMapped: false }))); h.add(s); // the aerial project film
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), powered(new THREE.MeshBasicMaterial({ map: liveTex(PROG.table, 1024, 432), toneMapped: false }))); h.add(s); // the aerial project film
 });
 // ---------- Stop 4: power line set into the floor ----------
 const LINE = [[7.75, 3.3], [8.6, 4.9], [7.8, 6.0], [0.8, 6.0], [0.8, 2.55], [6.0, 2.55], [6.3, 0.75]];
@@ -987,7 +931,7 @@ function frame() {
     if (o.curve) o.dot.position.copy(o.curve.getPointAt((ts * 0.25 + o.ph) % 1));
   });
   const pj = Math.floor(ts / 6) % 3;
-  if (pj !== projOn) { projOn = pj; drawPick(pj); const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
+  if (pj !== projOn) { projOn = pj; const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
   goldRing.scale.setScalar(1 + 0.08 * Math.sin(ts * 3));
   { const g9 = S.cityT ?? (ts % 12) / 12; S.city = Math.max(0, Math.min(1, (g9 - 0.2) / 0.55)); M.city.emissiveIntensity = (0.05 + 0.55 * S.city) * PW.k; } // the model city lights up with the city film
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
