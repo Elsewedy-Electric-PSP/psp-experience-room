@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=19';
+import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=21';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -168,10 +168,10 @@ for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cy
     const lip = new THREE.Mesh(new THREE.RingGeometry(r - 0.14, r, 96), ringM); lip.rotation.x = Math.PI / 2; lip.position.set(FX, H - y0 - h, FZ); lip.userData.noPick = true; feat.add(lip);
     const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 160), edgeM); glow.rotation.x = Math.PI / 2; glow.position.set(FX, H - y0 - h, FZ); glow.userData.noPick = true; feat.add(glow);
   });
-  const plasma = new THREE.ShaderMaterial({ toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+  const plasma = new THREE.ShaderMaterial({ toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, k: { value: 1 } },
     vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n#include <logdepthbuf_vertex>\n}',
     fragmentShader: `#include <logdepthbuf_pars_fragment>
-      varying vec2 vUv; uniform float t;
+      varying vec2 vUv; uniform float t; uniform float k;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -184,12 +184,12 @@ for (let x = 1.0; x < 10.2; x += 1.6) for (const z of [3.2, 5.5]) { const d = cy
         vec3 base = mix(vec3(0.015, 0.06, 0.18), vec3(0.005, 0.02, 0.07), r);
         vec3 col = base + vec3(0.2, 0.6, 1.3) * l * 1.5 + vec3(0.5, 0.8, 1.1) * sparks * 0.6;
         col += vec3(0.15, 0.45, 1.0) * smoothstep(0.88, 1.0, r) * 0.7; // bright rim
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col * k, 1.0);
         #include <logdepthbuf_fragment>
       }` });
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 96), plasma); disc.rotation.x = Math.PI / 2; disc.position.set(FX, H - 0.32, FZ); disc.userData.noPick = true; feat.add(disc);
   feat.userData.plasma = plasma;
-  const pl = new THREE.PointLight('#5aaeff', 1.2, 4.0, 2); pl.position.set(FX, H - 0.6, FZ); feat.add(pl);
+  const pl = new THREE.PointLight('#5aaeff', 1.2, 4.0, 2); pl.position.set(FX, H - 0.6, FZ); feat.add(pl); feat.userData.pl = pl;
 }
 ceil.visible = false;
 
@@ -208,8 +208,9 @@ function screen(id, cx, cz, nx, nz, w, y0, y1, img, crop, k = 1) {
   const wl = wallFor(nx, nz, cx, cz); if (wl) wl.screens.push(g);
   mat.userData.g = g; return mat;
 }
-const liveMat = (draw, w, h, k = 1) => { const W = Math.round(Math.min(2048, 512 * w / h * (w > h ? 1 : 1.4))); return new THREE.MeshBasicMaterial({ map: liveTex(draw, W, Math.round(W * h / w)), toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); };
-const powerScreen = screen(1, 7.0 + T / 2, 2.83, 1, 0, 1.45, 0.3, 2.95, liveMat(PROG.power, 1.45, 2.65, 0.9));
+const POWERED = []; const powered = (m, k = m.color.r) => { POWERED.push({ m, k }); return m; }; // screens that go dark while the room is switched off
+const liveMat = (draw, w, h, k = 1, pow = true) => { const W = Math.round(Math.min(2048, 512 * w / h * (w > h ? 1 : 1.4))); const m = new THREE.MeshBasicMaterial({ map: liveTex(draw, W, Math.round(W * h / w)), toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); return pow ? powered(m, k) : m; };
+const powerScreen = screen(1, 7.0 + T / 2, 2.83, 1, 0, 1.45, 0.3, 2.95, liveMat(PROG.power, 1.45, 2.65, 0.9, false));
 screen(2, 10.45, 2.88, -1, 0, 1.2, 0.2, 2.75, liveMat(PROG.host, 1.2, 2.55, 0.95));
 { // the host's portrait screen sits in a silver frame with a blue edge light
   const g = new THREE.Group(); g.position.set(10.45 - 0.05, 1.475, 2.88); g.rotation.y = -Math.PI / 2; scene.add(g); wallFor(-1, 0, 10.45, 2.88).screens.push(g);
@@ -263,7 +264,7 @@ drawIW(0, 0);
 const iwMat = liveMat(PROG.journey, 10.2, 2.75, 0.9); // the journey film now plays on the south wall
 screen(3, 5.2, 7.35, 0, -1, 10.2, 0.2, 2.95, iwMat); iwMat.userData.p.userData.item = 'The interactive wall (3a)';
 // west wall (3b): one panoramic LED film, wind to power lines, the full length of the wall
-{ const m = screenMat('p_pano', [0, 0, 1, 1], 1.05); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
+{ const m = powered(screenMat('p_pano', [0, 0, 1, 1], 1.05)); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
 const XR = { 4.22: ['x1', 'TRANSFORMER'], 5.22: ['x2', 'SWITCHGEAR'], 6.22: ['x3', 'BREAKER'] };
 const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, liveMat(PROG.xray(...XR[x]), 0.7, 1.6, 1.1))); // X-ray screens on the middle wall, one behind each product
 const midScreens = midMats.map(m => m.userData.g);
@@ -298,6 +299,7 @@ function drawKiosk(p) { // the kiosk screen: a power button in a slot, chevrons,
   ktex.needsUpdate = true;
 }
 drawKiosk(0);
+let kScreen = null;
 {
   const g = new THREE.Group(); g.position.set(7.75, 0, 3.15); scene.add(g); addTo(1, g);
   // a slim brushed-silver totem: silver below, a black glass screen, a silver head; blue light round its foot
@@ -308,7 +310,7 @@ drawKiosk(0);
   box(0.42, 0.2, 0.24, silver, 0, 1.67, 0, g);
   const spot = new THREE.SpotLight('#eef4ff', 6, 3.2, 0.42, 0.6, 1.5); spot.position.set(0.9, 2.9, 1.1); spot.target.position.set(0, 0.9, 0); g.add(spot, spot.target); // a soft key so the brushed silver reads
   box(0.43, 0.012, 0.245, M.bezel, 0, 0.935, 0, g); box(0.43, 0.012, 0.245, M.bezel, 0, 1.567, 0, g); // fine shadow joints
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.6), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.25, 0.1205); g.add(s);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.6), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.25, 0.1205); g.add(s); kScreen = s;
   g.rotation.y = 1.25;
 }
 
@@ -372,7 +374,7 @@ function show5(i, hold = 12) { demo5.lock = performance.now() / 1000 + hold; set
 // ---------- Stop 6: the turbine display, a tall anamorphic LED screen wrapped round the column ----------
 lambda(() => {
   const pt = liveTex(PROG.pillar, 512, 1024), pm = k => new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); // the turbine film on every face
-  const pS = pm(1.0), pE = pm(0.85), pO = pm(0.7);
+  const pS = powered(pm(1.0)), pE = powered(pm(0.85)), pO = powered(pm(0.7));
   const W6 = 1.46, D6 = 0.91, X6 = 2.75, Z6 = 3.425, H6 = H - 0.12;
   const p = new THREE.Mesh(new THREE.BoxGeometry(W6, H6, D6), [pE, pO, M.copperMetal, M.copperMetal, pS, pO]);
   p.position.set(X6, H6 / 2, Z6); scene.add(p); addTo(6, p);
@@ -450,7 +452,7 @@ lambda(() => {
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.28), 0.08, 0.74, M.counter, g);
   const h = new THREE.Group(); h.position.set(0, 0.86, 0.02); h.rotation.x = -0.78; g.add(h); // the angled screen faces the visitor
   box(1.14, 0.5, 0.05, M.counter, 0, 0, -0.03, h);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), new THREE.MeshBasicMaterial({ map: liveTex(PROG.map, 1024, 432), toneMapped: false })); h.add(s); // the aerial project film
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), powered(new THREE.MeshBasicMaterial({ map: liveTex(PROG.map, 1024, 432), toneMapped: false }))); h.add(s); // the aerial project film
 });
 // ---------- Stop 4: power line set into the floor ----------
 const LINE = [[7.75, 3.3], [8.6, 4.9], [7.8, 6.0], [0.8, 6.0], [0.8, 2.55], [6.0, 2.55], [6.3, 0.75]];
@@ -540,6 +542,69 @@ Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near:
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
 });
 
+// ---------- the power switch: the room starts switched off; sliding the kiosk's button down powers it on ----------
+const PW = { on: false, k: 0, knob: 0, tgt: 0, drag: null, t0: 0, drawn: -1 };
+const LBASE = [M.amber, M.amberSoft, M.blue].map(m => [m, m.color.clone()]);
+const KIO = new THREE.Vector3(7.75, 0, 3.15);
+let spotD = null;
+function setPower(on) {
+  if (PW.on === on) return; PW.on = on;
+  if (on) { PW.t0 = performance.now() / 1000; playAll(); }
+  host.classList.toggle('powered', on); emit('power', on ? 1 : 0);
+}
+function powerStep(dt, ts) {
+  if (!PW.drag) { const d = PW.tgt - PW.knob; PW.knob += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8); }
+  if (!PW.on && PW.knob > 0.97) setPower(true); else if (PW.on && PW.knob < 0.5) setPower(false);
+  if (Math.abs(PW.knob - PW.drawn) > 0.005) { PW.drawn = PW.knob; drawKiosk(PW.knob); }
+  PW.k = Math.max(0, Math.min(1, PW.k + (PW.on ? dt / 2.4 : -dt / 0.7))); // lights come up in ~2.4 s, go down in 0.7 s
+  const k = PW.k, rise = PW.on && k < 0.4 ? (Math.random() < 0.25 ? 0.25 : 1) : 1; // a flicker as the power arrives
+  const lk = k * rise;
+  LBASE.forEach(([m, c]) => m.color.copy(c).multiplyScalar(0.06 + 0.94 * lk));
+  POWERED.forEach(o => o.m.color.setScalar(o.k * (0.03 + 0.97 * lk)));
+  if (style === 'lit') {
+    spotD = spotD || spots.map(s => s.position.distanceTo(KIO.clone().setY(s.position.y)) / 9);
+    spots.forEach((s, i) => s.intensity = 5 * (0.12 + 0.88 * Math.max(0, Math.min(1, k * 1.7 - spotD[i])))); // the ceiling lights come on from the switch outwards
+    hemi.intensity = 0.8 * (0.35 + 0.65 * k);
+  }
+  pulse.visible = k > 0.5; pulseLight.intensity = 2.5 * k;
+  if (feat.userData.plasma) { feat.userData.plasma.uniforms.k.value = 0.08 + 0.92 * lk; feat.userData.pl.intensity = 1.2 * k; }
+  S.t = ts; S.pw = PW.on ? 0.14 + (Math.max(0, ts - PW.t0) % 20.3) / 24 : 0; // POWER ON wall: idle until the switch, then the trailer, on a loop
+}
+{ // drag the kiosk's button down (or tap it) to power the room; drag it back up to switch off
+  const el = renderer.domElement, rc = new THREE.Raycaster(), nd = new THREE.Vector2(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  const onSwitch = (cx, cy) => {
+    if (!kScreen || mode === 'top') return false;
+    const r = el.getBoundingClientRect(); nd.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); rc.setFromCamera(nd, camera);
+    if (!rc.intersectObject(kScreen).length) return false;
+    const h = rc.intersectObjects(scene.children, true).find(h => h.object.isMesh && h.object.material !== M.glass && !h.object.userData.noPick && shown(h.object));
+    return !!h && h.object === kScreen;
+  };
+  const slotPx = () => { a.set(0, 1.4211, 0.1205); b.set(0, 1.1633, 0.1205); kScreen.parent.localToWorld(a).project(camera); kScreen.parent.localToWorld(b).project(camera); return Math.max(30, Math.abs(a.y - b.y) / 2 * el.clientHeight); };
+  el.addEventListener('pointerdown', e => {
+    if (e.button || !onSwitch(e.clientX, e.clientY)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); el.setPointerCapture(e.pointerId);
+    PW.drag = { y: e.clientY, k0: PW.knob, px: slotPx(), moved: false }; el.style.cursor = 'grabbing';
+  }, { capture: true });
+  el.addEventListener('pointermove', e => {
+    if (PW.drag) { e.stopImmediatePropagation(); const dy = e.clientY - PW.drag.y; if (Math.abs(dy) > 4) PW.drag.moved = true; PW.knob = Math.max(0, Math.min(1, PW.drag.k0 + dy / PW.drag.px)); return; }
+    if (!e.buttons && mode !== 'fp' && onSwitch(e.clientX, e.clientY)) { e.stopImmediatePropagation(); el.style.cursor = 'grab'; }
+  }, { capture: true });
+  const end = e => {
+    if (!PW.drag) return; e.stopImmediatePropagation();
+    PW.tgt = PW.drag.moved ? (PW.knob > 0.55 ? 1 : 0) : (PW.on ? 0 : 1); PW.drag = null; el.style.cursor = 'grab';
+  };
+  el.addEventListener('pointerup', end, { capture: true }); el.addEventListener('pointercancel', end, { capture: true });
+  // a label over the kiosk while the room is dark, so the switch is easy to find
+  const st = document.createElement('style'); st.textContent = `#r3pow{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:99px;border:1px solid rgba(140,200,255,.55);background:rgba(6,18,36,.82);color:#e6f2ff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 0 rgba(62,155,255,.6);animation:r3pow 1.8s infinite;transition:opacity .4s;backdrop-filter:blur(8px)}
+#r3pow i{width:22px;height:22px;border-radius:50%;background:#3E9BFF;color:#04101f;font:700 13px/22px sans-serif;text-align:center;font-style:normal}
+#r3pow:hover{background:rgba(20,50,90,.9)}#r3pow:focus-visible{outline:2px solid #8CC8FF;outline-offset:3px}
+@keyframes r3pow{0%{box-shadow:0 0 0 0 rgba(62,155,255,.55)}70%{box-shadow:0 0 0 14px rgba(62,155,255,0)}100%{box-shadow:0 0 0 0 rgba(62,155,255,0)}}`;
+  document.head.appendChild(st);
+  const lb = document.createElement('button'); lb.id = 'r3pow'; lb.type = 'button'; lb.innerHTML = '<i>⏻</i>Slide the switch down to power the room'; host.appendChild(lb);
+  lb.addEventListener('click', () => { PW.tgt = 1; });
+  PW.label = lb;
+}
+
 // ---------- render styles: 'lit' (the room as visitors see it) and 'model' (white architectural model) ----------
 let style = 'lit';
 const TOPC = { lit: [new THREE.Color('#2c343d'), new THREE.Color('#d9d2c2')], model: [new THREE.Color('#d2cfc8'), new THREE.Color('#1c1d1f')] }; // wall top: normal, plan poche
@@ -618,6 +683,7 @@ const emit = (type, k) => host.dispatchEvent(new CustomEvent('r3', { detail: { t
 const WIDE = 60, WALKFOV = 66; // wide-angle lens for views inside the room
 function tweenTo(pos, tgt, dur = 2.2, fov = 40) { camLastOk = false; glideOn = false; tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), f0: camera.fov, f1: fov, s: performance.now(), d: reduce ? 1 : dur * 1000 }; controls.enabled = false; }
 function select(k, fly = true) {
+  if (k !== 1 && !PW.on) PW.tgt = 1; // the tour moves on: the switch slides down by itself
   sel = k; const x = X[k - 1];
   document.querySelectorAll('#r3list button').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
   document.querySelectorAll('.t3').forEach(b => b.classList.toggle('on', +b.dataset.e === k));
@@ -908,30 +974,29 @@ function frame() {
   ceil.visible = ca > 0; feat.visible = mode !== 'top' && style !== 'model'; if (feat.userData.plasma) feat.userData.plasma.uniforms.t.value = ts;
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
-  const cyc = (ts % 24) / 24; S.t = ts; S.pw = cyc; // 24 s: idle, lever, trailer, numbers, line (content.js)
-  const lp = cyc < 0.08 ? 0 : cyc < 0.14 ? ease((cyc - 0.08) / 0.06) : cyc < 0.92 ? 1 : 1 - ease((cyc - 0.92) / 0.08);
-  if (Math.abs(lp - kioskP) > 0.01) { kioskP = lp; drawKiosk(lp); }
+  powerStep(dt, ts);
   void powerScreen;
 
   // floor pulse
-  pulse.position.copy(trail.getPointAt((ts * 1.6 / lineLen) % 1)); pulse.position.y = 0.05;
+  pulse.position.copy(trail.getPointAt((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.position.y = 0.05; // leaves the totem when the room powers on
 
   // the scale model: rotors turn, pulses run to the town; every 6 s the next project is chosen on the touchscreen
   glow.forEach(o => {
-    if (o.rotor) o.rotor.rotation.z = ts * 1.6 + o.ph;
+    if (o.rotor) o.rotor.rotation.z += dt * 1.6 * PW.k;
+    if (o.dot) o.dot.visible = PW.k > 0.6;
     if (o.curve) o.dot.position.copy(o.curve.getPointAt((ts * 0.25 + o.ph) % 1));
   });
   const pj = Math.floor(ts / 6) % 3;
   if (pj !== projOn) { projOn = pj; drawPick(pj); const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
   goldRing.scale.setScalar(1 + 0.08 * Math.sin(ts * 3));
-  { const g9 = S.cityT ?? (ts % 12) / 12; S.city = Math.max(0, Math.min(1, (g9 - 0.2) / 0.55)); M.city.emissiveIntensity = 0.05 + 0.55 * S.city; } // the model city lights up with the city film
+  { const g9 = S.cityT ?? (ts % 12) / 12; S.city = Math.max(0, Math.min(1, (g9 - 0.2) / 0.55)); M.city.emissiveIntensity = (0.05 + 0.55 * S.city) * PW.k; } // the model city lights up with the city film
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
   { // stop 5: the bench presents one product at a time
     if (now / 1000 > demo5.lock) set5(Math.floor(ts / 6) % 3);
     const lit = style !== 'model';
     halo5.forEach((h, j) => { const a = lit && j === demo5.i ? 0.5 + 0.2 * Math.sin(ts * 3) : 0; h.material.opacity += (a - h.material.opacity) * 0.1; });
-    midMats.forEach((m, j) => { const tgt = j === demo5.i ? 1.4 : 0.42; m.userData.k5 = (m.userData.k5 ?? 1.1) + (tgt - (m.userData.k5 ?? 1.1)) * 0.08; m.color.setScalar(m.userData.k5); });
-    const px = P5[Math.max(0, demo5.i)][0]; spot5.position.x += (px - spot5.position.x) * 0.1; spot5.target.position.set(spot5.position.x, P5Y + 0.3, P5Z); spot5.intensity = lit ? 10 : 0;
+    midMats.forEach((m, j) => { const tgt = j === demo5.i ? 1.4 : 0.42; m.userData.k5 = (m.userData.k5 ?? 1.1) + (tgt - (m.userData.k5 ?? 1.1)) * 0.08; m.color.setScalar(m.userData.k5 * (0.03 + 0.97 * PW.k)); });
+    const px = P5[Math.max(0, demo5.i)][0]; spot5.position.x += (px - spot5.position.x) * 0.1; spot5.target.position.set(spot5.position.x, P5Y + 0.3, P5Z); spot5.intensity = lit ? 10 * PW.k : 0;
   }
 
   // keep the subject centred in the space left free between the list and the panel
@@ -953,6 +1018,7 @@ function frame() {
   const dOn = mode === 'top' && !tw; dimG.visible = dOn;
   DIMS.forEach(([a, b, c, d, ox, oz], i) => place($('dm' + i), (a + c) / 2 + ox, 0.03, (b + d) / 2 + oz, dOn));
   place($('lbE'), 9, 0.1, 1.55, pinsOn); place($('lbX'), 7.6, 0.1, 1.0, pinsOn); place($('lbL'), 9, 0.1, 0.2, pinsOn);
+  { const v = !PW.on && PW.tgt === 0 && mode !== 'top' && !tw; place(PW.label, 7.75, 2.7, 3.15, v); PW.label.style.pointerEvents = v ? '' : 'none'; }
   updateLive(now);
   composer.render();
   placePlate(Wf, Hf, lr, pr);

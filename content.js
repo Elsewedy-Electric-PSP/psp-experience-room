@@ -49,7 +49,7 @@ P.power = (c, W, H) => {
     const b = 0.55 + 0.45 * Math.sin(S.t * 3);
     txt(c, 'POWER', W / 2, H * 0.44, W * 0.15, `rgba(242,177,75,${0.35 + 0.5 * b})`, 700, 'center');
     txt(c, 'OFF', W / 2, H * 0.44 + W * 0.16, W * 0.15, `rgba(255,255,255,${0.25 + 0.3 * b})`, 700, 'center');
-    txt(c, '← pull the lever', W / 2, H * 0.62, W * 0.055, '#9fb3c4', 500, 'center');
+    txt(c, 'slide the switch down', W / 2, H * 0.62, W * 0.055, '#9fb3c4', 500, 'center');
     return;
   }
   const shots = [ // [start, end, image, crop, title, sub]
