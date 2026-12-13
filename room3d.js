@@ -280,22 +280,31 @@ door(7.0, 1.0, Math.PI / 2, M.amber);
 // ---------- Stop 1: POWER ON totem with a live lever ----------
 const kc = document.createElement('canvas'); kc.width = 256; kc.height = 512; const kx = kc.getContext('2d');
 const ktex = new THREE.CanvasTexture(kc); ktex.colorSpace = THREE.SRGBColorSpace;
-function drawKiosk(p) {
-  const g = kx.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#061433'); g.addColorStop(1, '#0b2a63');
-  kx.fillStyle = g; kx.fillRect(0, 0, 256, 512);
-  kx.fillStyle = '#9fd3f2'; kx.font = '600 20px sans-serif'; kx.textAlign = 'center'; kx.fillText('TOUCH TO', 128, 60); kx.fillStyle = '#e9f4ff'; kx.font = '700 34px sans-serif'; kx.fillText('POWER ON', 128, 98);
-  kx.fillStyle = '#16324a'; kx.fillRect(112, 140, 32, 300); kx.strokeStyle = '#4CB3E6'; kx.lineWidth = 2; kx.strokeRect(112, 140, 32, 300);
-  const y = 160 + p * 250; kx.fillStyle = `rgba(90,180,255,${0.3 + 0.7 * p})`; kx.fillRect(116, 160, 24, y - 160);
-  kx.beginPath(); kx.arc(128, y, 30, 0, 7); kx.fillStyle = '#5ab4ff'; kx.fill(); kx.fillStyle = '#eef8ff'; kx.beginPath(); kx.arc(128, y, 12, 0, 7); kx.fill();
+function drawKiosk(p) { // the kiosk screen: a power button in a slot, chevrons, "Slide down"; the button slides as p goes 0 -> 1
+  const W = 256, Hh = 512; kx.fillStyle = '#03070f'; kx.fillRect(0, 0, W, Hh);
+  const g = kx.createRadialGradient(40, 470, 10, 40, 470, 260); g.addColorStop(0, `rgba(40,110,220,${0.35 + 0.4 * p})`); g.addColorStop(1, 'rgba(10,30,70,0)'); kx.fillStyle = g; kx.fillRect(0, 0, W, Hh);
+  kx.strokeStyle = `rgba(90,170,255,${0.25 + 0.3 * p})`; kx.lineWidth = 1.5; for (let i = 0; i < 4; i++) { kx.beginPath(); kx.moveTo(-10, 420 - i * 14); kx.bezierCurveTo(80, 360 - i * 20, 170, 470 - i * 10, 270, 380 - i * 16); kx.stroke(); }
+  const x0 = 128, top = 110, bot = 330, rr = 34, y = top + (bot - top) * p;
+  kx.lineWidth = 3; kx.strokeStyle = '#3a8fe8'; kx.beginPath(); kx.arc(x0, top, rr + 6, Math.PI, 0); kx.lineTo(x0 + rr + 6, bot); kx.arc(x0, bot, rr + 6, 0, Math.PI); kx.closePath(); kx.stroke();
+  kx.fillStyle = `rgba(62,155,255,${0.15 + 0.6 * p})`; kx.fillRect(x0 - rr + 4, top, 2 * rr - 8, y - top);
+  if (p < 0.6) { kx.strokeStyle = 'rgba(230,240,255,.9)'; kx.lineWidth = 4; [0, 18].forEach(d => { kx.beginPath(); kx.moveTo(x0 - 12, 215 + d); kx.lineTo(x0, 227 + d); kx.lineTo(x0 + 12, 215 + d); kx.stroke(); }); }
+  kx.shadowColor = '#5ab4ff'; kx.shadowBlur = 24; kx.fillStyle = '#2f8cff'; kx.beginPath(); kx.arc(x0, y, rr, 0, 7); kx.fill(); kx.shadowBlur = 0;
+  kx.strokeStyle = '#fff'; kx.lineWidth = 5; kx.lineCap = 'round'; kx.beginPath(); kx.arc(x0, y + 2, 15, -Math.PI / 2 + 0.75, Math.PI * 1.5 - 0.75); kx.stroke(); kx.beginPath(); kx.moveTo(x0, y - 18); kx.lineTo(x0, y - 2); kx.stroke();
+  kx.fillStyle = '#eef6ff'; kx.font = '500 26px sans-serif'; kx.textAlign = 'center'; kx.fillText(p > 0.95 ? 'Power on' : 'Slide down', x0, 420);
   ktex.needsUpdate = true;
 }
 drawKiosk(0);
 {
   const g = new THREE.Group(); g.position.set(7.75, 0, 3.15); scene.add(g); addTo(1, g);
-  box(0.42, 1.7, 0.12, M.counter, 0, 0.85, 0, g); box(0.38, 0.8, 0.005, M.bezel, 0, 1.15, 0.061, g);
-  box(0.44, 0.03, 0.14, M.copperMetal, 0, 1.71, 0, g); box(0.02, 1.7, 0.14, M.copperMetal, -0.22, 0.85, 0, g); box(0.02, 1.7, 0.14, M.copperMetal, 0.22, 0.85, 0, g);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.72), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.15, 0.062); g.add(s);
-  box(0.46, 0.02, 0.18, M.amber, 0, 0.01, 0, g);
+  // a slim brushed-silver totem: silver below, a black glass screen, a silver head; blue light round its foot
+  box(0.46, 0.03, 0.28, M.amber, 0, 0.015, 0, g);
+  const silver = new THREE.MeshStandardMaterial({ color: '#d4dae2', metalness: 0.7, roughness: 0.34, envMapIntensity: 1.4 }); M.kioskSilver = silver;
+  box(0.42, 0.9, 0.24, silver, 0, 0.48, 0, g);
+  box(0.42, 0.64, 0.24, M.bezel, 0, 1.25, 0, g);
+  box(0.42, 0.2, 0.24, silver, 0, 1.67, 0, g);
+  const spot = new THREE.SpotLight('#eef4ff', 6, 3.2, 0.42, 0.6, 1.5); spot.position.set(0.9, 2.9, 1.1); spot.target.position.set(0, 0.9, 0); g.add(spot, spot.target); // a soft key so the brushed silver reads
+  box(0.43, 0.012, 0.245, M.bezel, 0, 0.935, 0, g); box(0.43, 0.012, 0.245, M.bezel, 0, 1.567, 0, g); // fine shadow joints
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.6), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.25, 0.1205); g.add(s);
   g.rotation.y = 1.25;
 }
 
