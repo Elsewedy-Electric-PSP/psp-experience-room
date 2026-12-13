@@ -380,7 +380,7 @@ window.PSP_panel = k => { const x = X[k - 1];
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
 const close = () => body.classList.remove('intro');
-import('./room3d.js?v=25').then(() => {
+import('./room3d.js?v=26').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };
@@ -438,7 +438,7 @@ import('./room3d.js?v=25').then(() => {
   function syncM() { const R3 = R; if (!R3) return; const st = R3.st(), m = st.walking || st.mode === 'walk' ? 'auto' : st.mode === 'fp' ? 'walk' : 'stops';
     MS.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m)); host.classList.toggle('x3walk', m === 'walk');
     MS.querySelector('[data-m=auto]').textContent = st.walking ? '❚❚ Pause' : st.mode === 'walk' && st.walkT > 0.001 && st.walkT < 1 ? '▶ Resume' : '▶ Auto tour';
-    $('x3tip').textContent = m === 'walk' ? (innerWidth < 900 ? 'Use the arrow buttons to walk · drag to look around' : 'Arrow keys or W A S D to walk · drag to look around') : m === 'auto' ? 'The camera walks the route on its own' : TIP;
+    $('x3tip').textContent = m === 'walk' ? (innerWidth < 900 ? 'Tap the floor to walk there · drag to look around' : 'Click the floor to walk there · drag to look · arrow keys or W A S D') : m === 'auto' ? 'The camera walks the route on its own' : TIP;
     $('x3tip').style.opacity = cur === 0 || m !== 'stops' ? 1 : 0; }
   host.addEventListener('r3', syncM); setTimeout(syncM, 0); setInterval(syncM, 600);
   show(0); syncOpts();

@@ -617,16 +617,33 @@ const OVER = [[14, 11.5, 14.5], [5.6, 0, 3.9]], narrowK = () => camera.aspect < 
 $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i>${x[1]}</button>`).join('');
 $('r3tags').innerHTML = Object.keys(HOT).map(k => `<button class="t3" data-e="${k}" id="t3${k}" aria-label="${X[k - 1][1]}">${k}</button>`).join('') + '<p class="lb3" id="lbE">ENTRY</p><p class="lb3" id="lbX" style="color:#7FD18B">EXIT</p><p class="lb3" id="lbL" style="color:#9aa6b1">LOBBY</p>' + DIMS.map((d, i) => `<p class="dm3" id="dm${i}">${d[6]}</p>`).join('');
 const panel = $('r3p');
-let sel = 0, mode = 'over', tw = null, walkT = 0, walking = false;
+let sel = 0, mode = 'over', tw = null, walkT = 0, walking = false, walkV = 0, walkBob = 0; const walkAim = new THREE.Vector3();
 const HINT = {
   over: TOUR ? 'Drag to orbit · scroll to zoom · right-drag to move · tap a number to fly in' : 'Drag to orbit · tap a number to fly in',
   top: 'Plan view · L-shaped room · about 70 m² · ceiling 3.2 m',
   walk: 'Guided tour · the camera walks the visitor route and stops at each experience',
-  fp: 'W A S D or arrows to walk · drag to look around · Shift to walk faster',
+  fp: 'Click the floor to walk there · drag to look around · W A S D or arrows to walk',
   focus: TOUR ? 'Drag to look around · scroll to zoom · Next › for the following stop' : 'Drag to look around · Next › for the following stop' };
 const emit = (type, k) => host.dispatchEvent(new CustomEvent('r3', { detail: { type, k, mode } }));
 const WIDE = 60, WALKFOV = 66; // wide-angle lens for views inside the room
-function tweenTo(pos, tgt, dur = 2.2, fov = 40) { camLastOk = false; glideOn = false; tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), f0: camera.fov, f1: fov, s: performance.now(), d: reduce ? 1 : dur * 1000 }; controls.enabled = false; }
+const _m4 = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0);
+const yawPitch = (x, y, z) => [Math.atan2(-x, -z), Math.atan2(y, Math.hypot(x, z))];
+const yawPitchQ = q => { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); return yawPitch(f.x, f.y, f.z); };
+const lookQ = (from, to) => new THREE.Quaternion().setFromRotationMatrix(_m4.lookAt(from, to, _up));
+// every camera move follows a path: straight when the way is clear, round the walls along the visitor route when not,
+// and from outside the room it drops in from above (a crane shot); the view turns smoothly from the old subject to the new
+function tweenTo(pos, tgt, dur = 2.2, fov = 40) {
+  camLastOk = false; glideOn = false;
+  const p0 = camera.position.clone(), p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...tgt);
+  const in0 = inSpace(p0), in1 = inSpace(p1); let pts = [p0, p1], kind = 'direct';
+  if (in0 && in1) { pts = planPath(p0, p1, camOk, camStrict); if (pts.length > 2) kind = 'route'; }
+  else if (!in0 && in1) { pts = [p0, p1.clone().setY(H + 2.6), p1.clone().setY(H + 0.6), p1]; kind = 'crane'; }
+  else if (in0 && !in1) { pts = [p0, p0.clone().setY(H + 0.6), p0.clone().setY(H + 2.4), p1]; kind = 'crane'; }
+  const path = pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5) : new THREE.LineCurve3(p0, p1), L = path.getLength();
+  const d = reduce ? 1 : dur < 1 ? dur * 1000 : Math.max(1500, Math.min(kind === 'crane' ? 4300 : 7000, Math.max(1100 + L * 330, L * 470))); // long walks round the walls take longer: never faster than ~4 m/s
+  tw = { path, kind, q0: camera.quaternion.clone(), q1: lookQ(p1, t1), p1, t1, d0: Math.max(0.5, camera.position.distanceTo(controls.target)), d1: p1.distanceTo(t1), f0: camera.fov, f1: fov, s: performance.now(), d };
+  controls.enabled = false;
+}
 function select(k, fly = true) {
   if (k !== 1 && !PW.on) PW.tgt = 1; // the tour moves on: the switch slides down by itself
   sel = k; const x = X[k - 1];
@@ -667,12 +684,12 @@ function zoom(f) {
 
 // ---------- walk ----------
 const WP = [[9, -.4], [9, 2.4], [8.9, 4.5], [7.8, 5.35], [5.5, 5.45], [3.2, 5.45], [1.35, 5.2], [1.25, 3.4], [1.5, 2.75], [3.9, 2.75], [5.9, 2.6], [6.35, 1.3], [7.9, 1.0]].map(([x, z]) => new THREE.Vector3(x, 1.62, z));
-const curve = new THREE.CatmullRomCurve3(WP, false, 'centripetal', 0.5);
+const curve = new THREE.CatmullRomCurve3(WP, false, 'centripetal', 0.5); curve.arcLengthDivisions = 2400; // fine steps: even speed round tight corners
 const STOPT = { 1: 0.1, 2: 0.13, 3: 0.33, 4: 0.42, 5: 0.27, 6: 0.55, 7: 0.7, 8: 0.8, 9: 0.9 };
 function stopDist(t) { let best = 1, bd = 1; for (const k in STOPT) { const d = Math.abs(STOPT[k] - t); if (d < bd) { bd = d; best = +k; } } return [best, bd]; }
 function startWalk() {
   const resume = mode === 'walk' && walkT > 0.001 && walkT < 1;
-  walking = true; mode = 'walk'; controls.enabled = false; setModeBtns();
+  walking = true; mode = 'walk'; controls.enabled = false; setModeBtns(); walkV = 0; walkAim.ok = false;
   if (!resume) { walkT = 0; tweenTo(curve.getPointAt(0).toArray(), curve.getPointAt(0.03).toArray(), 1.4, WALKFOV); }
 }
 function stopWalk() { if (!walking) return; walking = false; controls.enabled = true; setModeBtns(); }
@@ -680,7 +697,7 @@ const WKLABEL = $('bWk').textContent;
 
 // ---------- first person: walk the room freely ----------
 const K = { f: false, b: false, l: false, r: false, tl: false, tr: false, run: false };
-const fp = { yaw: Math.PI / 2, pitch: -0.05, pos: new THREE.Vector3(), push: 0 };
+const fp = { yaw: Math.PI / 2, pitch: -0.05, yawT: Math.PI / 2, pitchT: -0.05, pos: new THREE.Vector3(), v: new THREE.Vector3(), turn: 0, bob: 0, push: 0, goal: null, face: null };
 const SEGS = WALLS.map(w => w.slice(0, 4)).concat([[7, -1, 10.45, -1], [10.45, -1, 10.45, 2], [7, -1, 7, 0]]); // walls + lobby edge
 const OBST = [[1.97, 2.92, 3.53, 3.93], [4.58, 1.12, 5.82, 1.76], [3.65, 3.72, 6.76, 4.5], [7.5, 2.95, 8.0, 3.35]]; // pillar, Living Grid case, its kiosk, map table, smart-objects counter, totem; people are added below
 PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
@@ -699,7 +716,7 @@ let camLastOk = false; const camLast = new THREE.Vector3();
 function camOk(p) {
   const m = 0.2;
   if (p.y < 0.3 || p.y > H - 0.12) return false;
-  if (!((p.x > m && p.x < 10.45 - m && p.z > 2 + m && p.z < 7.35 - m) || (p.x > m && p.x < 7 - m && p.z > m && p.z < 7.35 - m))) return false;
+  if (!((p.x > m && p.x < 10.45 - m && p.z > 2 + m && p.z < 7.35 - m) || (p.x > m && p.x < 7 - m && p.z > m && p.z < 7.35 - m) || (p.x > 7.15 && p.x < 10.3 && p.z > -0.9 && p.z < 2.2))) return false;
   for (const [a, b, c, d] of SEGS) {
     if (!midWall && a === 3.3 && b === 3.65 && d === 3.65) continue;
     const dx = c - a, dz = d - b; let t = ((p.x - a) * dx + (p.z - b) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t));
@@ -717,21 +734,117 @@ function keepInside() {
   if (camLastOk && !camOk(camera.position)) camera.position.copy(furthestFree(camLast, camera.position));
   camLastOk = camOk(camera.position); if (camLastOk) camLast.copy(camera.position);
 }
+// ---------- path planning for the camera and the walker ----------
+const RTS = curve.getSpacedPoints(240).filter((_, i) => i % 4 === 0); // the visitor route, every ~0.5 m
+const inLobby = p => p.x > 7.15 && p.x < 10.3 && p.z > -0.9 && p.z < 2.1;
+const inSpace = p => p.y < H && (inLobby(p) || (p.x > 0 && p.z > 0 && p.z < 7.35 && (p.x < 7 || (p.x < 10.45 && p.z > 2))));
+function wallDist(p) {
+  let m = 9;
+  for (const [a, b, c, d] of SEGS) { if (!midWall && a === 3.3 && b === 3.65 && d === 3.65) continue; const dx = c - a, dz = d - b; let t = ((p.x - a) * dx + (p.z - b) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(p.x - a - t * dx, p.z - b - t * dz)); }
+  const [a, b, c, d] = OBST[0]; return Math.min(m, Math.hypot(Math.max(a - p.x, 0, p.x - c), Math.max(b - p.z, 0, p.z - d)));
+}
+const camStrict = p => camOk(p) && wallDist(p) > 0.4;
+const walkOk = p => free(p.x, p.z);
+const _sp = new THREE.Vector3();
+function segOk(a, b, ok) { const n = Math.max(1, Math.ceil(a.distanceTo(b) / 0.06)); for (let i = 1; i <= n; i++) if (!ok(_sp.lerpVectors(a, b, i / n))) return false; return true; }
+function nearestI(p, ok) { // the closest route point that can be reached in a straight line (not the one behind a wall)
+  const idx = RTS.map((q, i) => [(q.x - p.x) ** 2 + (q.z - p.z) ** 2, i]).sort((u, v) => u[0] - v[0]);
+  for (const [, i] of idx.slice(0, 24)) { const q = RTS[i].clone(); q.y = p.y; if (segOk(p, q, ok)) return i; }
+  return idx[0][1];
+}
+function planPath(a, b, ok, strict) {
+  if (segOk(a, b, ok)) return [a, b];
+  const i0 = nearestI(a, ok), i1 = nearestI(b, ok), st = i0 <= i1 ? 1 : -1, n = Math.abs(i1 - i0), raw = [a];
+  for (let j = 0; j <= n; j++) { const q = RTS[i0 + j * st].clone(); q.y = a.y + (b.y - a.y) * (j + 1) / (n + 2); raw.push(q); }
+  raw.push(b);
+  const out = [a]; let k = 0; // pull the string tight: skip every route point that a straight line can do without
+  while (k < raw.length - 1) { let j = raw.length - 1; while (j > k + 1 && !segOk(raw[k], raw[j], strict)) j--; if (j === raw.length - 1) out.push(raw[j]); else if (raw[j].distanceTo(out[out.length - 1]) > 0.6) out.push(raw[j]); k = j; }
+  return out;
+}
+// the walker finds its way on a 15 cm grid (round walls, furniture and the visitors), then straightens the path
+function gridPath(a, b) {
+  const S = 0.15, X0 = -0.1, Z0 = -1.1, NX = Math.ceil(10.7 / S), NZ = Math.ceil(8.7 / S), N = NX * NZ;
+  const cx = x => Math.max(0, Math.min(NX - 1, Math.round((x - X0) / S))), cz = z => Math.max(0, Math.min(NZ - 1, Math.round((z - Z0) / S)));
+  const ok = new Int8Array(N).fill(-1), isOk = i => ok[i] >= 0 ? ok[i] : (ok[i] = free(X0 + (i % NX) * S, Z0 + Math.floor(i / NX) * S) ? 1 : 0);
+  const s0 = cz(a.z) * NX + cx(a.x), g = cz(b.z) * NX + cx(b.x);
+  const G = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N), open = [s0]; G[s0] = 0;
+  const hx = g % NX, hz = Math.floor(g / NX), h = i => Math.hypot(i % NX - hx, Math.floor(i / NX) - hz);
+  while (open.length) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (G[open[k]] + h(open[k]) < G[open[bi]] + h(open[bi])) bi = k;
+    const c = open[bi]; open[bi] = open[open.length - 1]; open.pop(); if (done[c]) continue; done[c] = 1; if (c === g) break;
+    const x = c % NX, z = Math.floor(c / NX);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue; const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= NX || nz >= NZ) continue;
+      const n = nz * NX + nx; if (done[n] || !isOk(n) || (dx && dz && (!isOk(z * NX + nx) || !isOk(nz * NX + x)))) continue;
+      const w = G[c] + (dx && dz ? 1.414 : 1); if (w < G[n]) { G[n] = w; from[n] = c; open.push(n); }
+    }
+  }
+  if (!done[g]) return null;
+  const raw = [b.clone()]; for (let c = from[g]; c >= 0 && c !== s0; c = from[c]) raw.push(new THREE.Vector3(X0 + (c % NX) * S, a.y, Z0 + Math.floor(c / NX) * S)); raw.push(a.clone()); raw.reverse();
+  const out = [raw[0]]; let k = 0;
+  while (k < raw.length - 1) { let j = raw.length - 1; while (j > k + 1 && !segOk(raw[k], raw[j], walkOk)) j--; out.push(raw[j]); k = j; }
+  return out;
+}
 const fpDir = () => new THREE.Vector3(-Math.sin(fp.yaw) * Math.cos(fp.pitch), Math.sin(fp.pitch), -Math.cos(fp.yaw) * Math.cos(fp.pitch));
 function startFP() {
   stopWalk(); mode = 'fp'; setModeBtns(); controls.enabled = false; controls.autoRotate = false;
-  fp.yaw = Math.PI / 2; fp.pitch = -0.05; fp.pos.set(9.0, 1.62, 3.15); // just inside the entry, clear of the visitor there, facing the power switch kiosk
+  fp.yaw = fp.yawT = Math.PI / 2; fp.pitch = fp.pitchT = -0.05; fp.v.set(0, 0, 0); fp.turn = 0; fp.goal = null; fp.face = null; fp.pos.set(9.0, 1.62, 3.15); // just inside the entry, clear of the visitor there, facing the power switch kiosk
   tweenTo(fp.pos.toArray(), fp.pos.clone().add(fpDir()).toArray(), 1.6, WALKFOV);
 }
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const _fw = new THREE.Vector3(), _sp2 = new THREE.Vector3();
 function fpStep(dt) {
-  fp.yaw += ((K.tl ? 1 : 0) - (K.tr ? 1 : 0)) * dt * 1.5;
-  const f = (K.f ? 1 : 0) - (K.b ? 1 : 0) + fp.push, s = (K.r ? 1 : 0) - (K.l ? 1 : 0); fp.push *= 0.85;
-  const sp = (K.run ? 2.8 : 1.4) * dt, fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw);
-  const dx = (fx * f - fz * s) * sp, dz = (fz * f + fx * s) * sp;
-  const stuck = !free(fp.pos.x, fp.pos.z); // started or ended up inside something: let the visitor walk out
-  if (stuck || free(fp.pos.x + dx, fp.pos.z)) fp.pos.x += dx;
-  if (stuck || free(fp.pos.x, fp.pos.z + dz)) fp.pos.z += dz;
-  camera.position.copy(fp.pos); controls.target.copy(fp.pos).add(fpDir()); camera.lookAt(controls.target);
+  const kf = (K.f ? 1 : 0) - (K.b ? 1 : 0) + fp.push, ks = (K.r ? 1 : 0) - (K.l ? 1 : 0), kt = (K.tl ? 1 : 0) - (K.tr ? 1 : 0);
+  fp.push *= Math.exp(-dt * 5);
+  if (K.f || K.b || K.l || K.r || kt) { fp.goal = null; fp.face = null; }
+  fp.turn += (kt * 1.7 - fp.turn) * (1 - Math.exp(-dt * 7)); fp.yawT += fp.turn * dt; // turning eases in and out
+  const fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw);
+  _fw.set(0, 0, 0);
+  if (fp.goal) { // walking to the spot the visitor clicked, round anything in the way
+    const g = fp.goal[0], dx = g.x - fp.pos.x, dz = g.z - fp.pos.z, d = Math.hypot(dx, dz), last = fp.goal.length === 1;
+    if (d < 0.05 || (!last && d < 0.4 && segOk(_sp2.set(fp.pos.x, 1.62, fp.pos.z), fp.goal[1], walkOk))) { fp.goal.shift(); if (!fp.goal.length) fp.goal = null; } // round a corner only once the next stretch is clear
+    else {
+      const err = wrapA(Math.atan2(-dx, -dz) - fp.yawT), lim = dt * 2; // turn toward the way at no more than ~115° a second, and walk slowly until facing it
+      if (!(last && fp.face && d < 1.2)) fp.yawT += Math.max(-lim, Math.min(lim, err * (1 - Math.exp(-dt * 4))));
+      const sp = 1.25 * (last ? Math.min(1, d / 0.8) : 1) * Math.max(0.12, Math.cos(Math.min(Math.abs(err), 1.5))); _fw.set(dx / d * sp, 0, dz / d * sp);
+      fp.prog = (fp.prog || 0) + dt; if (fp.prog > 0.6) { // blocked: find the way again from here, give up after three tries
+        if (fp.last && fp.last.distanceTo(fp.pos) < 0.05) { const end = fp.goal[fp.goal.length - 1], np = fp.tries++ < 3 && gridPath(new THREE.Vector3(fp.pos.x, 1.62, fp.pos.z), end); fp.goal = np ? np.slice(1) : null; if (!np) fp.face = null; }
+        fp.prog = 0; fp.last = fp.pos.clone();
+      }
+    }
+    goalRing.visible = !!fp.goal;
+  } else { const m = Math.hypot(kf, ks); if (m > 0.01) { const sp = (K.run ? 2.6 : 1.35) * Math.min(1, m) / m; _fw.set((fx * kf - fz * ks) * sp, 0, (fz * kf + fx * ks) * sp); } goalRing.visible = false; }
+  if (fp.face && (!fp.goal || (fp.goal.length === 1 && Math.hypot(fp.goal[0].x - fp.pos.x, fp.goal[0].z - fp.pos.z) < 1.2))) { // arriving: turn to face what was clicked
+    const dx = fp.face.x - fp.pos.x, dz = fp.face.z - fp.pos.z, k = 1 - Math.exp(-dt * 3);
+    fp.yawT += Math.max(-dt * 2, Math.min(dt * 2, wrapA(Math.atan2(-dx, -dz) - fp.yawT) * k)); fp.pitchT += (Math.max(-0.5, Math.min(0.4, Math.atan2(fp.face.y - 1.62, Math.hypot(dx, dz)) * 0.8)) - fp.pitchT) * k;
+    if (!fp.goal && Math.abs(wrapA(Math.atan2(-dx, -dz) - fp.yawT)) < 0.01) fp.face = null;
+  }
+  fp.v.lerp(_fw, 1 - Math.exp(-dt * (fp.goal ? 9 : _fw.lengthSq() ? 5 : 7))); // starts and stops softly (and keeps to the path when walking to a spot)
+  const mx = fp.v.x * dt, mz = fp.v.z * dt, stuck = !free(fp.pos.x, fp.pos.z); // started or ended up inside something: let the visitor walk out
+  if (stuck || free(fp.pos.x + mx, fp.pos.z)) fp.pos.x += mx; else fp.v.x *= 0.3;
+  if (stuck || free(fp.pos.x, fp.pos.z + mz)) fp.pos.z += mz; else fp.v.z *= 0.3;
+  const k = 1 - Math.exp(-dt * 11); fp.yaw += wrapA(fp.yawT - fp.yaw) * k; fp.pitch += (fp.pitchT - fp.pitch) * k; // the view follows the drag smoothly
+  const sp = Math.hypot(fp.v.x, fp.v.z), sw = Math.min(1, sp / 1.3); fp.bob += dt * sp * 5.5; // a soft step as the visitor walks
+  camera.position.set(fp.pos.x - fz * Math.cos(fp.bob) * 0.006 * sw, fp.pos.y + Math.abs(Math.sin(fp.bob)) * 0.022 * sw - 0.011 * sw, fp.pos.z + fx * Math.cos(fp.bob) * 0.006 * sw);
+  controls.target.copy(camera.position).add(fpDir()); camera.lookAt(controls.target);
+}
+// click (or tap) the floor to walk there; click an exhibit to walk up to it and face it
+const ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#F2B14B').multiplyScalar(1.3), toneMapped: false, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+const mkRing = (r0, r1) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), ringM); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData.noPick = true; scene.add(m); return m; };
+const hoverRing = mkRing(0.15, 0.18), goalRing = mkRing(0.2, 0.235);
+function floorHit(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && h.object !== mirror && h.object !== hoverRing && h.object !== goalRing && h.object !== pulse && h.object.material !== M.glass && shown(h.object) && (h.object === floorTop || !h.object.userData.noPick));
+}
+function fpClick(cx, cy) {
+  const h = floorHit(cx, cy); if (!h || h.distance > 14) return;
+  const from = new THREE.Vector3(fp.pos.x, 1.62, fp.pos.z); let dest, face = null;
+  if (h.object === floorTop) dest = new THREE.Vector3(h.point.x, 1.62, h.point.z);
+  else { face = h.point.clone(); const back = new THREE.Vector3(from.x - face.x, 0, from.z - face.z).normalize(); dest = new THREE.Vector3(face.x, 1.62, face.z).addScaledVector(back, 1.4); }
+  if (!walkOk(dest)) { const q = dest.clone(); let okP = null; for (let i = 1; i <= 40 && !okP; i++) { q.lerpVectors(dest, from, i / 40); if (walkOk(q)) okP = q.clone(); } if (!okP) return; dest = okP; }
+  if (dest.distanceTo(from) < 0.15 && !face) return;
+  const path = gridPath(from, dest); if (!path) return; fp.goal = path.slice(1); fp.face = face; fp.prog = 0; fp.tries = 0; fp.last = fp.pos.clone();
+  goalRing.position.set(dest.x, 0.008, dest.z); goalRing.visible = true; hoverRing.visible = false;
 }
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
 const KDOWN = {}; // when each walk key went down, so a quick tap still moves for a few frames
@@ -750,9 +863,14 @@ addEventListener('blur', () => { for (const k in K) K[k] = false; });
 addEventListener('blur', () => Object.keys(K).forEach(k => K[k] = false));
 {
   const el = renderer.domElement; let drag = null;
-  el.addEventListener('pointerdown', e => { if (mode !== 'fp' || tw) return; drag = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointermove', e => { if (!drag) return; fp.yaw += (e.clientX - drag[0]) * 0.0035; fp.pitch = Math.max(-1.1, Math.min(1.1, fp.pitch + (e.clientY - drag[1]) * 0.0035)); drag = [e.clientX, e.clientY]; });
-  el.addEventListener('pointerup', () => drag = null); el.addEventListener('pointercancel', () => drag = null);
+  let moved = 0, hq = false, hx = 0, hy = 0;
+  el.addEventListener('pointerdown', e => { if (mode !== 'fp' || tw) return; drag = [e.clientX, e.clientY]; moved = 0; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => {
+    if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); fp.yawT += dx * 0.0032; fp.pitchT = Math.max(-1.1, Math.min(1.1, fp.pitchT + dy * 0.0032)); drag = [e.clientX, e.clientY]; if (moved > 6) { fp.face = null; hoverRing.visible = false; } return; }
+    if (mode !== 'fp' || e.pointerType === 'touch') { hoverRing.visible = false; return; }
+    hx = e.clientX; hy = e.clientY; if (!hq) { hq = true; requestAnimationFrame(() => { hq = false; if (mode !== 'fp') return; const h = floorHit(hx, hy); const fl = h && h.object === floorTop && h.distance < 14; hoverRing.visible = !!fl; if (fl) hoverRing.position.set(h.point.x, 0.008, h.point.z); el.style.cursor = h && h.distance < 14 ? 'pointer' : ''; }); }
+  });
+  el.addEventListener('pointerup', e => { if (drag && moved <= 6 && mode === 'fp' && !tw) fpClick(e.clientX, e.clientY); drag = null; }); el.addEventListener('pointercancel', () => drag = null);
   el.addEventListener('wheel', e => { if (mode !== 'fp') return; e.preventDefault(); fp.push = Math.max(-3, Math.min(3, fp.push - e.deltaY * 0.004)); }, { passive: false });
 }
 if ($('bFp')) $('bFp').onclick = startFP;
@@ -882,6 +1000,7 @@ function glideOff() { if (!glideOn) return; glideOn = false; controls.enabled = 
 const clock = new THREE.Clock(); const tmp = new THREE.Vector3(); let running = false;
 function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(Math.round(w / 2), Math.round(h / 2)); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(wrap); resize();
+const MU = THREE.MathUtils;
 const ease = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2; // quintic in-out: a slow start, a long glide, a soft landing
 let kioskP = -1, offX = 0;
 function frame() {
@@ -889,21 +1008,50 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now(), ts = now / 1000;
   if (glideOn && !tw) { const a = 1 - Math.exp(-dt * 4.5); camera.position.lerp(gP, a); controls.target.lerp(gT, a); camera.fov += (WIDE - camera.fov) * a; camera.updateProjectionMatrix(); camera.lookAt(controls.target); }
-  else if (tw) { const t = Math.min(1, (now - tw.s) / tw.d), e = ease(t); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.fov = tw.f0 + (tw.f1 - tw.f0) * e; camera.updateProjectionMatrix(); if (t >= 1) { tw = null; if (!walking && mode !== 'fp') controls.enabled = true; } }
+  else if (tw) {
+    const t = Math.min(1, (now - tw.s) / tw.d), s = Math.min(1, MU.smootherstep(t, 0, 1)), p = tw.path.getPointAt(s); // smootherstep can round to just over 1
+    camera.position.copy(p);
+    let q;
+    if (tw.kind === 'direct') q = tw.q0.clone().slerp(tw.q1, MU.smootherstep(s, 0, 0.92));
+    else { // look where the camera is going (or, on a crane shot, at the subject), then settle on the new subject.
+      // Blended as yaw and pitch that never jump, so even a half turn stays one smooth pan.
+      let a = tw.t1;
+      if (tw.kind === 'route') { // look along the way, with a damped gaze so corners turn the head gently
+        const tg = tw.path.getTangentAt(Math.min(1, s + 0.05)); tg.y = 0; if (tg.lengthSq() < 1e-6) tg.set(0, 0, -1); tg.normalize();
+        tw.dir = tw.dir ? tw.dir.lerp(tg, 1 - Math.exp(-dt * 3)).normalize() : tg.clone(); a = tmp.copy(tw.dir).multiplyScalar(3).add(p); a.y = p.y - 0.25;
+      }
+      const [ym0, pm] = yawPitch(a.x - p.x, a.y - p.y, a.z - p.z);
+      if (tw.yS === undefined) { [tw.yS, tw.pS] = yawPitchQ(tw.q0); [tw.yE0, tw.pE] = yawPitchQ(tw.q1); tw.yM = tw.yS + wrapA(ym0 - tw.yS); }
+      tw.yM += wrapA(ym0 - tw.yM); // continuous
+      const wE = MU.smoothstep(s, 0.45, 0.93), wS = 1 - MU.smoothstep(s, 0, 0.3);
+      if (wE > 0 && tw.yE === undefined) tw.yE = tw.yM + wrapA(tw.yE0 - tw.yM);
+      let yaw = tw.yM + ((tw.yE ?? tw.yM) - tw.yM) * wE, pitch = pm + (tw.pE - pm) * wE;
+      yaw += (tw.yS - yaw) * wS; pitch += (tw.pS - pitch) * wS;
+      q = tw.qq || (tw.qq = new THREE.Quaternion()); q.setFromRotationMatrix(_m4.lookAt(p, tmp.set(p.x - Math.sin(yaw) * Math.cos(pitch), p.y + Math.sin(pitch), p.z - Math.cos(yaw) * Math.cos(pitch)), _up));
+    }
+    controls.target.copy(p).addScaledVector(tmp.set(0, 0, -1).applyQuaternion(q), tw.d0 + (tw.d1 - tw.d0) * s); camera.lookAt(controls.target);
+    camera.fov = tw.f0 + (tw.f1 - tw.f0) * s; camera.updateProjectionMatrix();
+    if (t >= 1) { camera.position.copy(tw.p1); controls.target.copy(tw.t1); camera.lookAt(tw.t1); tw = null; if (!walking && mode !== 'fp') controls.enabled = true; }
+  }
   else if (walking) {
-    walkT += dt / 55 * (0.22 + 0.78 * Math.min(1, stopDist(walkT)[1] / 0.045)); if (walkT >= 1) { walkT = 1; stopWalk(); } // slows down at each stop
-    camera.position.copy(curve.getPointAt(walkT));
-    const ahead = curve.getPointAt(Math.min(1, walkT + 0.04)); ahead.y = 1.45;
+    if (!walkAim.ok) { const d = controls.target.clone().sub(camera.position); [walkAim.yaw, walkAim.pitch] = yawPitch(d.x, d.y, d.z); walkAim.ok = true; }
     const [best, bd] = stopDist(walkT);
+    walkV += (0.2 + 0.8 * MU.smoothstep(bd, 0.012, 0.05) - walkV) * (1 - Math.exp(-dt * 1.6)); // eases in and out, slows at each stop
+    walkT += dt / 55 * walkV; if (walkT >= 1) { walkT = 1; stopWalk(); }
+    camera.position.copy(curve.getPointAt(walkT)); walkBob += dt * walkV * 6; camera.position.y += Math.sin(walkBob) * 0.007 * walkV;
+    const ahead = curve.getPointAt(Math.min(1, walkT + 0.04)); ahead.y = 1.45;
     const w = Math.max(0, 1 - bd / 0.06);
-    tmp.set(...VIEWS[best][1]); controls.target.lerp(ahead.lerp(tmp, ease(w)), 0.07);
+    tmp.set(...VIEWS[best][1]); const aim = ahead.lerp(tmp, MU.smootherstep(w, 0, 1)).sub(camera.position), [yd, pd] = yawPitch(aim.x, aim.y, aim.z);
+    const lim = dt * 1.05, k = 1 - Math.exp(-dt * 2); // the head turns calmly: eased, and never faster than ~60° a second
+    walkAim.yaw += Math.max(-lim, Math.min(lim, wrapA(yd - walkAim.yaw) * k)); walkAim.pitch += Math.max(-lim, Math.min(lim, (pd - walkAim.pitch) * k));
+    controls.target.set(camera.position.x - Math.sin(walkAim.yaw) * Math.cos(walkAim.pitch) * 2, camera.position.y + Math.sin(walkAim.pitch) * 2, camera.position.z - Math.cos(walkAim.yaw) * Math.cos(walkAim.pitch) * 2);
     if (w > 0.5 && sel !== best) select(best, false);
   } else if (mode === 'fp') fpStep(dt);
   else { controls.autoRotate = TOUR && mode === 'over' && document.body.classList.contains('intro'); controls.update(); controls.target.clamp(TMIN, TMAX); if (mode === 'focus') keepInside(); }
   if (walking) camera.lookAt(controls.target);
 
   // cutaway + ceiling
-  const inside = mode === 'walk' || mode === 'focus' || mode === 'fp';
+  const inside = mode === 'walk' || mode === 'fp' || (mode === 'focus' && (!tw || inSpace(camera.position)));
   const cx = camera.position.x - C.x, cz = camera.position.z - C.z, cl = Math.hypot(cx, cz) || 1;
   walls.forEach(w => {
     if (mode === 'top') w.ht = 1.2; // plan cut
@@ -920,6 +1068,7 @@ function frame() {
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
   powerStep(dt, ts);
+  if (mode !== 'fp') hoverRing.visible = goalRing.visible = false;
   { // seen from straight above, the white tops and the floor would mirror the bright environment: dim it in the plan view
     const f = style === 'lit' && mode === 'top' ? 0.12 : 1;
     if (f !== frame.envF) { frame.envF = f; if (!frame.envM) { frame.envM = new Set(); scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material.userData.env0 ??= o.material.envMapIntensity; frame.envM.add(o.material); } }); } frame.envM.forEach(m => m.envMapIntensity = m.userData.env0 * f); }
@@ -957,7 +1106,7 @@ function frame() {
     const card = $('x3card'); if (!pr && card && !card.hidden && card.offsetParent) pr = Wf - card.getBoundingClientRect().left + 8; // the website's stop card
     want = (pr - lr) / 2;
   }
-  offX += (want - offX) * 0.08;
+  offX += (want - offX) * (1 - Math.exp(-dt * 4));
   camera.setViewOffset(Wf, Hf, offX, 0, Wf, Hf);
   // labels
   const W2 = wrap.clientWidth / 2, H2 = wrap.clientHeight / 2;

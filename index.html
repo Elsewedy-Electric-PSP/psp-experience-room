@@ -662,7 +662,7 @@ MS.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; cons
 function syncM() { const R3 = window.__r3; if (!R3) return; const st = R3.st(), m = st.walking || st.mode === 'walk' ? 'auto' : st.mode === 'fp' ? 'walk' : 'stops';
   MS.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('room3d').classList.toggle('x3walk', m === 'walk');
   MS.querySelector('[data-m=auto]').textContent = st.walking ? '❚❚ Pause' : st.mode === 'walk' && st.walkT > 0.001 && st.walkT < 1 ? '▶ Resume' : '▶ Auto tour';
-  $('x3tip').textContent = m === 'walk' ? (innerWidth < 900 ? 'Use the arrow buttons to walk · drag to look around' : 'Arrow keys or W A S D to walk · drag to look around') : m === 'auto' ? 'The camera walks the route on its own' : TIP;
+  $('x3tip').textContent = m === 'walk' ? (innerWidth < 900 ? 'Tap the floor to walk there · drag to look around' : 'Click the floor to walk there · drag to look · arrow keys or W A S D') : m === 'auto' ? 'The camera walks the route on its own' : TIP;
   $('x3tip').style.opacity = cur === 0 || m !== 'stops' ? 1 : 0; }
 $('room3d').addEventListener('r3', syncM); setTimeout(syncM, 0); setInterval(syncM, 600);
 // the middle wall, on or off (a design option): the wall and its three X-ray screens
@@ -734,6 +734,6 @@ if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', fra
 }
 </script>
 <script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=25").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./room3d.js?v=26").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>
