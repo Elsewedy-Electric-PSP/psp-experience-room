@@ -42,7 +42,7 @@ const TMIN = new THREE.Vector3(-1, 0, -1.5), TMAX = new THREE.Vector3(11.5, 3, 8
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.5, 0.95);
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.3, 0.9);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -70,6 +70,8 @@ const M = {
   glass: new THREE.MeshPhysicalMaterial({ color: '#7fa6bd', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.09, depthWrite: false }),
   blind: new THREE.MeshStandardMaterial({ color: '#2a3138', roughness: 0.7 }),
   amber: new THREE.MeshBasicMaterial({ color: col(0.4, 1.25, 2.9), toneMapped: false }), // blue light lines (name kept)
+  trail: new THREE.MeshBasicMaterial({ color: new THREE.Color('#F2B14B').multiplyScalar(1.15), toneMapped: false }), // the floor power line, warm amber
+  led: new THREE.MeshBasicMaterial({ color: col(0.3, 0.85, 1.9), toneMapped: false }), // 2 cm LED strips at the foot of plinths and tables
   amberSoft: new THREE.MeshBasicMaterial({ color: col(0.2, 0.62, 1.5), toneMapped: false }),
   gold: new THREE.MeshBasicMaterial({ color: col(2.8, 1.9, 0.5), toneMapped: false }), // the project ring on the model
   blue: new THREE.MeshBasicMaterial({ color: col(0.35, 1.25, 2.4), toneMapped: false }),
@@ -98,19 +100,17 @@ const screenMat = (name, crop, k = 1) => new THREE.MeshBasicMaterial({ map: tex(
 // ---------- floor (reflective polished concrete) ----------
 const PLAN = [[0, 0], [7, 0], [7, 2], [10.45, 2], [10.45, 7.35], [0, 7.35]];
 const shp = () => new THREE.Shape(PLAN.map(([x, z]) => new THREE.Vector2(x, -z)));
-const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 1024, textureHeight: 1024, color: 0xa9b8d2, clipBias: 0.003 });
-function stone() { // polished dark stone, 1.2 m slabs with soft veins; 1024 px = 2.4 m
+const mirror = new Reflector(new THREE.ShapeGeometry(shp()), { textureWidth: 512, textureHeight: 512, color: 0x3c444d, clipBias: 0.003 }); // low resolution on purpose: a soft reflection
+function stone() { // dark polished concrete (#0c1014): fine mottling and faint pour joints; 1024 px = 2.4 m
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a);
-  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = `hsl(${R(214, 222)},${R(14, 20)}%,${R(15, 18)}%)`; x.fillRect(i * 512, j * 512, 512, 512); }
-  for (let v = 0; v < 22; v++) { // veins
-    x.strokeStyle = `rgba(${R(110, 140)},${R(140, 170)},${R(190, 230)},${R(0.04, 0.12)})`; x.lineWidth = R(0.6, 2.4); x.beginPath();
-    let px = R(0, 1024), py = R(0, 1024); x.moveTo(px, py); for (let k = 0; k < 8; k++) { px += R(-40, 140); py += R(-90, 90); x.lineTo(px, py); } x.stroke();
-  }
-  x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 2; [0, 512, 1024].forEach(v => { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 1024); x.moveTo(0, v); x.lineTo(1024, v); x.stroke(); });
+  x.fillStyle = '#0c1014'; x.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${R(30, 60)},${R(36, 66)},${R(44, 76)},${R(0.03, 0.08)})`; x.beginPath(); x.arc(R(0, 1024), R(0, 1024), R(4, 40), 0, 7); x.fill(); }
+  for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(150,160,175,${R(0.02, 0.06)})`; x.fillRect(R(0, 1024), R(0, 1024), 1.5, 1.5); }
+  x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 1.5; [0, 1024].forEach(v => { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, 1024); x.moveTo(0, v); x.lineTo(1024, v); x.stroke(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 2.4, 1 / 2.4); t.anisotropy = 8; return t;
 }
-mirror.rotation.x = -Math.PI / 2; // (the mirror floor is no longer added: its reflection looked noisy)
-const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.42, metalness: 0, envMapIntensity: 0.35 }));
+mirror.rotation.x = -Math.PI / 2; mirror.position.y = 0.001; mirror.userData.noPick = true; scene.add(mirror); // seen faintly through the floor
+const floorTop = new THREE.Mesh(new THREE.ShapeGeometry(shp()), new THREE.MeshStandardMaterial({ map: stone(), roughness: 0.32, metalness: 0, envMapIntensity: 0.12, transparent: true, opacity: 0.9, depthWrite: true }));
 floorTop.rotation.x = -Math.PI / 2; floorTop.position.y = 0.003; scene.add(floorTop);
 if (false) { // (old tile joints, replaced by the parquet)
   const pts = [];
@@ -260,12 +260,12 @@ let kScreen = null;
 {
   const g = new THREE.Group(); g.position.set(7.75, 0, 3.15); scene.add(g); addTo(1, g);
   // a slim brushed-silver totem: silver below, a black glass screen, a silver head; blue light round its foot
-  box(0.46, 0.03, 0.28, M.amber, 0, 0.015, 0, g);
+  strip(0, 0, 0.44, 0.26, g);
   const silver = new THREE.MeshStandardMaterial({ color: '#d4dae2', metalness: 0.7, roughness: 0.34, envMapIntensity: 1.4 }); M.kioskSilver = silver;
   box(0.42, 0.9, 0.24, silver, 0, 0.48, 0, g);
   box(0.42, 0.64, 0.24, M.bezel, 0, 1.25, 0, g);
   box(0.42, 0.2, 0.24, silver, 0, 1.67, 0, g);
-  const spot = new THREE.SpotLight('#eef4ff', 6, 3.2, 0.42, 0.6, 1.5); spot.position.set(0.9, 2.9, 1.1); spot.target.position.set(0, 0.9, 0); g.add(spot, spot.target); // a soft key so the brushed silver reads
+  const spot = new THREE.SpotLight('#eef4ff', 1.8, 3.2, 0.3, 0.9, 1.6); spot.position.set(0.9, 2.9, 1.1); spot.target.position.set(0, 0.9, 0); g.add(spot, spot.target); // a soft key so the brushed silver reads
   box(0.43, 0.012, 0.245, M.bezel, 0, 0.935, 0, g); box(0.43, 0.012, 0.245, M.bezel, 0, 1.567, 0, g); // fine shadow joints
   const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.6), new THREE.MeshBasicMaterial({ map: ktex, toneMapped: false })); s.position.set(0, 1.25, 0.1205); g.add(s); kScreen = s;
   g.rotation.y = 1.25;
@@ -283,12 +283,15 @@ function tablet(x, y, z, ry, tilt = -0.95, w = 0.24, parent = scene) { // a touc
 }
 // the product bench: one curved white bench along the divider, a glass case and a tablet for each product, blue light under it
 function rrect(x0, z0, x1, z1, r) { const s = new THREE.Shape(); s.moveTo(x0 + r, -z0); s.lineTo(x1 - r, -z0); s.quadraticCurveTo(x1, -z0, x1, -z0 - r); s.lineTo(x1, -z1 + r); s.quadraticCurveTo(x1, -z1, x1 - r, -z1); s.lineTo(x0 + r, -z1); s.quadraticCurveTo(x0, -z1, x0, -z1 + r); s.lineTo(x0, -z0 - r); s.quadraticCurveTo(x0, -z0, x0 + r, -z0); return s; }
+function strip(cx, cz, w, d, parent = scene) { // a 2 cm LED strip on the floor round the foot of a plinth
+  [[0, -d / 2, w + 0.02, 0.02], [0, d / 2, w + 0.02, 0.02], [-w / 2, 0, 0.02, d], [w / 2, 0, 0.02, d]].forEach(([x, z, a, b]) => { box(a, 0.012, b, M.led, cx + x, 0.006, cz + z, parent).userData.noPick = true; });
+}
 function slab(shape, y0, h, mat, parent) { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 16 }), mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; parent.add(m); return m; }
 const P5 = [[4.19, 0.62], [5.2, 0.8], [6.22, 0.66]], B5 = [3.7, 3.76, 6.71, 4.46], P5Y = 0.78, P5Z = 4.07;
 lambda(() => {
   const g = new THREE.Group(); scene.add(g); addTo(5, g); const [x0, z0, x1, z1] = B5;
   slab(rrect(x0 + 0.06, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0.26), 0, 0.09, M.bezel, g); // recessed plinth
-  slab(rrect(x0 + 0.03, z0 + 0.03, x1 - 0.03, z1 - 0.03, 0.3), 0.06, 0.012, M.amber, g); // blue light line under the bench
+  slab(rrect(x0 + 0.04, z0 + 0.04, x1 - 0.04, z1 - 0.04, 0.29), 0.0, 0.015, M.led, g); // 2 cm LED strip at the foot of the bench
   slab(rrect(x0, z0, x1, z1, 0.32), 0.09, 0.66, M.counter, g); slab(rrect(x0 - 0.02, z0 - 0.02, x1 + 0.02, z1 + 0.02, 0.34), 0.75, 0.03, M.counterTop, g);
   P5.forEach(([x, hh]) => {
     const cs = new THREE.Mesh(new THREE.BoxGeometry(0.5, hh, 0.44), M.glass); cs.position.set(x, P5Y + hh / 2, P5Z); g.add(cs);
@@ -323,8 +326,8 @@ lambda(() => { // circuit breaker
 // It moves on every 6 s; a click on a product (or show5 from the page) holds that one for 12 s. Pages hear it as an r3 'item' event.
 const demo5 = { i: -1, lock: 0 }, halo5 = P5.map(([x]) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.44), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 0.85, 1.9), toneMapped: false, transparent: true, opacity: 0, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(x, P5Y + 0.004, P5Z); m.userData.noPick = true; scene.add(m); return m; });
-const spot5 = new THREE.SpotLight('#d8ecff', 0, 3.6, 0.3, 0.5, 1.2); spot5.position.set(P5[0][0], 2.9, 5.05); scene.add(spot5, spot5.target);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, P5Y + 0.004, P5Z); m.userData.noPick = true; m.visible = false; scene.add(m); return m; }); // (glow plates retired: they read as blobs)
+const spot5 = new THREE.SpotLight('#d8ecff', 0, 3.6, 0.22, 0.8, 1.6); spot5.position.set(P5[0][0], 2.9, 5.05); scene.add(spot5, spot5.target);
 function set5(i) { if (i === demo5.i) return; demo5.i = i; host.dispatchEvent(new CustomEvent('r3', { detail: { type: 'item', k: 5, i, mode } })); }
 function show5(i, hold = 12) { demo5.lock = performance.now() / 1000 + hold; set5(i); }
 
@@ -337,9 +340,7 @@ lambda(() => {
   p.position.set(X6, H6 / 2, Z6); scene.add(p); addTo(6, p);
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { cyl(0.05, 0.05, H6, M.copperMetal, X6 + a * W6 / 2, H6 / 2, Z6 + b * D6 / 2, scene, 16).userData.noPick = true; }); // rounded silver corners
   [[0.56, M.amber], [0.64, M.amberSoft]].forEach(([r, m]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 96), m); t.position.set(X6, 1.45, Z6 + D6 / 2 + 0.012); scene.add(t); addTo(6, t); });
-  box(W6 + 0.06, 0.02, D6 + 0.06, M.amber, X6, 0.01, Z6);
-  // floor ring where the light trail pauses
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.3, 64), M.amber); ring.rotation.x = -Math.PI / 2; ring.position.set(6.35, 0.012, 6.01); scene.add(ring); addTo(4, ring);
+  strip(X6, Z6, W6 + 0.12, D6 + 0.12); // 2 cm LED strip round the foot
 });
 // ---------- Stop 7: the circular scale model: one model, several projects ----------
 const LG = new THREE.Group(); LG.position.set(2.8, 0, 1.38); LG.scale.set(0.85, 1, 0.85); scene.add(LG); addTo(7, LG); // r 0.82: leaves a walkway between the model and the turbine display
@@ -351,7 +352,7 @@ lambda(() => {
   const V = (a, b) => new THREE.Vector2(a, b), Y = 0.86;
   const bowl = new THREE.Mesh(new THREE.LatheGeometry([V(0, 0.07), V(0.62, 0.07), V(0.7, 0.1), V(0.8, 0.36), V(0.9, 0.7), V(0.95, 0.82), V(0.96, Y), V(0.9, Y), V(0, Y)], 96), M.counter); LG.add(bowl);
   cyl(0.62, 0.62, 0.07, M.bezel, 0, 0.035, 0, LG, 64);
-  const gl = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.014, 8, 96), M.amber); gl.rotation.x = Math.PI / 2; gl.position.y = 0.06; LG.add(gl);
+  const gl = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.008, 8, 96), M.led); gl.rotation.x = Math.PI / 2; gl.position.y = 0.06; LG.add(gl);
   const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.955, 0.955, 0.12, 96, 1, true), M.glass); rim.position.y = Y + 0.06; LG.add(rim);
   // the terrain, painted: river and reservoir, hills, fields
   const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), P = (u, v) => [512 + u / 0.92 * 512, 512 + v / 0.92 * 512];
@@ -392,7 +393,7 @@ lambda(() => {
 let projOn = 0;
 lambda(() => {
   const g = new THREE.Group(); g.position.set(5.2, 0, 1.44); scene.add(g); addTo(8, g);
-  slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.26), 0, 0.08, M.bezel, g); slab(rrect(-0.62, -0.32, 0.62, 0.32, 0.28), 0.05, 0.012, M.amber, g);
+  slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.26), 0, 0.08, M.bezel, g); slab(rrect(-0.62, -0.32, 0.62, 0.32, 0.28), 0.0, 0.015, M.led, g);
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.28), 0.08, 0.74, M.counter, g);
   const h = new THREE.Group(); h.position.set(0, 0.86, 0.02); h.rotation.x = -0.78; g.add(h); // the angled screen faces the visitor
   box(1.14, 0.5, 0.05, M.counter, 0, 0, -0.03, h);
@@ -403,15 +404,15 @@ const LINE = [[7.75, 3.3], [8.6, 4.9], [7.8, 6.0], [0.8, 6.0], [0.8, 2.55], [6.0
 const segs = []; let lineLen = 0;
 for (let i = 1; i < LINE.length; i++) { const [ax, az] = LINE[i - 1], [bx, bz] = LINE[i]; const L = Math.hypot(bx - ax, bz - az); segs.push([ax, az, bx, bz, L]); lineLen += L; }
 const trail = new THREE.CatmullRomCurve3(LINE.map(([x, z]) => new THREE.Vector3(x, 0.012, z)), false, 'centripetal');
-{ // a projected light trail: one bright strand and soft ones that drift around it
-  const pts = trail.getSpacedPoints(400);
-  [[0, 0.016, M.amber], [0.07, 0.006, M.amberSoft], [-0.06, 0.005, M.amberSoft], [0.13, 0.004, M.amberSoft]].forEach(([o, r, m], j) => {
-    const q = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz) || 1, w = o * (1 + 0.6 * Math.sin(i / 23 + j * 2)); return new THREE.Vector3(p.x + nx / l * w, 0.012, p.z + nz / l * w); });
-    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), 600, r, 5, false), m); scene.add(t); addTo(4, t);
-  });
+{ // the floor power line: one sharp 4 cm amber ribbon set into the floor
+  const pts = trail.getSpacedPoints(600), pos = [], idx = [], w = 0.02;
+  pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let nx = -(b.z - a.z), nz = b.x - a.x; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+    pos.push(p.x + nx * w, 0.006, p.z + nz * w, p.x - nx * w, 0.006, p.z - nz * w); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const t = new THREE.Mesh(g, M.trail); M.trail.side = THREE.DoubleSide; scene.add(t); addTo(4, t);
 }
-const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: col(1.6, 2.4, 3.2), toneMapped: false })); scene.add(pulse);
-const pulseLight = new THREE.PointLight('#6fb6ff', 2.5, 3, 1.6); pulse.add(pulseLight);
+const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFD89A').multiplyScalar(1.6), toneMapped: false })); pulse.scale.set(2.2, 0.5, 1); scene.add(pulse);
+const pulseLight = new THREE.PointLight('#F2B14B', 0.35, 0.7, 2); pulse.add(pulseLight); // a small pool, no wide halo
 const RT = [[9, -.3], [9, 2.6], [9, 4.8], [8, 5.6], [1.3, 5.6], [1.3, 2.8], [6.0, 2.8], [6.3, 1.0], [7.9, 1.0]];
 const routeLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(RT.map(([x, z]) => new THREE.Vector3(x, 0.02, z))), new THREE.LineDashedMaterial({ color: '#f6c453', dashSize: 0.18, gapSize: 0.14 }));
 routeLine.computeLineDistances(); routeLine.visible = false; scene.add(routeLine);
@@ -476,19 +477,19 @@ const dimG = new THREE.Group(); dimG.visible = false; scene.add(dimG);
 }
 
 // ---------- lights: dim room, focused pools of light ----------
-const spots = [];
+const spots = [], SPOT = 1.4; // weak, small, soft pools: the screens stay the brightest things in the room
 const hemi = new THREE.HemisphereLight('#d9e6ff', '#0b1324', 0.8); scene.add(hemi);
 const dir = new THREE.DirectionalLight('#e8f0ff', 0.5); dir.castShadow = true; dir.position.set(C.x - 5, 14, C.z - 7); dir.target.position.copy(C); // sun from the north-west: shadows fall across the room floor scene.add(dir, dir.target);
 Object.assign(dir.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 30 }); dir.shadow.mapSize.set(2048, 2048); dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.02;
 [[7.75, 3.1], [9.6, 2.9], [4.19, 4.1], [5.2, 4.1], [6.22, 4.1], [2.8, 1.38], [5.2, 1.44], [5.4, 5.8], [1.6, 5.4]].forEach(([x, z]) => {
-  const s = new THREE.SpotLight('#eef4ff', 5, 6, 0.5, 0.75, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
+  const s = new THREE.SpotLight('#eef4ff', SPOT, 4.2, 0.3, 0.9, 2); spots.push(s); s.position.set(x, H - 0.05, z); s.target.position.set(x, 0, z); scene.add(s); scene.add(s.target);
   const hd = new THREE.Group(); hd.position.set(x, H - 0.03, z); ceil.add(hd); // the fitting itself: stem, can and a lit lens
   cyl(0.075, 0.075, 0.008, M.bezel, 0, 0.02, 0, hd, 24); cyl(0.05, 0.05, 0.006, M.slot, 0, 0.012, 0, hd, 24); // recessed downlight, flush with the ceiling
 });
 
 // ---------- the power switch: the room starts switched off; sliding the kiosk's button down powers it on ----------
 const PW = { on: false, k: 0, knob: 0, tgt: 0, drag: null, t0: 0, drawn: -1 };
-const LBASE = [M.amber, M.amberSoft, M.blue].map(m => [m, m.color.clone()]);
+const LBASE = [M.amber, M.amberSoft, M.blue, M.trail, M.led].map(m => [m, m.color.clone()]);
 const KIO = new THREE.Vector3(7.75, 0, 3.15);
 let spotD = null;
 function setPower(on) {
@@ -507,10 +508,10 @@ function powerStep(dt, ts) {
   POWERED.forEach(o => o.m.color.setScalar(o.k * (0.03 + 0.97 * lk)));
   if (style === 'lit') {
     spotD = spotD || spots.map(s => s.position.distanceTo(KIO.clone().setY(s.position.y)) / 9);
-    spots.forEach((s, i) => s.intensity = 5 * (0.12 + 0.88 * Math.max(0, Math.min(1, k * 1.7 - spotD[i])))); // the ceiling lights come on from the switch outwards
-    hemi.intensity = 0.8 * (0.35 + 0.65 * k);
+    spots.forEach((s, i) => s.intensity = SPOT * (0.12 + 0.88 * Math.max(0, Math.min(1, k * 1.7 - spotD[i])))); // the ceiling lights come on from the switch outwards
+    hemi.intensity = 0.55 * (0.35 + 0.65 * k);
   }
-  pulse.visible = k > 0.5; pulseLight.intensity = 2.5 * k;
+  pulse.visible = k > 0.5; pulseLight.intensity = 0.35 * k;
   if (feat.userData.plasma) { feat.userData.plasma.uniforms.k.value = 0.08 + 0.92 * lk; feat.userData.pl.intensity = 1.2 * k; }
   S.t = ts; S.pw = PW.on ? 0.14 + (Math.max(0, ts - PW.t0) % 20.3) / 24 : 0; // POWER ON wall: idle until the switch, then the trailer, on a loop
 }
@@ -589,8 +590,8 @@ function setStyle(st) {
   scene.environmentIntensity = md ? 0.75 : 0.4;
   hemi.color.set(md ? '#ffffff' : '#d9e6ff'); hemi.groundColor.set(md ? '#b9b5ac' : '#0b1324'); hemi.intensity = md ? 0.95 : 0.8;
   dir.color.set(md ? '#fff6ea' : '#e8f0ff'); dir.intensity = md ? 2.6 : 0.5; dir.castShadow = true;
-  spots.forEach(sp => sp.intensity = md ? 1.4 : 5);
-  bloom.strength = md ? 0 : 0.55; renderer.toneMappingExposure = 1.0;
+  spots.forEach(sp => sp.intensity = md ? 1.4 : SPOT);
+  bloom.strength = md ? 0 : 0.5; renderer.toneMappingExposure = 1.0;
   dimG.children[0].material.color.set(md ? '#2b2e33' : '#c3cdd5');
   host.classList.toggle('model', md); emit('style');
 }
@@ -919,10 +920,14 @@ function frame() {
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
   powerStep(dt, ts);
+  { // seen from straight above, the white tops and the floor would mirror the bright environment: dim it in the plan view
+    const f = style === 'lit' && mode === 'top' ? 0.12 : 1;
+    if (f !== frame.envF) { frame.envF = f; if (!frame.envM) { frame.envM = new Set(); scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material.userData.env0 ??= o.material.envMapIntensity; frame.envM.add(o.material); } }); } frame.envM.forEach(m => m.envMapIntensity = m.userData.env0 * f); }
+  }
   void powerScreen;
 
   // floor pulse
-  pulse.position.copy(trail.getPointAt((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.position.y = 0.05; // leaves the totem when the room powers on
+  pulse.position.copy(trail.getPointAt((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.position.y = 0.012; { const q = trail.getTangentAt(((Math.max(0, ts - PW.t0) * 1.6 / lineLen) % 1)); pulse.rotation.y = Math.atan2(-q.z, q.x); } // leaves the totem when the room powers on
 
   // the scale model: rotors turn, pulses run to the town; every 6 s the next project is chosen on the touchscreen
   glow.forEach(o => {
@@ -940,7 +945,7 @@ function frame() {
     const lit = style !== 'model';
     halo5.forEach((h, j) => { const a = lit && j === demo5.i ? 0.5 + 0.2 * Math.sin(ts * 3) : 0; h.material.opacity += (a - h.material.opacity) * 0.1; });
     midMats.forEach((m, j) => { const tgt = j === demo5.i ? 1.4 : 0.42; m.userData.k5 = (m.userData.k5 ?? 1.1) + (tgt - (m.userData.k5 ?? 1.1)) * 0.08; m.color.setScalar(m.userData.k5 * (0.03 + 0.97 * PW.k)); });
-    const px = P5[Math.max(0, demo5.i)][0]; spot5.position.x += (px - spot5.position.x) * 0.1; spot5.target.position.set(spot5.position.x, P5Y + 0.3, P5Z); spot5.intensity = lit ? 10 * PW.k : 0;
+    const px = P5[Math.max(0, demo5.i)][0]; spot5.position.x += (px - spot5.position.x) * 0.1; spot5.target.position.set(spot5.position.x, P5Y + 0.3, P5Z); spot5.intensity = lit ? 3 * PW.k : 0;
   }
 
   // keep the subject centred in the space left free between the list and the panel
