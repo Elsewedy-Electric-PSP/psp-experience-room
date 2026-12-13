@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { S, liveTex, PROG, updateLive, playAll } from './content.js?v=19';
 
 // Room built from the architect's plan, in metres. x = east, z = south, y = up.
 // L-shape: upper bay 7.0 x 3.65, lower bay 10.45 x 3.7, entry nook 3.45 x 1.65, clear height 3.2.
@@ -207,8 +208,9 @@ function screen(id, cx, cz, nx, nz, w, y0, y1, img, crop, k = 1) {
   const wl = wallFor(nx, nz, cx, cz); if (wl) wl.screens.push(g);
   mat.userData.g = g; return mat;
 }
-const powerScreen = screen(1, 7.0 + T / 2, 2.83, 1, 0, 1.45, 0.3, 2.95, 'p_pano', [.6, 0, .26, 1], 0.75);
-screen(2, 10.45, 2.88, -1, 0, 1.2, 0.2, 2.75, 's02', [.6, 0, .36, .8], 1.0);
+const liveMat = (draw, w, h, k = 1) => { const W = Math.round(Math.min(2048, 512 * w / h * (w > h ? 1 : 1.4))); return new THREE.MeshBasicMaterial({ map: liveTex(draw, W, Math.round(W * h / w)), toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); };
+const powerScreen = screen(1, 7.0 + T / 2, 2.83, 1, 0, 1.45, 0.3, 2.95, liveMat(PROG.power, 1.45, 2.65, 0.9));
+screen(2, 10.45, 2.88, -1, 0, 1.2, 0.2, 2.75, liveMat(PROG.host, 1.2, 2.55, 0.95));
 { // the host's portrait screen sits in a silver frame with a blue edge light
   const g = new THREE.Group(); g.position.set(10.45 - 0.05, 1.475, 2.88); g.rotation.y = -Math.PI / 2; scene.add(g); wallFor(-1, 0, 10.45, 2.88).screens.push(g);
   [[0, 1.35, 1.42, 0.09], [0, -1.35, 1.42, 0.09], [-0.67, 0, 0.09, 2.79], [0.67, 0, 0.09, 2.79]].forEach(([x, y, w, h]) => box(w, h, 0.07, M.copperMetal, x, y, 0, g));
@@ -258,15 +260,16 @@ function drawIW(on, t) { // the wave of light and the three points; the one in u
   iwTex.needsUpdate = true;
 }
 drawIW(0, 0);
-const iwMat = new THREE.MeshBasicMaterial({ map: iwTex, toneMapped: false, transparent: true });
+const iwMat = liveMat(PROG.journey, 10.2, 2.75, 0.9); // the journey film now plays on the south wall
 screen(3, 5.2, 7.35, 0, -1, 10.2, 0.2, 2.95, iwMat); iwMat.userData.p.userData.item = 'The interactive wall (3a)';
 // west wall (3b): one panoramic LED film, wind to power lines, the full length of the wall
 { const m = screenMat('p_pano', [0, 0, 1, 1], 1.05); screen(3, 0, 3.66, 1, 0, 7.0, 0.12, 3.0, m); m.userData.p.userData.item = 'The project showcase (3b)'; m.userData.p.userData.face = [1, 0.12, -0.15]; }
-const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, 's05', c, 1.1)); // X-ray screens on the middle wall, one behind each product
+const XR = { 4.22: ['x1', 'TRANSFORMER'], 5.22: ['x2', 'SWITCHGEAR'], 6.22: ['x3', 'BREAKER'] };
+const midMats = [[4.22, [.19, .03, .15, .4]], [5.22, [.4, .1, .24, .38]], [6.22, [.72, .03, .24, .4]]].map(([x, c]) => screen(5, x, 3.65 + T / 2, 0, 1, 0.7, 1.15, 2.75, liveMat(PROG.xray(...XR[x]), 0.7, 1.6, 1.1))); // X-ray screens on the middle wall, one behind each product
 const midScreens = midMats.map(m => m.userData.g);
 // north wall: the project screen behind the scale model, showing the project chosen on the touchscreen
-const PROJ = ['hydro', 'solar', 'wind'], PROJT = PROJ.map(n => tex('p_' + n, [0, 0, 1, 1]));
-const cityScreen = screen(9, 4.1, 0, 0, 1, 5.6, 0.45, 2.85, new THREE.MeshBasicMaterial({ map: PROJT[0], toneMapped: false, transparent: true }));
+const PROJ = ['hydro', 'solar', 'wind'];
+screen(9, 4.1, 0, 0, 1, 5.6, 0.45, 2.85, liveMat(PROG.city, 5.6, 2.4, 0.92)); // the city film; its time drives the model city's lights
 
 // doors: glass sliders with lit frames
 function door(x, z, rotY, mat) {
@@ -368,7 +371,8 @@ function show5(i, hold = 12) { demo5.lock = performance.now() / 1000 + hold; set
 
 // ---------- Stop 6: the turbine display, a tall anamorphic LED screen wrapped round the column ----------
 lambda(() => {
-  const pS = screenMat('s06', [.44, .06, .24, .7], 1.15), pE = screenMat('s06', [.66, .06, .12, .7], 0.9), pO = screenMat('s06', [.4, .06, .12, .7], 0.7);
+  const pt = liveTex(PROG.pillar, 512, 1024), pm = k => new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); // the turbine film on every face
+  const pS = pm(1.0), pE = pm(0.85), pO = pm(0.7);
   const W6 = 1.46, D6 = 0.91, X6 = 2.75, Z6 = 3.425, H6 = H - 0.12;
   const p = new THREE.Mesh(new THREE.BoxGeometry(W6, H6, D6), [pE, pO, M.copperMetal, M.copperMetal, pS, pO]);
   p.position.set(X6, H6 / 2, Z6); scene.add(p); addTo(6, p);
@@ -446,7 +450,7 @@ lambda(() => {
   slab(rrect(-0.6, -0.3, 0.6, 0.3, 0.28), 0.08, 0.74, M.counter, g);
   const h = new THREE.Group(); h.position.set(0, 0.86, 0.02); h.rotation.x = -0.78; g.add(h); // the angled screen faces the visitor
   box(1.14, 0.5, 0.05, M.counter, 0, 0, -0.03, h);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), new THREE.MeshBasicMaterial({ map: ksTex, toneMapped: false })); h.add(s);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.44), new THREE.MeshBasicMaterial({ map: liveTex(PROG.map, 1024, 432), toneMapped: false })); h.add(s); // the aerial project film
 });
 // ---------- Stop 4: power line set into the floor ----------
 const LINE = [[7.75, 3.3], [8.6, 4.9], [7.8, 6.0], [0.8, 6.0], [0.8, 2.55], [6.0, 2.55], [6.3, 0.75]];
@@ -904,11 +908,10 @@ function frame() {
   ceil.visible = ca > 0; feat.visible = mode !== 'top' && style !== 'model'; if (feat.userData.plasma) feat.userData.plasma.uniforms.t.value = ts;
 
   // POWER ON cycle (8 s): lever pulls, screen surges, pulse leaves the totem
-  const cyc = (ts % 8) / 8;
-  const lp = cyc < 0.2 ? 0 : cyc < 0.32 ? ease((cyc - 0.2) / 0.12) : cyc < 0.7 ? 1 : 1 - ease((cyc - 0.7) / 0.3);
+  const cyc = (ts % 24) / 24; S.t = ts; S.pw = cyc; // 24 s: idle, lever, trailer, numbers, line (content.js)
+  const lp = cyc < 0.08 ? 0 : cyc < 0.14 ? ease((cyc - 0.08) / 0.06) : cyc < 0.92 ? 1 : 1 - ease((cyc - 0.92) / 0.08);
   if (Math.abs(lp - kioskP) > 0.01) { kioskP = lp; drawKiosk(lp); }
-  const surge = cyc > 0.32 && cyc < 0.55 ? 1 - (cyc - 0.32) / 0.23 : 0;
-  powerScreen.color.setScalar(0.75 + 0.55 * lp + 0.6 * surge);
+  void powerScreen;
 
   // floor pulse
   pulse.position.copy(trail.getPointAt((ts * 1.6 / lineLen) % 1)); pulse.position.y = 0.05;
@@ -919,11 +922,10 @@ function frame() {
     if (o.curve) o.dot.position.copy(o.curve.getPointAt((ts * 0.25 + o.ph) % 1));
   });
   const pj = Math.floor(ts / 6) % 3;
-  if (pj !== projOn) { projOn = pj; drawPick(pj); cityScreen.map = PROJT[pj]; const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
+  if (pj !== projOn) { projOn = pj; drawPick(pj); const [u, v] = SITES[PROJ[pj]]; goldRing.position.x = u; goldRing.position.z = v; }
   goldRing.scale.setScalar(1 + 0.08 * Math.sin(ts * 3));
-  M.city.emissiveIntensity = 0.35 + 0.2 * Math.sin(ts * 2);
+  { const g9 = S.cityT ?? (ts % 12) / 12; S.city = Math.max(0, Math.min(1, (g9 - 0.2) / 0.55)); M.city.emissiveIntensity = 0.05 + 0.55 * S.city; } // the model city lights up with the city film
   // the interactive wall: a visitor taps the next point every 5 s; redrawn ten times a second
-  if (now - (frame.iw || 0) > 100) { frame.iw = now; drawIW(Math.floor(ts / 5) % 3, ts); }
   { // stop 5: the bench presents one product at a time
     if (now / 1000 > demo5.lock) set5(Math.floor(ts / 6) % 3);
     const lit = style !== 'model';
@@ -951,9 +953,11 @@ function frame() {
   const dOn = mode === 'top' && !tw; dimG.visible = dOn;
   DIMS.forEach(([a, b, c, d, ox, oz], i) => place($('dm' + i), (a + c) / 2 + ox, 0.03, (b + d) / 2 + oz, dOn));
   place($('lbE'), 9, 0.1, 1.55, pinsOn); place($('lbX'), 7.6, 0.1, 1.0, pinsOn); place($('lbL'), 9, 0.1, 0.2, pinsOn);
+  updateLive(now);
   composer.render();
   placePlate(Wf, Hf, lr, pr);
 }
+host.addEventListener('pointerdown', playAll); // starts the screen videos if autoplay was blocked
 new IntersectionObserver(es => es.forEach(e => { running = e.isIntersecting; if (running) { clock.getDelta(); frame(); } }), { threshold: 0.05 }).observe(host);
 let intro = false;
 new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !intro) { intro = true; if (mode === 'over') tweenTo(...overView(), 2.6); } }), { threshold: 0.4 }).observe(host);
