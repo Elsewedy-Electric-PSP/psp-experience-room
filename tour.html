@@ -327,7 +327,7 @@ body.intro .sbt,body.intro .opts,body.intro .x3bar,body.intro .x3head,body.intro
 <div id="r3fail">3D needs WebGL, which this browser has turned off. Try a recent Chrome, Edge or Safari.</div>
 </section>
 
-<script src="data.js?v=20"></script>
+<script src="data.js?v=21"></script>
 <script type="module">
 {
 const $ = id => document.getElementById(id);
@@ -382,7 +382,7 @@ window.PSP_panel = k => { const x = X[k - 1];
   <div class="nav3"><button data-step="-1">← Previous</button><button data-step="1">${k < X.length ? 'Next stop →' : 'Back to stop 1 →'}</button></div>`; };
 
 const close = () => body.classList.remove('intro');
-import('./room3d.js?v=28').then(() => {
+import('./room3d.js?v=29').then(() => {
   const R = window.__r3;
   $('r3list').innerHTML = X.map((x, i) => `<button data-e="${i + 1}"><i>${i + 1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
   $('gLook').onclick = () => { close(); $('bOv').click(); };

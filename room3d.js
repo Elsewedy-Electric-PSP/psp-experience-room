@@ -789,7 +789,7 @@ const OBST = [[1.97, 2.92, 3.53, 3.93], [4.58, 1.12, 5.82, 1.76], [3.65, 3.72, 6
 PEOPLE(); // (label stands, lectern(k), are no longer placed: the HTML plate is the label)
 // design option: the middle wall (z 3.65, x 3.3-7) behind the smart objects can be taken out, with its X-ray screens
 let midWall = true;
-function setMidWall(on) { midWall = on; walls[7].g.visible = on; midScreens.forEach(g => g.visible = on); emit('wall'); }
+function setMidWall(on) { midWall = on; walls[7].g.visible = on; midScreens.forEach(g => g.visible = on); window.PSP_wall?.(on); emit('wall'); } // stop 5's text follows the wall
 function free(x, z) {
   const r = 0.25;
   for (const [a, b, c, d] of SEGS) { if (!midWall && a === 3.3 && b === 3.65 && d === 3.65) continue; const dx = c - a, dz = d - b; let t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a - t * dx, z - b - t * dz) < r + 0.08) return false; }

@@ -470,7 +470,7 @@ footer{border-top:1px solid var(--line);padding:30px 28px;display:flex;flex-wrap
 </main>
 <footer><span>Experience concept for Elsewedy Electric PSP · Building 19</span><span>Concept visuals · December 2026</span></footer>
 
-<script src="data.js?v=20"></script>
+<script src="data.js?v=21"></script>
 <script>
 {
 const X = window.PSP_X, $ = id => document.getElementById(id), body = document.body;
@@ -672,7 +672,7 @@ $('room3d').addEventListener('r3', syncM); setTimeout(syncM, 0); setInterval(syn
 const WB = $('x3wall');
 function syncWall() { const on = window.__r3 ? __r3.midWall() : true; WB.setAttribute('aria-checked', String(on)); WB.querySelector('b').textContent = on ? 'On' : 'Off'; }
 WB.onclick = () => { if (!window.__r3) return; __r3.setMidWall(!__r3.midWall()); syncWall(); };
-$('room3d').addEventListener('r3', e => { if (e.detail.type === 'wall') syncWall(); });
+$('room3d').addEventListener('r3', e => { if (e.detail.type === 'wall') { syncWall(); if (cur === 5 && !$('x3card').hidden) show(5); } }); // stop 5's card says where the explanation is
 // phones: in the whole-room view a swipe scrolls the page (it does not turn the room), so the page never gets stuck on the 3D
 const COARSE = matchMedia('(pointer:coarse)').matches;
 function touchLock() { if (!COARSE || !window.__r3) return; const st = __r3.st(), cv = $('r3c').querySelector('canvas'), [, ctl] = __r3.cam();
@@ -737,6 +737,6 @@ if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', fra
 }
 </script>
 <script type="module">import("./lever3d.js?v=18").catch(e => console.error(e));</script>
-<script type="module">import("./room3d.js?v=28").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
+<script type="module">import("./room3d.js?v=29").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); })</script>
 </body>
 </html>

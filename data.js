@@ -13,6 +13,21 @@ window.PSP_X=[
 ["s10","The AI photobooth","Can I take the light home?","Beside the exit, a slim black totem with a ring light and a camera. Visitors stand on the ring of light and pose; AI places them inside a PSP project, frames the photo with “Behind every light, there’s Elsewedy”, and the booth prints it to take home.",["Stand on the ring of light and pose.","AI places you inside a PSP project.","Print the photo and take it home."],"AI photo app, PSP project backgrounds and the branded frame","Photobooth totem: camera, ring light, portrait touchscreen, photo printer, PC",.6,.38,2.6,"s10card"]
 ];
 
+// Stop 5 depends on the middle wall (a design option): with the wall, the explanation is on the wall screens behind the
+// products; without it, on the small screen in front of each product. PSP_wall(on) swaps the text, steps, software, hardware.
+window.PSP_S5 = {
+  wall: ["Real products on a curved white bench along the divider: a transformer, switchgear and a breaker, each in a glass case. The explanation is on the wall behind the products: the LED screen above each one shows its drawing and explains what it does. The bench presents them one at a time: a spotlight picks out the product and its screen on the wall comes alive.",
+    ["A spotlight picks out one product.", "The screen on the wall behind it explains it, with its drawing.", "Tap the tablet in front to switch product."],
+    "Explanations and animated drawings on the three wall screens, a tablet app to choose a product, an automatic sequence that presents each product when nobody is tapping",
+    "Curved bench with three glass cases, three LED screens on the wall behind the products, three tablets, a spotlight for each product, media player"],
+  open: ["Real products on a curved white bench: a transformer, switchgear and a breaker, each in a glass case. With the wall removed, the explanation is on the small screen in front of each product: it shows the product’s drawing and explains what it does. The bench presents them one at a time: a spotlight picks out the product and its screen comes alive.",
+    ["A spotlight picks out one product.", "The small screen in front of it explains it, with its drawing.", "Tap another screen to switch product."],
+    "An app on the small screen in front of each product, with its explanation and animated drawing, and an automatic sequence that presents each product when nobody is tapping",
+    "Curved bench with three glass cases, three small touch screens in front of the products, a spotlight for each product, media player"],
+};
+window.PSP_wall = on => { const r = window.PSP_X[4], v = window.PSP_S5[on ? 'wall' : 'open']; r[3] = v[0]; r[4] = v[1]; r[5] = v[2]; r[6] = v[3]; };
+window.PSP_wall(true);
+
 // Stop 5: what the bench explains about each product, in the order they stand (west to east)
 window.PSP_ITEMS = { 5: [
  ["Power transformer", "Raises the voltage at the power plant and lowers it near the city, so power can travel far with little loss. Its drawing shows the core and windings, and the voltage changing from one side to the other."],
