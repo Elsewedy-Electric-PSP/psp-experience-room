@@ -9,6 +9,7 @@ Website about the real 70 m² PSP exhibition room (Building 19), with an interac
 - room3d.js — the 3D room, shared by both pages; room3d.css styles its UI on index.html only. room3d.js sends `r3` events on #room3d and exposes `window.__r3` (setStyle, view, drawing, plan data) for the tour UI (three.js 0.160, local in lib/ via an importmap; no CDN, no build step).
 - lever3d.js — the hero slide switch in 3D (brushed silver plate, vertical slot, black grip bar, blue lamp and slot light); reads window.LEVER.shown (0 OFF … 1 ON) and body.on from the page script, gives window.LEVER3D.spark() for the sparks.
 - img/ — room.jpg + s01..s10.jpg renders, one per experience.
+- img/bake/ — baked light for the floor, ceiling and inner wall faces (one JPG each, `bake.json` holds each one's gain), made by tools/bake_shell.py in Blender (Cycles) from the room's Blender file (`blender/bake/PSP_Room_100_Animated.blend`, a copy of the one in Z:\Persons\To_Rana\room). room3d.js puts them on its own floor, ceiling and wall meshes as unlit textures (BAKED, brightness BAKE_K 4.5, dimmed with the power); `?bake=0` shows the room without them, `?bk=` changes their brightness. Re-bake after moving walls or lights: `blender -b <file> --python tools/bake_shell.py -- <psp-room>/img/bake 128` (about 30 min on the laptop).
 
 ## Room plan (metres, x = east, z = south, ceiling 3.2)
 - Floor: (0,0) (7,0) (7,2) (10.45,2) (10.45,7.35) (0,7.35). L-shape.
@@ -27,7 +28,7 @@ No VR, no QR, no AR.
 
 ## Rules
 - Describe each stop's needs as Software and Hardware only; the pages carry no company credits or split of work.
-- Keep the 3D code-built (do not import a GLB). Keep it accurate to the plan.
+- Keep the 3D code-built (do not import a GLB); only light is baked, into textures on the code's own meshes. Keep it accurate to the plan.
 - `glide(p)` (damped camera between stops, `VIA` holds detours round the middle wall) is kept in room3d.js but no page uses it now. Inside the room the camera may look up (maxPolarAngle 0.66π in focus mode).
 - The ceiling art piece over the model (group `feat`, visible in every view except the plan and the white model): three stepped dark rings with light lines, round a disc of moving electric strands (a ShaderMaterial; custom shaders need the logdepthbuf chunks because the renderer uses a logarithmic depth buffer).
 - Camera per stop is in `VIEWS`, hotspots in `HOT`. Overview `OVER`, top view `TOP`. Plan measurements in `DIMS`.

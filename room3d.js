@@ -147,7 +147,7 @@ const walls = WALLS.map((w, i) => {
   const o = { g, m, cove, crowns, nx, nz, two: !!two, eps: i * 0.002, h: H, ht: H, low: false, screens: [] };
   setWallH(o, H); return o;
 });
-function setWallH(o, h) { const hh = h + o.eps; o.m.scale.y = hh; o.m.position.y = hh / 2; o.cove.position.y = hh + 0.014; if (o.crowns) o.crowns.forEach(c => { c.position.y = hh - 0.14; c.visible = hh > 2.4; }); }
+function setWallH(o, h) { const hh = h + o.eps; if (o.bk) o.bk.forEach(t => t.repeat.y = hh / H); o.m.scale.y = hh; o.m.position.y = hh / 2; o.cove.position.y = hh + 0.014; if (o.crowns) o.crowns.forEach(c => { c.position.y = hh - 0.14; c.visible = hh > 2.4; }); }
 function wallFor(nx, nz, x, z) { return walls.find(w => !w.two && w.nx === nx && w.nz === nz && Math.abs((nx ? w.g.position.x + nx * T / 2 : w.g.position.z + nz * T / 2) - (nx ? x : z)) < 0.3); }
 
 // ---------- ceiling with linear light slots ----------
@@ -208,6 +208,7 @@ function screen(id, cx, cz, nx, nz, w, y0, y1, img, crop, k = 1) {
   const wl = wallFor(nx, nz, cx, cz); if (wl) wl.screens.push(g);
   mat.userData.g = g; return mat;
 }
+const BAKED = []; // baked-light materials (floor, ceiling, wall faces): dimmed with the room power
 const POWERED = []; const powered = (m, k = m.color.r) => { POWERED.push({ m, k }); return m; }; // screens that go dark while the room is switched off
 const liveMat = (draw, w, h, k = 1, pow = true) => { const W = Math.round(Math.min(2048, 512 * w / h * (w > h ? 1 : 1.4))); const m = new THREE.MeshBasicMaterial({ map: liveTex(draw, W, Math.round(W * h / w)), toneMapped: false, transparent: true, color: new THREE.Color(k, k, k) }); return pow ? powered(m, k) : m; };
 const powerScreen = screen(1, 7.0 + T / 2, 2.83, 1, 0, 1.45, 0.3, 2.95, liveMat(PROG.power, 1.45, 2.65, 0.9, false));
@@ -591,6 +592,7 @@ function powerStep(dt, ts) {
   const lk = k * rise;
   LBASE.forEach(([m, c]) => m.color.copy(c).multiplyScalar(0.06 + 0.94 * lk));
   POWERED.forEach(o => o.m.color.setScalar(o.k * (0.03 + 0.97 * lk)));
+  BAKED.forEach(o => o.m.color.setScalar(o.k * (0.1 + 0.9 * lk)));
   if (style === 'lit') {
     spotD = spotD || spots.map(s => s.position.distanceTo(KIO.clone().setY(s.position.y)) / 9);
     spots.forEach((s, i) => s.intensity = SPOT * (0.12 + 0.88 * Math.max(0, Math.min(1, k * 1.7 - spotD[i])))); // the ceiling lights come on from the switch outwards
@@ -635,6 +637,37 @@ function powerStep(dt, ts) {
   PW.label = lb;
 }
 
+// ---------- baked light: the floor, the ceiling and the inner wall faces carry light baked in Blender (Cycles) ----------
+// From the room's Blender file (blender/bake/bake_shell.py): one texture per surface, stored brighter by 'gain' so the
+// dark tones keep their detail; the material divides it out again. ?bake=0 shows the room without it, for comparison.
+const BAKE_K = +(location.search.match(/[?&]bk=([\d.]+)/) || [0, 4.5])[1];
+if (!/[?&]bake=0/.test(location.search)) fetch('img/bake/bake.json?v=1').then(r => r.json()).then(info => {
+  const put = (o, i, m) => { // set the lit material (face i of a multi-material mesh), whatever style is showing
+    const lit = o.userData.lit || o.material;
+    if (Array.isArray(lit)) lit[i] = m; else if (o.userData.lit) o.userData.lit = m;
+    if (style === 'lit' && !Array.isArray(o.material)) o.material = m;
+  };
+  const mat = (name, clay, opts = {}) => {
+    const t = loader.load('img/bake/' + name + '.jpg?v=1'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const k = BAKE_K / info[name].gain, m = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(k, k, k), ...opts });
+    m.userData.clay = clay; BAKED.push({ m, k }); return m;
+  };
+  if (info.floor) { const m = mat('floor', CLAY.floor, { transparent: true, opacity: 0.9 }); m.map.repeat.set(1 / 10.45, 1 / 7.35); m.map.offset.set(0, 1); put(floorTop, 0, m); }
+  if (info.ceil) { const m = mat('ceil', M.ceil, { side: THREE.DoubleSide, transparent: true }); m.map.repeat.set(1 / 10.45, 1 / 7.35); m.map.offset.set(0, 1); put(cm, 0, m); }
+  walls.forEach((w, i) => {
+    const sides = w.two ? [[1, 'a'], [-1, 'b']] : [[w.nz || -w.nx, '']];
+    sides.forEach(([sg, suf]) => {
+      const name = 'w' + i + suf; if (!info[name]) return;
+      const g = w.m.geometry, pos = g.attributes.position, uv = g.attributes.uv, L = g.parameters.width, v0 = sg > 0 ? 16 : 20; // BoxGeometry: 4 vertices per face, +z then -z last
+      for (let v = v0; v < v0 + 4; v++) uv.setXY(v, pos.getX(v) / L + 0.5, pos.getY(v) + 0.5);
+      uv.needsUpdate = true;
+      const m = mat(name, CLAY.base); m.map.repeat.y = (w.h + w.eps) / H; (w.bk = w.bk || []).push(m.map);
+      put(w.m, sg > 0 ? 4 : 5, m);
+    });
+  });
+  need = true;
+}).catch(e => console.warn('baked light not loaded', e));
+
 // ---------- render styles: 'lit' (the room as visitors see it) and 'model' (white architectural model) ----------
 let style = 'lit';
 const TOPC = { lit: [new THREE.Color('#2c343d'), new THREE.Color('#d9d2c2')], model: [new THREE.Color('#d2cfc8'), new THREE.Color('#1c1d1f')] }; // wall top: normal, plan poche
@@ -650,6 +683,7 @@ let clayed = null;
 function clayOf(m, mesh) {
   if (Array.isArray(m)) return m.map(x => clayOf(x, mesh));
   if (m === M.glass || m === M.wallTop || m === M.ceil) return m;
+  if (m.userData.clay) return m.userData.clay; // baked light: the white model's own material
   if (mesh === floorTop) return CLAY.floor; if (mesh === ground) return CLAY.ground;
   if (m.isMeshBasicMaterial) return m.map ? CLAY.screen : m; // LED lines and lit door frames stay lit
   if (m === M.bezel || m === M.dark) return CLAY.mid;

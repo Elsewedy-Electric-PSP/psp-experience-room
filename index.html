@@ -773,7 +773,7 @@ if (!reduce) requestAnimationFrame(frame); else { addEventListener('scroll', fra
 <script type="module">import("./lever3d.js?v=20").catch(e => console.error(e));</script>
 <script type="module">
 // The 3D room (and its videos and textures) loads only when the visitor gets near it, so the top of the page stays light.
-const load3d = () => { if (load3d.done) return; load3d.done = true; import("./room3d.js?v=30").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); }); };
+const load3d = () => { if (load3d.done) return; load3d.done = true; import("./room3d.js?v=33").catch(e => { document.getElementById("r3fail").style.display = "grid"; console.error(e); }); };
 if (location.hash === '#journey' || location.hash === '#dive') load3d();
 else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load3d(); } }, { rootMargin: '250% 0px' }).observe(document.getElementById('dive'));
 </script>
